@@ -315,6 +315,7 @@ class _ModernFintechCardState extends State<ModernFintechCard> {
         ),
       ),
       ),
+      ),
     );
   }
 
