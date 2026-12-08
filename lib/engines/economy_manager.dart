@@ -71,6 +71,10 @@ class OfflineEarningsReport {
 
 class EconomyManager extends ChangeNotifier {
   static const String _storageKey = 'economic_tycoon_save_v2';
+  static const String _themeModeKey = 'economic_tycoon_theme_mode';
+
+  ThemeMode _themeMode = ThemeMode.system;
+  ThemeMode get themeMode => _themeMode;
 
   final EconomyEngine _engine = EconomyEngine();
   final CasinoEngine casinoEngine = CasinoEngine();
@@ -132,7 +136,39 @@ class EconomyManager extends ChangeNotifier {
     updateNetWorth();
 
     loadGame();
+    _loadThemePreference();
     streakState.checkStatus().then((_) => notifyListeners());
+  }
+
+  Future<void> _loadThemePreference() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getString(_themeModeKey);
+      final parsed = switch (saved) {
+        'light' => ThemeMode.light,
+        'dark' => ThemeMode.dark,
+        _ => ThemeMode.system,
+      };
+      if (parsed != _themeMode) {
+        _themeMode = parsed;
+        notifyListeners();
+      }
+    } catch (_) {}
+  }
+
+  Future<void> setThemeMode(ThemeMode mode) async {
+    if (_themeMode == mode) return;
+    _themeMode = mode;
+    notifyListeners();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = switch (mode) {
+        ThemeMode.light => 'light',
+        ThemeMode.dark => 'dark',
+        ThemeMode.system => 'system',
+      };
+      await prefs.setString(_themeModeKey, raw);
+    } catch (_) {}
   }
 
   CustomCardSkin? get activeCustomSkin => achievementManager.activeCustomSkin;
