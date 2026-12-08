@@ -96,6 +96,8 @@ class EconomyManager extends ChangeNotifier {
   List<ParodyPost> parodyFeedHistory = [];
 
   double playerCash = 0.0;
+  final ValueNotifier<double> cashNotifier = ValueNotifier<double>(0.0);
+  final ValueNotifier<double> netWorthNotifier = ValueNotifier<double>(0.0);
   Map<AssetType, double> portfolio = {};
   Map<AssetType, double> portfolioCostBasis = {};
   double totalNetWorth = 0.0;
@@ -159,7 +161,16 @@ class EconomyManager extends ChangeNotifier {
 
     _secondTimer?.cancel();
     _secondTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-      checkAndCompleteUpgrades();
+      final hasActiveTimers =
+          clickerState.businesses.any((b) => b.isUnderConstruction) ||
+              clickerState.showroomState.inventoryCars
+                  .any((c) => c.isRestoring) ||
+              clickerState.showroomState.displayedCars
+                  .any((c) => c.isRestoring);
+      final completed = checkAndCompleteUpgrades();
+      if (hasActiveTimers && !completed) {
+        notifyListeners();
+      }
     });
     notifyListeners();
   }
@@ -333,9 +344,12 @@ class EconomyManager extends ChangeNotifier {
     final critMultiplier = isCritical ? (2.0 + _rng.nextDouble()) : 1.0;
     final earned = base * multiplier * critMultiplier;
 
+    final prevLevel = wealthLevel.level;
     playerCash += earned;
     updateNetWorth();
-    notifyListeners();
+    if (wealthLevel.level != prevLevel) {
+      notifyListeners();
+    }
 
     return TapResult(
       amount: earned,
@@ -1104,6 +1118,8 @@ class EconomyManager extends ChangeNotifier {
         clickerState.showroomState.totalShowroomValue +
         luxuryState.totalLuxuryAssetValue;
     wealthLevel = WealthLevel.current(totalNetWorth);
+    cashNotifier.value = playerCash;
+    netWorthNotifier.value = totalNetWorth;
 
     if (wealthLevel.level > prevLevel) {
       levelUpCelebration = wealthLevel;
@@ -1272,6 +1288,8 @@ class EconomyManager extends ChangeNotifier {
   void dispose() {
     _timer?.cancel();
     _secondTimer?.cancel();
+    cashNotifier.dispose();
+    netWorthNotifier.dispose();
     super.dispose();
   }
 }

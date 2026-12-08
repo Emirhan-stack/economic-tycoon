@@ -16,6 +16,16 @@ import 'business_detail_sheet.dart';
 import 'executive_board_modal.dart';
 import 'luxury_forbes_modals.dart';
 
+enum _BusinessSortOption {
+  defaultOrder('Varsayılan', Icons.format_list_numbered_rounded),
+  highestIncome('En Çok Kazandıran', Icons.trending_up_rounded),
+  byLevel('Seviyeye Göre', Icons.star_rounded);
+
+  final String title;
+  final IconData icon;
+  const _BusinessSortOption(this.title, this.icon);
+}
+
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -29,6 +39,7 @@ class _HomeScreenState extends State<HomeScreen> {
   double _tradeMultiplier = 1.0;
   final Set<AssetType> _expandedAssets = {};
   final ScrollController _scrollController = ScrollController();
+  _BusinessSortOption _businessSort = _BusinessSortOption.defaultOrder;
 
   @override
   void initState() {
@@ -67,6 +78,23 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  String get _tabSubtitle {
+    switch (_selectedTab) {
+      case 0:
+        return 'Döviz, Hisse ve Yatırım Fonları';
+      case 1:
+        return 'Vitrin, Müzayede & Lüks Varlıklar';
+      case 2:
+        return 'Dokunmatik Terminal & VIP Merkez';
+      case 3:
+        return '16 Aşamalı Şirket ve Şube Ağı';
+      case 4:
+        return 'Forbes Sıralaması & Portföy Özeti';
+      default:
+        return '';
+    }
+  }
+
   void _switchTab(int index) {
     HapticFeedback.selectionClick();
     setState(() => _selectedTab = index);
@@ -84,7 +112,7 @@ class _HomeScreenState extends State<HomeScreen> {
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
-      builder: (_) => FractionallySizedBox(heightFactor: 0.88, child: child),
+      builder: (_) => FractionallySizedBox(heightFactor: 0.90, child: child),
     );
   }
 
@@ -116,7 +144,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       shape: BoxShape.circle,
                       gradient: RadialGradient(
                         colors: [
-                          Colors.purple.withOpacity(0.18),
+                          Colors.purple.withValues(alpha: 0.18),
                           Colors.transparent,
                         ],
                       ),
@@ -130,7 +158,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     Expanded(
                       child: SingleChildScrollView(
                         controller: _scrollController,
-                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 110),
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 112),
                         child: Column(
                           children: [
                             if (_selectedTab != 4) ...[
@@ -141,18 +169,22 @@ class _HomeScreenState extends State<HomeScreen> {
                               ModernFintechCard(
                                 netWorth: manager.totalNetWorth,
                                 cash: manager.playerCash,
+                                cashNotifier: manager.cashNotifier,
+                                netWorthNotifier: manager.netWorthNotifier,
                                 portfolioValue:
                                     manager.realFinancialPortfolioValue,
                                 level: manager.wealthLevel,
                                 transactionBadge: manager.lastTransactionBadge,
                                 customSkin: manager.activeCustomSkin,
-                                isCompact: _selectedTab == 0 || _selectedTab == 3,
-                                onTap: () => _showLevelGuideModal(manager),
+                                isCompact: _selectedTab == 0 ||
+                                    _selectedTab == 1 ||
+                                    _selectedTab == 3,
+                                onTap: () => _openSheet(const AchievementsModal()),
                               ),
-                              const SizedBox(height: 12),
+                              const SizedBox(height: 10),
                             ],
                             _buildInGameCalendarBar(manager),
-                            const SizedBox(height: 14),
+                            const SizedBox(height: 12),
                             _buildSelectedTabBody(manager),
                           ],
                         ),
@@ -220,203 +252,299 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildTopNavigationBar(EconomyManager manager) {
+    final running = manager.isRunning;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(18, 8, 18, 6),
+      padding: const EdgeInsets.fromLTRB(18, 6, 16, 6),
       child: Row(
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                _tabTitle,
-                style: const TextStyle(
-                  fontSize: 21,
-                  fontWeight: FontWeight.w900,
-                  color: Colors.white,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  _tabTitle,
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w900,
+                    color: Colors.white,
+                  ),
                 ),
+                Text(
+                  _tabSubtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.white54,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Row(
+            children: [
+              _circleNavBtn(
+                icon: Icons.forum_rounded,
+                color: Colors.cyanAccent,
+                onTap: () => _showParodyFeedModal(manager),
               ),
-              Text(
-                'Sv. ${manager.wealthLevel.level} • ${manager.wealthLevel.title}',
-                style: const TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white60,
+              const SizedBox(width: 6),
+              _circleNavBtn(
+                icon: Icons.settings_rounded,
+                color: Colors.white70,
+                onTap: () => _showSettingsDialog(manager),
+              ),
+              const SizedBox(width: 6),
+              GestureDetector(
+                onTap: () {
+                  HapticFeedback.lightImpact();
+                  if (running) {
+                    manager.stopEngine();
+                  } else {
+                    manager.startEngine();
+                  }
+                },
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF0E1629).withValues(alpha: 0.9),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: (running ? Colors.greenAccent : Colors.orangeAccent)
+                          .withValues(alpha: 0.45),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 6,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: running
+                              ? const Color(0xFF22C55E)
+                              : Colors.orangeAccent,
+                        ),
+                      ),
+                      const SizedBox(width: 5),
+                      Text(
+                        running ? 'CANLI' : 'DURDU',
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w900,
+                          color: running
+                              ? const Color(0xFF22C55E)
+                              : Colors.orangeAccent,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],
-          ),
-          const Spacer(),
-          IconButton(
-            onPressed: () => _openSheet(const DailyStreakModal()),
-            tooltip: 'Günlük Ödül',
-            icon: Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.08),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.card_giftcard_rounded,
-                size: 19,
-                color: manager.streakState.hasClaimedToday
-                    ? Colors.white60
-                    : Colors.amberAccent,
-              ),
-            ),
-          ),
-          IconButton(
-            onPressed: () => _showParodyFeedModal(manager),
-            tooltip: 'Piyasa Haberleri',
-            icon: Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.08),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(Icons.newspaper_rounded,
-                  size: 19, color: Colors.cyanAccent),
-            ),
-          ),
-          IconButton(
-            onPressed: () => _showSettingsDialog(manager),
-            tooltip: 'Ayarlar',
-            icon: Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.08),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(Icons.settings_rounded,
-                  size: 19, color: Colors.white70),
-            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildMinimalLevelBar(EconomyManager manager) {
-    final lvl = manager.wealthLevel;
-    final prog = lvl.progress(manager.totalNetWorth);
-    final remaining = lvl.remaining(manager.totalNetWorth);
-
+  Widget _circleNavBtn({
+    required IconData icon,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
     return GestureDetector(
-      onTap: () => _showLevelGuideModal(manager),
+      onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.06),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Colors.white.withOpacity(0.1)),
+          color: const Color(0xFF0E1629).withValues(alpha: 0.9),
+          shape: BoxShape.circle,
+          border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
         ),
-        child: Row(
-          children: [
-            Icon(lvl.badgeIcon, size: 15, color: lvl.themeAccentColor),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
+        child: Icon(icon, size: 16, color: color),
+      ),
+    );
+  }
+
+  Widget _buildMinimalLevelBar(EconomyManager manager) {
+    return ValueListenableBuilder<double>(
+      valueListenable: manager.netWorthNotifier,
+      builder: (_, liveWorth, __) {
+        final lvl = manager.wealthLevel;
+        final prog = lvl.progress(liveWorth);
+        final remaining = lvl.remaining(liveWorth);
+
+        return GestureDetector(
+          onTap: () => _showLevelGuideModal(manager),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.06),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+            ),
+            child: Row(
+              children: [
+                Icon(lvl.badgeIcon, size: 15, color: lvl.themeAccentColor),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'Sonraki: Sv. ${lvl.level + 1}',
-                        style: const TextStyle(
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
+                      Row(
+                        children: [
+                          Text(
+                            'Sv. ${lvl.level} • ${lvl.title}',
+                            style: const TextStyle(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
+                          ),
+                          const Spacer(),
+                          Text(
+                            '${Formatters.formatShort(remaining)} kaldı',
+                            style: const TextStyle(
+                              fontSize: 10,
+                              color: Colors.white60,
+                            ),
+                          ),
+                        ],
                       ),
-                      const Spacer(),
-                      Text(
-                        '${Formatters.formatShort(remaining)} kaldı',
-                        style: const TextStyle(
-                          fontSize: 10,
-                          color: Colors.white60,
+                      const SizedBox(height: 4),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(6),
+                        child: LinearProgressIndicator(
+                          value: prog,
+                          minHeight: 4,
+                          backgroundColor: Colors.white.withValues(alpha: 0.08),
+                          valueColor:
+                              AlwaysStoppedAnimation(lvl.themeAccentColor),
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 4),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(6),
-                    child: LinearProgressIndicator(
-                      value: prog,
-                      minHeight: 4,
-                      backgroundColor: Colors.white.withOpacity(0.08),
-                      valueColor: AlwaysStoppedAnimation(lvl.themeAccentColor),
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 
   Widget _buildInGameCalendarBar(EconomyManager manager) {
     final session = manager.gameTime.sessionStatus;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: const Color(0xFF0E1629).withOpacity(0.85),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withOpacity(0.09)),
-      ),
+    final isRegular = session.name == 'regular';
+    final claimed = manager.streakState.hasClaimedToday;
+
+    return SizedBox(
+      height: 34,
       child: Row(
         children: [
-          Icon(
-            session.icon,
-            size: 14,
-            color: session.name == 'regular'
-                ? Colors.amberAccent
-                : Colors.indigoAccent,
-          ),
-          const SizedBox(width: 6),
           Expanded(
-            child: Text(
-              manager.gameTime.fullDisplayString,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                color: Colors.white70,
+            child: Container(
+              height: 34,
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              decoration: BoxDecoration(
+                color: const Color(0xFF0E1629).withValues(alpha: 0.9),
+                borderRadius: BorderRadius.circular(20),
+                border:
+                    Border.all(color: Colors.white.withValues(alpha: 0.14)),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    session.icon,
+                    size: 13,
+                    color: isRegular
+                        ? const Color(0xFF22C55E)
+                        : Colors.purpleAccent,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      'Gün ${manager.gameTime.day} • ${manager.gameTime.formattedHour} (${manager.gameTime.monthName})',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  GestureDetector(
+                    onTap: () {
+                      final next = manager.gameSpeedMultiplier == 1
+                          ? 2
+                          : (manager.gameSpeedMultiplier == 2 ? 5 : 1);
+                      manager.setGameSpeed(next);
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 7, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: Colors.purpleAccent.withValues(alpha: 0.25),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        '${manager.gameSpeedMultiplier}x',
+                        style: const TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
-          const SizedBox(width: 6),
-          Row(
-            children: [1, 2, 5].map((speed) {
-              final active = manager.gameSpeedMultiplier == speed;
-              return GestureDetector(
-                onTap: () => manager.setGameSpeed(speed),
-                child: Container(
-                  margin: const EdgeInsets.only(left: 4),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: active
-                        ? Colors.purpleAccent.withOpacity(0.3)
-                        : Colors.white.withOpacity(0.06),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: active ? Colors.purpleAccent : Colors.transparent,
-                    ),
-                  ),
-                  child: Text(
-                    '${speed}x',
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold,
-                      color: active ? Colors.white : Colors.white54,
-                    ),
-                  ),
+          const SizedBox(width: 8),
+          GestureDetector(
+            onTap: () => _openSheet(const DailyStreakModal()),
+            child: Container(
+              height: 34,
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              decoration: BoxDecoration(
+                color: const Color(0xFF0E1629).withValues(alpha: 0.9),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: claimed
+                      ? Colors.white.withValues(alpha: 0.14)
+                      : Colors.orangeAccent.withValues(alpha: 0.5),
                 ),
-              );
-            }).toList(),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    claimed
+                        ? Icons.notifications_rounded
+                        : Icons.notifications_active_rounded,
+                    size: 13,
+                    color: claimed ? Colors.white54 : Colors.orangeAccent,
+                  ),
+                  const SizedBox(width: 5),
+                  Text(
+                    manager.streakState.hasVIPBadge
+                        ? 'VIP Rozet'
+                        : '${manager.streakState.currentStreakCount}. Gün',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: claimed ? Colors.white60 : Colors.white,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ],
       ),
@@ -445,73 +573,331 @@ class _HomeScreenState extends State<HomeScreen> {
     return Column(
       children: [
         TapTerminalCard(manager: manager),
-        const SizedBox(height: 12),
-
-        // VIP Tycoon Hızlı Erişim Merkezi
-        Row(
-          children: [
-            _quickHubButton(
-              icon: Icons.groups_rounded,
-              title: 'Yönetim Kurulu',
-              color: Colors.amberAccent,
-              onTap: () => _openSheet(const ExecutiveBoardModal()),
-            ),
-            const SizedBox(width: 8),
-            _quickHubButton(
-              icon: Icons.account_balance_rounded,
-              title: 'Banka & Kredi',
-              color: Colors.cyanAccent,
-              onTap: () => _openSheet(const BankLoanModal()),
-            ),
-            const SizedBox(width: 8),
-            _quickHubButton(
-              icon: Icons.casino_rounded,
-              title: 'Risk Odası',
-              color: Colors.purpleAccent,
-              onTap: () => _openSheet(const CasinoModal()),
-            ),
-          ],
-        ),
+        const SizedBox(height: 14),
+        _buildVipTycoonOperationsHub(manager),
         const SizedBox(height: 12),
         if (post != null) _buildLatestParodyNewsCard(manager, post),
       ],
     );
   }
 
-  Widget _quickHubButton({
-    required IconData icon,
-    required String title,
-    required Color color,
-    required VoidCallback onTap,
-  }) {
-    return Expanded(
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-          decoration: BoxDecoration(
-            color: const Color(0xFF0E1629).withOpacity(0.92),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: color.withOpacity(0.3)),
-          ),
-          child: Column(
-            children: [
-              Icon(icon, color: color, size: 22),
-              const SizedBox(height: 6),
-              Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                ),
+  Widget _buildVipTycoonOperationsHub(EconomyManager manager) {
+    final bank = manager.bankState;
+    final completed = manager.achievementManager.achievements
+        .where((a) => a.isCompleted)
+        .length;
+    final total = manager.achievementManager.achievements.length;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Icon(Icons.auto_awesome_rounded,
+                size: 13, color: Colors.amberAccent),
+            const SizedBox(width: 6),
+            const Text(
+              'VIP TYCOON & FİNTEK MERKEZİ',
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 0.9,
+                color: Colors.white70,
               ),
-            ],
+            ),
+            const Spacer(),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Text(
+                'VIP Masası',
+                style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white60),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+
+        // 1. Banka & Krediler (Tam Genişlik)
+        GestureDetector(
+          onTap: () => _openSheet(const BankLoanModal()),
+          child: Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: const Color(0xFF0E1629).withValues(alpha: 0.94),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: Colors.blue.withValues(alpha: 0.3)),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 42,
+                  height: 42,
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: LinearGradient(colors: [Colors.blue, Colors.cyan]),
+                  ),
+                  child: const Icon(Icons.account_balance_rounded,
+                      color: Colors.white, size: 20),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Text(
+                            'Banka & Krediler',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: bank.rating.color.withValues(alpha: 0.16),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(
+                              'Findeks: ${bank.creditScore}',
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w800,
+                                color: bank.rating.color,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 2),
+                      const Text(
+                        'Findeks Kredi Notu, Taksitler & Kaldıraçlı Borçlanma',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 11, color: Colors.white60),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_right_rounded, color: Colors.white54),
+              ],
+            ),
           ),
         ),
-      ),
+        const SizedBox(height: 10),
+
+        // 2. Yönetim Kurulu & Risk Odası (2 Sütun)
+        Row(
+          children: [
+            Expanded(
+              child: GestureDetector(
+                onTap: () => _openSheet(const ExecutiveBoardModal()),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 12, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF0E1629).withValues(alpha: 0.94),
+                    borderRadius: BorderRadius.circular(16),
+                    border:
+                        Border.all(color: Colors.purple.withValues(alpha: 0.3)),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 36,
+                        height: 36,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: LinearGradient(
+                              colors: [Colors.purple, Colors.indigo]),
+                        ),
+                        child: const Icon(Icons.groups_rounded,
+                            color: Colors.white, size: 17),
+                      ),
+                      const SizedBox(width: 9),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'YÖNETİM KURULU',
+                              style: TextStyle(
+                                fontSize: 8.5,
+                                fontWeight: FontWeight.w900,
+                                color: Colors.purpleAccent,
+                              ),
+                            ),
+                            const Text(
+                              'C-Level Menajer',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w800,
+                                color: Colors.white,
+                              ),
+                            ),
+                            Text(
+                              '${manager.executivePool.hiredExecutives.length} Yönetici',
+                              style: const TextStyle(
+                                  fontSize: 10, color: Colors.white54),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: GestureDetector(
+                onTap: () => _openSheet(const CasinoModal()),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 12, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF0E1629).withValues(alpha: 0.94),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: Colors.red.withValues(alpha: 0.3)),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 36,
+                        height: 36,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: LinearGradient(
+                              colors: [Colors.redAccent, Colors.orange]),
+                        ),
+                        child: const Icon(Icons.casino_rounded,
+                            color: Colors.white, size: 17),
+                      ),
+                      const SizedBox(width: 9),
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'RİSK ODASI',
+                              style: TextStyle(
+                                fontSize: 8.5,
+                                fontWeight: FontWeight.w900,
+                                color: Colors.redAccent,
+                              ),
+                            ),
+                            Text(
+                              'Borsa Slot & 2x',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w800,
+                                color: Colors.white,
+                              ),
+                            ),
+                            Text(
+                              'Şans & Kaldıraç',
+                              style: TextStyle(
+                                  fontSize: 10, color: Colors.white54),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+
+        // 3. Kariyer Başarımları & Kart Kasası (Tam Genişlik)
+        GestureDetector(
+          onTap: () => _openSheet(const AchievementsModal()),
+          child: Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: const Color(0xFF0E1629).withValues(alpha: 0.94),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Colors.amber.withValues(alpha: 0.3)),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient:
+                        LinearGradient(colors: [Colors.amber, Colors.orange]),
+                  ),
+                  child: const Icon(Icons.emoji_events_rounded,
+                      color: Colors.white, size: 19),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Text(
+                            'Kariyer Başarımları & Kart Kasası',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 6, vertical: 1),
+                            decoration: BoxDecoration(
+                              color: Colors.amber.withValues(alpha: 0.2),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(
+                              '$completed/$total',
+                              style: const TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.amberAccent,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const Text(
+                        '3D Kart Kaplamalarını Açın ve Prestij Ödülleri Kazanın',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 10.5, color: Colors.white60),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_right_rounded, color: Colors.white54),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -526,17 +912,18 @@ class _HomeScreenState extends State<HomeScreen> {
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  Colors.cyan.withOpacity(0.22),
-                  Colors.blue.withOpacity(0.12),
+                  Colors.cyan.withValues(alpha: 0.22),
+                  Colors.blue.withValues(alpha: 0.12),
                 ],
               ),
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: Colors.cyanAccent.withOpacity(0.45)),
+              border:
+                  Border.all(color: Colors.cyanAccent.withValues(alpha: 0.45)),
             ),
             child: Row(
               children: [
                 const Icon(Icons.directions_car_filled_rounded,
-                    size: 32, color: Colors.cyanAccent),
+                    size: 34, color: Colors.cyanAccent),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -571,17 +958,18 @@ class _HomeScreenState extends State<HomeScreen> {
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  Colors.amber.withOpacity(0.2),
-                  Colors.purple.withOpacity(0.12),
+                  Colors.amber.withValues(alpha: 0.20),
+                  Colors.purple.withValues(alpha: 0.12),
                 ],
               ),
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: Colors.amberAccent.withOpacity(0.4)),
+              border:
+                  Border.all(color: Colors.amberAccent.withValues(alpha: 0.4)),
             ),
             child: Row(
               children: [
                 const Icon(Icons.diamond_rounded,
-                    size: 32, color: Colors.amberAccent),
+                    size: 34, color: Colors.amberAccent),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -612,171 +1000,465 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  List<IdleBusiness> _sortedBusinesses(EconomyManager manager) {
+    final list = List<IdleBusiness>.from(manager.clickerState.businesses);
+    switch (_businessSort) {
+      case _BusinessSortOption.defaultOrder:
+        return list;
+      case _BusinessSortOption.highestIncome:
+        list.sort((a, b) => manager
+            .getBusinessPassiveIncomePerHour(b)
+            .compareTo(manager.getBusinessPassiveIncomePerHour(a)));
+        return list;
+      case _BusinessSortOption.byLevel:
+        list.sort((a, b) => b.level.compareTo(a.level));
+        return list;
+    }
+  }
+
   Widget _buildBusinessSection(EconomyManager manager) {
+    final activeCount =
+        manager.clickerState.businesses.where((b) => b.isUnlocked).length;
     final hourlyTotal = manager.effectivePassiveIncomePerHour;
+    final businesses = _sortedBusinesses(manager);
+
     return Column(
       children: [
-        // Holding Özet & Hızlı Erişim
+        // 1. Holding Header Card
         Container(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: const Color(0xFF0E1629).withOpacity(0.92),
+            color: const Color(0xFF0E1629).withValues(alpha: 0.94),
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: Colors.purpleAccent.withOpacity(0.3)),
+            border:
+                Border.all(color: Colors.purpleAccent.withValues(alpha: 0.3)),
           ),
-          child: Row(
+          child: Column(
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              Row(
                 children: [
-                  const Text(
-                    'HOLDİNG SAATLİK CİRO',
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white54,
+                  Container(
+                    width: 34,
+                    height: 34,
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient:
+                          LinearGradient(colors: [Colors.purple, Colors.indigo]),
+                    ),
+                    child: const Icon(Icons.apartment_rounded,
+                        color: Colors.white, size: 17),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'HOLDİNG & İŞLETMELERİM',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w900,
+                            color: Colors.white,
+                          ),
+                        ),
+                        Text(
+                          '$activeCount / 16 Aktif Şirket & Şube Ağı',
+                          style: const TextStyle(
+                              fontSize: 10, color: Colors.white60),
+                        ),
+                      ],
                     ),
                   ),
-                  Text(
-                    '${Formatters.formatShort(hourlyTotal)} / saat',
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w900,
-                      color: Color(0xFF22C55E),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF22C55E).withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          '₺${Formatters.formatIncome(hourlyTotal)}/saat',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w900,
+                            color: Color(0xFF22C55E),
+                          ),
+                        ),
+                        const Text(
+                          'Saatlik Net Ciro',
+                          style:
+                              TextStyle(fontSize: 8.5, color: Colors.white60),
+                        ),
+                      ],
                     ),
                   ),
                 ],
               ),
-              const Spacer(),
-              TextButton.icon(
-                onPressed: () => _openSheet(const ExecutiveBoardModal()),
-                icon: const Icon(Icons.groups_rounded, size: 17),
-                label: Text(
-                    'CEO (${manager.executivePool.hiredExecutives.length})'),
+              const SizedBox(height: 8),
+              Divider(color: Colors.white.withValues(alpha: 0.12), height: 1),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  const Icon(Icons.calendar_today_rounded,
+                      size: 11, color: Colors.purpleAccent),
+                  const SizedBox(width: 4),
+                  Text(
+                    'Günlük (12 Sa): ₺${Formatters.formatIncome(hourlyTotal * 12)}',
+                    style: const TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white),
+                  ),
+                  const Spacer(),
+                  const Icon(Icons.shield_rounded,
+                      size: 11, color: Colors.orangeAccent),
+                  const SizedBox(width: 4),
+                  const Text(
+                    '12 Saat Çevrimdışı',
+                    style: TextStyle(fontSize: 10, color: Colors.white60),
+                  ),
+                ],
               ),
             ],
           ),
         ),
         const SizedBox(height: 10),
+
+        // 2. Banka Banner
         _buildBankBanner(manager),
         const SizedBox(height: 12),
 
-        // 16 İşletme Listesi
-        ...manager.clickerState.businesses.map((b) {
-          final cost = manager.getBusinessUpgradeCost(b);
-          final hourly = manager.getBusinessPassiveIncomePerHour(b);
-          final canUpgrade =
-              !b.isUnderConstruction && manager.playerCash >= cost;
-
-          return GestureDetector(
-            onTap: () {
-              if (b.id == 'auto_gallery' && b.level > 0) {
-                _openSheet(const AutoGallerySheet());
-              } else {
-                _openSheet(BusinessDetailSheet(businessId: b.id));
-              }
-            },
-            child: Container(
-              margin: const EdgeInsets.only(bottom: 10),
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: const Color(0xFF0E1629).withOpacity(0.92),
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(
-                  color: b.level > 0
-                      ? Colors.purpleAccent.withOpacity(0.35)
-                      : Colors.white.withOpacity(0.09),
-                ),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: b.level > 0
-                          ? Colors.purpleAccent.withOpacity(0.18)
-                          : Colors.white.withOpacity(0.06),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(
-                      b.icon,
-                      color: b.level > 0 ? Colors.purpleAccent : Colors.white38,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          b.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        if (b.isUnderConstruction)
-                          Text(
-                            'İnşaat: ${b.remainingUpgradeSeconds().ceil()}s kaldı',
-                            style: const TextStyle(
-                              fontSize: 11.5,
-                              color: Colors.amberAccent,
-                            ),
-                          )
-                        else if (b.level > 0)
-                          Text(
-                            b.id == 'auto_gallery'
-                                ? 'Sv. ${b.level} • Vitrin & Al-Sat Açık'
-                                : 'Sv. ${b.level} • ${b.selectedLocation.title} • ${Formatters.formatShort(hourly)}/saat',
-                            style: const TextStyle(
-                              fontSize: 11.5,
-                              color: Color(0xFF4ADE80),
-                            ),
-                          )
-                        else
-                          Text(
-                            b.category,
-                            style: const TextStyle(
-                                fontSize: 11.5, color: Colors.white54),
-                          ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  ElevatedButton(
-                    onPressed: canUpgrade
-                        ? () => manager.unlockOrUpgradeBusiness(b.id)
-                        : null,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: b.level == 0
-                          ? const Color(0xFF22C55E)
-                          : Colors.purpleAccent,
-                      disabledBackgroundColor: Colors.white.withOpacity(0.07),
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 8),
-                    ),
-                    child: Text(
-                      b.isUnderConstruction
-                          ? '${b.remainingUpgradeSeconds().ceil()}s'
-                          : (b.level == 0
-                              ? 'Aç ${Formatters.formatShort(cost)}'
-                              : Formatters.formatShort(cost)),
-                      style: const TextStyle(
-                          fontSize: 11, fontWeight: FontWeight.bold),
-                    ),
-                  ),
-                ],
+        // 3. Başlık & Sıralama Menüsü
+        Row(
+          children: [
+            const Icon(Icons.grid_view_rounded,
+                size: 13, color: Colors.purpleAccent),
+            const SizedBox(width: 6),
+            const Text(
+              'İŞLETME PORTFÖYÜ',
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w900,
+                color: Colors.white60,
               ),
             ),
-          );
-        }),
+            const Spacer(),
+            PopupMenuButton<_BusinessSortOption>(
+              color: const Color(0xFF0E1629),
+              onSelected: (opt) => setState(() => _businessSort = opt),
+              itemBuilder: (_) => _BusinessSortOption.values
+                  .map((o) => PopupMenuItem(
+                        value: o,
+                        child: Row(
+                          children: [
+                            Icon(o.icon, size: 15, color: Colors.purpleAccent),
+                            const SizedBox(width: 8),
+                            Text(o.title,
+                                style: const TextStyle(
+                                    color: Colors.white, fontSize: 12.5)),
+                          ],
+                        ),
+                      ))
+                  .toList(),
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(
+                  color: Colors.purpleAccent.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Row(
+                  children: [
+                    Icon(_businessSort.icon,
+                        size: 12, color: Colors.purpleAccent),
+                    const SizedBox(width: 5),
+                    Text(
+                      _businessSort.title,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.purpleAccent,
+                      ),
+                    ),
+                    const SizedBox(width: 3),
+                    const Icon(Icons.unfold_more_rounded,
+                        size: 13, color: Colors.purpleAccent),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+
+        // 4. 2 Sütunlu Grid (SwiftUI LazyVGrid birebir)
+        GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: businesses.length,
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            crossAxisSpacing: 10,
+            mainAxisSpacing: 10,
+            mainAxisExtent: 176,
+          ),
+          itemBuilder: (_, idx) => _buildBusinessGridCard(manager, businesses[idx]),
+        ),
       ],
+    );
+  }
+
+  Widget _buildBusinessGridCard(EconomyManager manager, IdleBusiness b) {
+    final isUnlocked = b.isUnlocked;
+    final isUpgrading = b.isUnderConstruction;
+    final cost = manager.getBusinessUpgradeCost(b);
+    final canOpen = manager.playerCash >= b.baseCost;
+    final effIncome = manager.getBusinessPassiveIncomePerHour(b);
+    final rem = b.remainingUpgradeSeconds();
+    final totalDur = b.upgradeDuration(b.targetUpgradeLevel ?? (b.level + 1));
+    final progress = totalDur > 0 ? (1.0 - (rem / totalDur)).clamp(0.0, 1.0) : 0.0;
+
+    return GestureDetector(
+      onTap: () {
+        if (b.id == 'auto_gallery' && b.level > 0) {
+          _openSheet(const AutoGallerySheet());
+        } else {
+          _openSheet(BusinessDetailSheet(businessId: b.id));
+        }
+      },
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: const Color(0xFF0E1629).withValues(alpha: 0.94),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: isUpgrading
+                ? Colors.orangeAccent.withValues(alpha: 0.55)
+                : (isUnlocked
+                    ? Colors.purpleAccent.withValues(alpha: 0.35)
+                    : Colors.white.withValues(alpha: 0.1)),
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: isUnlocked
+                        ? Colors.purpleAccent.withValues(alpha: 0.18)
+                        : Colors.white.withValues(alpha: 0.07),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(
+                    b.icon,
+                    size: 18,
+                    color: isUnlocked ? Colors.purpleAccent : Colors.white38,
+                  ),
+                ),
+                const Spacer(),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: isUnlocked
+                        ? Colors.purpleAccent.withValues(alpha: 0.16)
+                        : Colors.white.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    isUnlocked ? 'Sv. ${b.level}' : 'Kilitli',
+                    style: TextStyle(
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w800,
+                      color: isUnlocked ? Colors.purpleAccent : Colors.white54,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            SizedBox(
+              height: 34,
+              child: Text(
+                b.name,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+            const SizedBox(height: 4),
+            if (isUpgrading)
+              SizedBox(
+                height: 32,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Row(
+                      children: [
+                        const Text('Yükseltiliyor...',
+                            style: TextStyle(
+                                fontSize: 9.5,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.orangeAccent)),
+                        const Spacer(),
+                        Text('${(progress * 100).round()}%',
+                            style: const TextStyle(
+                                fontSize: 9,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.orangeAccent)),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(6),
+                      child: LinearProgressIndicator(
+                        value: progress,
+                        minHeight: 5,
+                        backgroundColor: Colors.white12,
+                        valueColor:
+                            const AlwaysStoppedAnimation(Colors.orangeAccent),
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            else if (isUnlocked)
+              SizedBox(
+                height: 32,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF22C55E).withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        b.id == 'auto_gallery'
+                            ? 'Vitrin & Al-Sat'
+                            : '₺${Formatters.formatIncome(effIncome)}/saat',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w900,
+                          color: Color(0xFF4ADE80),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Row(
+                      children: [
+                        Icon(b.selectedLocation.icon,
+                            size: 9, color: Colors.white54),
+                        const SizedBox(width: 3),
+                        Expanded(
+                          child: Text(
+                            b.selectedLocation.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                fontSize: 9, color: Colors.white54),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              )
+            else
+              SizedBox(
+                height: 32,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('Açılış Bedeli',
+                        style: TextStyle(fontSize: 8.5, color: Colors.white54)),
+                    Text(
+                      Formatters.formatShort(cost),
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w900,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            const Spacer(),
+            if (!isUnlocked)
+              SizedBox(
+                width: double.infinity,
+                child: GestureDetector(
+                  onTap: canOpen
+                      ? () => manager.unlockOrUpgradeBusiness(b.id)
+                      : null,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 7),
+                    decoration: BoxDecoration(
+                      gradient: canOpen
+                          ? const LinearGradient(
+                              colors: [Colors.purple, Colors.indigo])
+                          : null,
+                      color: canOpen
+                          ? null
+                          : Colors.white.withValues(alpha: 0.06),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      'Aç • ${Formatters.formatShort(b.baseCost)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.bold,
+                        color: canOpen ? Colors.white : Colors.white38,
+                      ),
+                    ),
+                  ),
+                ),
+              )
+            else
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(vertical: 7),
+                decoration: BoxDecoration(
+                  color: isUpgrading
+                      ? Colors.orange.withValues(alpha: 0.16)
+                      : Colors.purpleAccent.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  isUpgrading
+                      ? 'İnşaat (${rem.ceil()}s)'
+                      : 'Yönet ›',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                    color: isUpgrading
+                        ? Colors.orangeAccent
+                        : Colors.purpleAccent,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -785,25 +1467,57 @@ class _HomeScreenState extends State<HomeScreen> {
     return GestureDetector(
       onTap: () => _openSheet(const BankLoanModal()),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: const Color(0xFF0E1629).withOpacity(0.92),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: bank.rating.color.withOpacity(0.35)),
+          color: const Color(0xFF0E1629).withValues(alpha: 0.92),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: Colors.blue.withValues(alpha: 0.3)),
         ),
         child: Row(
           children: [
-            Icon(Icons.account_balance_rounded,
-                size: 18, color: bank.rating.color),
-            const SizedBox(width: 8),
+            Container(
+              width: 36,
+              height: 36,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: LinearGradient(colors: [Colors.blue, Colors.cyan]),
+              ),
+              child: const Icon(Icons.account_balance_rounded,
+                  size: 17, color: Colors.white),
+            ),
+            const SizedBox(width: 10),
             Expanded(
-              child: Text(
-                'Banka & Kredi • Findeks: ${bank.creditScore} (${bank.rating.title})',
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Text(
+                        'Banka & Kredi Finansmanı',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        'Findeks: ${bank.creditScore}',
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                          color: bank.rating.color,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const Text(
+                    'KOBİ Kredisi, Kaldıraçlı Büyüme & Sendikasyon',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 10.5, color: Colors.white60),
+                  ),
+                ],
               ),
             ),
             const Icon(Icons.chevron_right_rounded, color: Colors.white54),
@@ -819,9 +1533,10 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: const Color(0xFF0E1629).withOpacity(0.92),
+          color: const Color(0xFF0E1629).withValues(alpha: 0.92),
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: Colors.cyanAccent.withOpacity(0.22)),
+          border:
+              Border.all(color: Colors.cyanAccent.withValues(alpha: 0.22)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -830,7 +1545,7 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 CircleAvatar(
                   radius: 15,
-                  backgroundColor: Colors.cyan.withOpacity(0.18),
+                  backgroundColor: Colors.cyan.withValues(alpha: 0.18),
                   child: Icon(post.avatarIcon,
                       size: 16, color: Colors.cyanAccent),
                 ),
@@ -874,7 +1589,7 @@ class _HomeScreenState extends State<HomeScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.06),
+                color: Colors.white.withValues(alpha: 0.06),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
@@ -904,10 +1619,10 @@ class _HomeScreenState extends State<HomeScreen> {
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: const Color(0xFF0E1629).withOpacity(0.92),
+            color: const Color(0xFF0E1629).withValues(alpha: 0.92),
             borderRadius: BorderRadius.circular(16),
-            border:
-                Border.all(color: manager.activeTrend.color.withOpacity(0.3)),
+            border: Border.all(
+                color: manager.activeTrend.color.withValues(alpha: 0.3)),
           ),
           child: Row(
             children: [
@@ -941,7 +1656,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.07),
+                  color: Colors.white.withValues(alpha: 0.07),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Row(
@@ -991,12 +1706,12 @@ class _HomeScreenState extends State<HomeScreen> {
                         : null,
                     color: isSelected
                         ? null
-                        : const Color(0xFF0E1629).withOpacity(0.92),
+                        : const Color(0xFF0E1629).withValues(alpha: 0.92),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: isSelected
-                          ? Colors.blueAccent.withOpacity(0.5)
-                          : Colors.white.withOpacity(0.1),
+                          ? Colors.blueAccent.withValues(alpha: 0.5)
+                          : Colors.white.withValues(alpha: 0.1),
                     ),
                   ),
                   child: Row(
@@ -1042,7 +1757,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     decoration: BoxDecoration(
                       color: active
                           ? Colors.purpleAccent
-                          : Colors.white.withOpacity(0.08),
+                          : Colors.white.withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
@@ -1099,53 +1814,275 @@ class _HomeScreenState extends State<HomeScreen> {
         manager.portfolio.entries.where((e) => e.value > 0.0001).toList();
     final myRank =
         manager.luxuryState.calculateForbesRank(manager.totalNetWorth);
+    final doneAch = manager.achievementManager.achievements
+        .where((a) => a.isCompleted)
+        .length;
+    final hiredCount = manager.executivePool.hiredExecutives.length;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // 1. Patron Profile Header Card (SwiftUI birebir)
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: const Color(0xFF0E1629).withValues(alpha: 0.94),
+            borderRadius: BorderRadius.circular(16),
+            border:
+                Border.all(color: Colors.purpleAccent.withValues(alpha: 0.22)),
+          ),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 36,
+                    height: 36,
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: LinearGradient(
+                          colors: [Colors.purple, Colors.indigo, Colors.blue]),
+                    ),
+                    child: Icon(manager.wealthLevel.badgeIcon,
+                        color: Colors.white, size: 17),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            const Text(
+                              'HOLDİNG PATRONU & CEO',
+                              style: TextStyle(
+                                fontSize: 9,
+                                fontWeight: FontWeight.w900,
+                                color: Colors.purpleAccent,
+                              ),
+                            ),
+                            if (manager.streakState.hasVIPBadge) ...[
+                              const SizedBox(width: 5),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 5, vertical: 1),
+                                decoration: BoxDecoration(
+                                  color: Colors.amber.withValues(alpha: 0.2),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: const Text('VIP',
+                                    style: TextStyle(
+                                        fontSize: 8,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.amberAccent)),
+                              ),
+                            ],
+                          ],
+                        ),
+                        Text(
+                          'Sv. ${manager.wealthLevel.level} • ${manager.wealthLevel.title}',
+                          style: const TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  GestureDetector(
+                    onTap: () => _openSheet(const DailyStreakModal()),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: Colors.orange.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.local_fire_department_rounded,
+                              size: 13, color: Colors.orangeAccent),
+                          const SizedBox(width: 3),
+                          Text(
+                            '${manager.streakState.currentStreakCount} Gün',
+                            style: const TextStyle(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.orangeAccent,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  _miniProfilePill(
+                    icon: Icons.emoji_events_rounded,
+                    color: Colors.amberAccent,
+                    label: 'Başarımlar ($doneAch)',
+                    onTap: () => _openSheet(const AchievementsModal()),
+                  ),
+                  const SizedBox(width: 6),
+                  _miniProfilePill(
+                    icon: Icons.groups_rounded,
+                    color: Colors.purpleAccent,
+                    label: 'Yönetim ($hiredCount)',
+                    onTap: () => _openSheet(const ExecutiveBoardModal()),
+                  ),
+                  const SizedBox(width: 6),
+                  _miniProfilePill(
+                    icon: Icons.account_balance_rounded,
+                    color: manager.bankState.rating.color,
+                    label: 'Findeks: ${manager.bankState.creditScore}',
+                    onTap: () => _openSheet(const BankLoanModal()),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+
+        // 2. Forbes 100 & Lüks Koleksiyon 2-Column Bar
+        Row(
+          children: [
+            Expanded(
+              child: GestureDetector(
+                onTap: () => _openSheet(const ForbesLeaderboardModal()),
+                child: Container(
+                  height: 56,
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF0E1629).withValues(alpha: 0.94),
+                    borderRadius: BorderRadius.circular(14),
+                    border:
+                        Border.all(color: Colors.amber.withValues(alpha: 0.3)),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 34,
+                        height: 34,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: LinearGradient(
+                              colors: [Colors.amber, Colors.orange]),
+                        ),
+                        child: const Icon(Icons.emoji_events_rounded,
+                            color: Colors.white, size: 16),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('FORBES 100',
+                                style: TextStyle(
+                                    fontSize: 8.5,
+                                    fontWeight: FontWeight.w900,
+                                    color: Colors.amberAccent)),
+                            Text('#$myRank Sıralama',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w800,
+                                    color: Colors.white)),
+                          ],
+                        ),
+                      ),
+                      const Icon(Icons.chevron_right_rounded,
+                          size: 16, color: Colors.white38),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: GestureDetector(
+                onTap: () => _openSheet(const LuxuryCatalogModal()),
+                child: Container(
+                  height: 56,
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF0E1629).withValues(alpha: 0.94),
+                    borderRadius: BorderRadius.circular(14),
+                    border:
+                        Border.all(color: Colors.cyan.withValues(alpha: 0.3)),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 34,
+                        height: 34,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: LinearGradient(
+                              colors: [Colors.cyan, Colors.blue]),
+                        ),
+                        child: const Icon(Icons.diamond_rounded,
+                            color: Colors.white, size: 16),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('LÜKS YAŞAM',
+                                style: TextStyle(
+                                    fontSize: 8.5,
+                                    fontWeight: FontWeight.w900,
+                                    color: Colors.cyanAccent)),
+                            Text('${manager.luxuryState.purchasedCount}/6 Varlık',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w800,
+                                    color: Colors.white)),
+                          ],
+                        ),
+                      ),
+                      const Icon(Icons.chevron_right_rounded,
+                          size: 16, color: Colors.white38),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+
+        // 3. Kart
         ModernFintechCard(
           netWorth: manager.totalNetWorth,
           cash: manager.playerCash,
+          cashNotifier: manager.cashNotifier,
+          netWorthNotifier: manager.netWorthNotifier,
           portfolioValue: manager.realFinancialPortfolioValue,
           level: manager.wealthLevel,
           transactionBadge: manager.lastTransactionBadge,
           customSkin: manager.activeCustomSkin,
-          onTap: () => _showLevelGuideModal(manager),
-        ),
-        const SizedBox(height: 12),
-
-        Row(
-          children: [
-            _quickHubButton(
-              icon: Icons.emoji_events_rounded,
-              title: 'Forbes #$myRank',
-              color: Colors.amberAccent,
-              onTap: () => _openSheet(const ForbesLeaderboardModal()),
-            ),
-            const SizedBox(width: 8),
-            _quickHubButton(
-              icon: Icons.diamond_rounded,
-              title: 'Lüks Varlık',
-              color: Colors.cyanAccent,
-              onTap: () => _openSheet(const LuxuryCatalogModal()),
-            ),
-            const SizedBox(width: 8),
-            _quickHubButton(
-              icon: Icons.workspace_premium_rounded,
-              title: 'Başarımlar',
-              color: Colors.purpleAccent,
-              onTap: () => _openSheet(const AchievementsModal()),
-            ),
-          ],
+          onTap: () => _openSheet(const AchievementsModal()),
         ),
         const SizedBox(height: 14),
 
+        // 4. Portföy Özeti
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: const Color(0xFF0E1629).withOpacity(0.92),
+            color: const Color(0xFF0E1629).withValues(alpha: 0.92),
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: Colors.white.withOpacity(0.1)),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1236,16 +2173,55 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  Widget _miniProfilePill({
+    required IconData icon,
+    required Color color,
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    return Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 6),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.06),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 12, color: color),
+              const SizedBox(width: 4),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildFiveTabBottomBar() {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
       decoration: BoxDecoration(
-        color: const Color(0xFF0F172A).withOpacity(0.95),
+        color: const Color(0xFF0F172A).withValues(alpha: 0.96),
         borderRadius: BorderRadius.circular(36),
-        border: Border.all(color: Colors.purpleAccent.withOpacity(0.25)),
+        border: Border.all(color: Colors.purpleAccent.withValues(alpha: 0.25)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.45),
+            color: Colors.black.withValues(alpha: 0.45),
             blurRadius: 18,
             offset: const Offset(0, 6),
           ),
@@ -1273,7 +2249,7 @@ class _HomeScreenState extends State<HomeScreen> {
           padding: const EdgeInsets.symmetric(vertical: 6),
           decoration: selected
               ? BoxDecoration(
-                  color: Colors.purpleAccent.withOpacity(0.16),
+                  color: Colors.purpleAccent.withValues(alpha: 0.16),
                   borderRadius: BorderRadius.circular(24),
                 )
               : null,
@@ -1315,15 +2291,15 @@ class _HomeScreenState extends State<HomeScreen> {
             colors: selected
                 ? const [Color(0xFF22C55E), Color(0xFF14B8A6)]
                 : [
-                    Colors.green.withOpacity(0.25),
-                    Colors.teal.withOpacity(0.25),
+                    Colors.green.withValues(alpha: 0.25),
+                    Colors.teal.withValues(alpha: 0.25),
                   ],
           ),
           borderRadius: BorderRadius.circular(26),
           boxShadow: selected
               ? [
                   BoxShadow(
-                    color: const Color(0xFF22C55E).withOpacity(0.5),
+                    color: const Color(0xFF22C55E).withValues(alpha: 0.5),
                     blurRadius: 12,
                   )
                 ]
@@ -1350,11 +2326,11 @@ class _HomeScreenState extends State<HomeScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFF111827).withOpacity(0.95),
+        color: const Color(0xFF111827).withValues(alpha: 0.95),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: color.withOpacity(0.7)),
+        border: Border.all(color: color.withValues(alpha: 0.7)),
         boxShadow: [
-          BoxShadow(color: color.withOpacity(0.3), blurRadius: 14),
+          BoxShadow(color: color.withValues(alpha: 0.3), blurRadius: 14),
         ],
       ),
       child: Row(
@@ -1455,7 +2431,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     return Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.05),
+                        color: Colors.white.withValues(alpha: 0.05),
                         borderRadius: BorderRadius.circular(14),
                       ),
                       child: Column(
@@ -1538,13 +2514,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: isCurrent
-                      ? tier.themeAccentColor.withOpacity(0.18)
-                      : Colors.white.withOpacity(0.05),
+                      ? tier.themeAccentColor.withValues(alpha: 0.18)
+                      : Colors.white.withValues(alpha: 0.05),
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
                     color: isCurrent
                         ? tier.themeAccentColor
-                        : Colors.white.withOpacity(0.08),
+                        : Colors.white.withValues(alpha: 0.08),
                   ),
                 ),
                 child: Row(

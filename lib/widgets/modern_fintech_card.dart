@@ -9,6 +9,8 @@ import '../utils/formatters.dart';
 class ModernFintechCard extends StatefulWidget {
   final double netWorth;
   final double cash;
+  final ValueNotifier<double>? cashNotifier;
+  final ValueNotifier<double>? netWorthNotifier;
   final double portfolioValue;
   final WealthLevel level;
   final CardTransactionBadge? transactionBadge;
@@ -20,6 +22,8 @@ class ModernFintechCard extends StatefulWidget {
     super.key,
     required this.netWorth,
     required this.cash,
+    this.cashNotifier,
+    this.netWorthNotifier,
     required this.portfolioValue,
     required this.level,
     this.transactionBadge,
@@ -61,31 +65,31 @@ class _ModernFintechCardState extends State<ModernFintechCard> {
     final tiltX = (-_dragOffset.dy / 220).clamp(-0.18, 0.18);
     final tiltY = (_dragOffset.dx / 220).clamp(-0.18, 0.18);
 
-    return GestureDetector(
-      onPanUpdate: (details) {
-        setState(() {
-          _dragOffset += details.delta;
-        });
-      },
-      onPanEnd: (_) {
-        setState(() => _dragOffset = Offset.zero);
-      },
-      onPanCancel: () {
-        setState(() => _dragOffset = Offset.zero);
-      },
-      onTap: () {
-        HapticFeedback.mediumImpact();
-        widget.onTap?.call();
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 220),
-        curve: Curves.easeOutCubic,
-        transform: Matrix4.identity()
-          ..setEntry(3, 2, 0.001)
-          ..rotateX(tiltX)
-          ..rotateY(tiltY),
-        transformAlignment: Alignment.center,
-        height: widget.isCompact ? 176 : 220,
+    return RepaintBoundary(
+      child: GestureDetector(
+        onPanUpdate: (details) {
+          setState(() {
+            _dragOffset += details.delta;
+          });
+        },
+        onPanEnd: (_) {
+          setState(() => _dragOffset = Offset.zero);
+        },
+        onPanCancel: () {
+          setState(() => _dragOffset = Offset.zero);
+        },
+        onTap: () {
+          HapticFeedback.mediumImpact();
+          widget.onTap?.call();
+        },
+        child: Transform(
+          transform: Matrix4.identity()
+            ..setEntry(3, 2, 0.001)
+            ..rotateX(tiltX)
+            ..rotateY(tiltY),
+          alignment: Alignment.center,
+          child: Container(
+            height: widget.isCompact ? 176 : 220,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(widget.isCompact ? 18 : 24),
           gradient: LinearGradient(
@@ -194,89 +198,114 @@ class _ModernFintechCardState extends State<ModernFintechCard> {
                     const Spacer(),
 
                     // Orta Satır: Bakiye & Servet
-                    Row(
-                      children: [
-                        Text(
-                          'KULLANILABİLİR BAKİYE',
-                          style: TextStyle(
-                            fontSize: widget.isCompact ? 8.5 : 9.5,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 1.1,
-                            color: Colors.white.withOpacity(0.75),
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          '•',
-                          style: TextStyle(
-                            fontSize: 9,
-                            color: Colors.white.withOpacity(0.4),
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          'Servet: ${Formatters.formatShort(widget.netWorth)}',
-                          style: TextStyle(
-                            fontSize: 9.5,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white.withOpacity(0.85),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        Formatters.formatCurrency(widget.cash),
-                        style: TextStyle(
-                          fontSize: widget.isCompact ? 24 : 30,
-                          fontWeight: FontWeight.w900,
-                          color: Colors.white,
-                        ),
-                      ),
+                    ValueListenableBuilder<double>(
+                      valueListenable:
+                          widget.cashNotifier ?? ValueNotifier(widget.cash),
+                      builder: (_, liveCash, __) {
+                        final liveWorth =
+                            widget.netWorthNotifier?.value ?? widget.netWorth;
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Text(
+                                  'KULLANILABİLİR BAKİYE',
+                                  style: TextStyle(
+                                    fontSize: widget.isCompact ? 8.5 : 9.5,
+                                    fontWeight: FontWeight.bold,
+                                    letterSpacing: 1.1,
+                                    color: Colors.white.withValues(alpha: 0.75),
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  '•',
+                                  style: TextStyle(
+                                    fontSize: 9,
+                                    color: Colors.white.withValues(alpha: 0.4),
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  'Servet: ${Formatters.formatShort(liveWorth)}',
+                                  style: TextStyle(
+                                    fontSize: 9.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.white.withValues(alpha: 0.85),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 2),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                Formatters.formatCurrency(liveCash),
+                                style: TextStyle(
+                                  fontSize: widget.isCompact ? 24 : 30,
+                                  fontWeight: FontWeight.w900,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ],
+                        );
+                      },
                     ),
                     const Spacer(),
 
                     // Alt Satır: Hedef İlerleme + Nakit / Portföy
-                    _buildProgressBar(accent),
-                    SizedBox(height: widget.isCompact ? 6 : 9),
-                    Row(
-                      children: [
-                        Icon(Icons.payments_rounded,
-                            size: 11, color: Colors.greenAccent),
-                        const SizedBox(width: 4),
-                        Text(
-                          'Nakit: ${Formatters.formatShort(widget.cash)}',
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white.withOpacity(0.9),
-                          ),
-                        ),
-                        const Spacer(),
-                        Icon(Icons.trending_up_rounded,
-                            size: 11, color: Colors.cyanAccent),
-                        const SizedBox(width: 4),
-                        Text(
-                          'Portföy: ${Formatters.formatShort(widget.portfolioValue)}',
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white.withOpacity(0.9),
-                          ),
-                        ),
-                        const Spacer(),
-                        Text(
-                          '•••• 2026',
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white.withOpacity(0.6),
-                          ),
-                        ),
-                      ],
+                    ValueListenableBuilder<double>(
+                      valueListenable: widget.netWorthNotifier ??
+                          ValueNotifier(widget.netWorth),
+                      builder: (_, liveWorth, __) {
+                        final liveCash =
+                            widget.cashNotifier?.value ?? widget.cash;
+                        return Column(
+                          children: [
+                            _buildProgressBar(accent, liveWorth),
+                            SizedBox(height: widget.isCompact ? 6 : 9),
+                            Row(
+                              children: [
+                                const Icon(Icons.payments_rounded,
+                                    size: 11, color: Colors.greenAccent),
+                                const SizedBox(width: 4),
+                                Text(
+                                  'Nakit: ${Formatters.formatShort(liveCash)}',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.white.withValues(alpha: 0.9),
+                                  ),
+                                ),
+                                const Spacer(),
+                                const Icon(Icons.trending_up_rounded,
+                                    size: 11, color: Colors.cyanAccent),
+                                const SizedBox(width: 4),
+                                Text(
+                                  'Portföy: ${Formatters.formatShort(widget.portfolioValue)}',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.white.withValues(alpha: 0.9),
+                                  ),
+                                ),
+                                const Spacer(),
+                                Text(
+                                  '•••• 2026',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.white.withValues(alpha: 0.6),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        );
+                      },
                     ),
                   ],
                 ),
@@ -284,6 +313,7 @@ class _ModernFintechCardState extends State<ModernFintechCard> {
             ],
           ),
         ),
+      ),
       ),
     );
   }
@@ -374,8 +404,8 @@ class _ModernFintechCardState extends State<ModernFintechCard> {
     );
   }
 
-  Widget _buildProgressBar(Color accent) {
-    final prog = widget.level.progress(widget.netWorth);
+  Widget _buildProgressBar(Color accent, double netWorth) {
+    final prog = widget.level.progress(netWorth);
     final pct = (prog * 100).round();
     return Column(
       children: [

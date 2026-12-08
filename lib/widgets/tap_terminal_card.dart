@@ -79,12 +79,17 @@ class _TapTerminalCardState extends State<TapTerminalCard> {
     final nextPower =
         m.clickerState.previewNextCashPerClick * m.wealthLevel.tapMultiplier;
     final isCapped = m.isClickPowerCapped;
-    final canAfford = !isCapped && m.playerCash >= upgradeCost;
-    final progressRatio =
-        (m.playerCash / max(1.0, upgradeCost)).clamp(0.0, 1.0);
-    final progressPercent = (progressRatio * 100).round();
 
-    return Container(
+    return RepaintBoundary(
+      child: ValueListenableBuilder<double>(
+        valueListenable: m.cashNotifier,
+        builder: (_, liveCash, __) {
+          final canAfford = !isCapped && liveCash >= upgradeCost;
+          final progressRatio =
+              (liveCash / max(1.0, upgradeCost)).clamp(0.0, 1.0);
+          final progressPercent = (progressRatio * 100).round();
+
+          return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: const Color(0xFF0E1629).withOpacity(0.92),
@@ -276,7 +281,7 @@ class _TapTerminalCardState extends State<TapTerminalCard> {
                 Text(
                   canAfford
                       ? 'Seviye atlamaya hazır!'
-                      : '${Formatters.formatCurrency(max(0.0, upgradeCost - m.playerCash))} kaldı',
+                      : '${Formatters.formatCurrency(max(0.0, upgradeCost - liveCash))} kaldı',
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w600,
@@ -383,6 +388,9 @@ class _TapTerminalCardState extends State<TapTerminalCard> {
             },
           ),
         ],
+      ),
+    );
+        },
       ),
     );
   }
