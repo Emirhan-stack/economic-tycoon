@@ -182,6 +182,9 @@ class ExecutivePool {
         DateTime.now().add(const Duration(seconds: refreshSeconds));
   }
 
+  double get totalMonthlySalaries =>
+      hiredExecutives.fold(0.0, (s, e) => s + e.monthlySalary);
+
   static List<Executive> generateRandomCandidates({int count = 4}) {
     final rng = Random();
     const firstNames = [
