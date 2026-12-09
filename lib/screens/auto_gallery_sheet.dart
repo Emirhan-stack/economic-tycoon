@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../engines/economy_manager.dart';
 import '../models/showroom_models.dart';
+import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
 
 class AutoGallerySheet extends StatefulWidget {
@@ -30,128 +31,159 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.colorScheme;
+    final app = context.appColors;
+
     return Consumer<EconomyManager>(
       builder: (context, manager, _) {
         final s = manager.clickerState.showroomState;
-        return Container(
-          decoration: const BoxDecoration(
-            color: Color(0xFF0B1120),
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          ),
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(18, 16, 18, 8),
-                child: Row(
-                  children: [
-                    const Icon(Icons.directions_car_filled_rounded,
-                        color: Colors.cyanAccent, size: 24),
-                    const SizedBox(width: 8),
-                    const Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Oto Galeri & Lüks Showroom',
-                            style: TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
-                            ),
+        return Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 4, 12, 8),
+              child: Row(
+                children: [
+                  Icon(Icons.directions_car_filled_rounded,
+                      color: app.info, size: 24),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Oto Galeri & Lüks Showroom',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.bold,
+                            color: cs.onSurface,
                           ),
-                          Text(
-                            'Al • Restore Et • Vitrinde Sergile • Kârla Sat',
-                            style: TextStyle(
-                                fontSize: 11, color: Colors.white60),
-                          ),
-                        ],
-                      ),
+                        ),
+                        Text(
+                          'Al • Restore Et • Vitrinde Sergile • Kârla Sat',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              fontSize: 11, color: cs.onSurfaceVariant),
+                        ),
+                      ],
                     ),
-                    IconButton(
-                      onPressed: () => _openBarnFindDialog(context, manager),
-                      tooltip: 'Hurdalık Keşfi',
-                      icon: const Icon(Icons.manage_search_rounded,
-                          color: Colors.amberAccent),
-                    ),
-                    IconButton(
-                      onPressed: () => _openLiveAuctionDialog(context, manager),
-                      tooltip: 'Canlı Müzayede',
-                      icon: const Icon(Icons.gavel_rounded,
-                          color: Colors.purpleAccent),
-                    ),
-                  ],
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 18),
-                child: Row(
-                  children: [
-                    _statPill('Vitrin Değeri',
-                        Formatters.formatShort(s.totalShowroomValue), Colors.cyanAccent),
-                    const SizedBox(width: 8),
-                    _statPill('Prestij', '${s.totalPrestigeScore} Puan',
-                        Colors.amberAccent),
-                    const SizedBox(width: 8),
-                    _statPill('Satılan', '${s.totalCarsSold} Araç',
-                        Colors.greenAccent),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 10),
-              TabBar(
-                controller: _tabController,
-                indicatorColor: Colors.cyanAccent,
-                labelColor: Colors.white,
-                unselectedLabelColor: Colors.white54,
-                tabs: [
-                  Tab(text: 'Vitrin (${s.displayedCars.length})'),
-                  Tab(text: 'Pazar (${s.marketAuctionCars.length})'),
-                  Tab(text: 'Garaj (${s.inventoryCars.length})'),
+                  ),
+                  IconButton(
+                    onPressed: () => _openBarnFindDialog(context, manager),
+                    tooltip: 'Hurdalık Keşfi',
+                    icon: Icon(Icons.manage_search_rounded, color: app.warning),
+                  ),
+                  IconButton(
+                    onPressed: () => _openLiveAuctionDialog(context, manager),
+                    tooltip: 'Canlı Müzayede',
+                    icon: Icon(Icons.gavel_rounded, color: app.accentPurple),
+                  ),
                 ],
               ),
-              Expanded(
-                child: TabBarView(
-                  controller: _tabController,
-                  children: [
-                    _buildShowroomTab(manager, s),
-                    _buildMarketTab(manager, s),
-                    _buildInventoryTab(manager, s),
-                  ],
-                ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+              child: Row(
+                children: [
+                  _statPill(
+                    context,
+                    'Vitrin Değeri',
+                    Formatters.formatShort(s.totalShowroomValue),
+                    app.info,
+                  ),
+                  const SizedBox(width: 8),
+                  _statPill(
+                    context,
+                    'Prestij',
+                    '${s.totalPrestigeScore} Puan',
+                    app.warning,
+                  ),
+                  const SizedBox(width: 8),
+                  _statPill(
+                    context,
+                    'Satılan',
+                    '${s.totalCarsSold} Araç',
+                    app.positive,
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+            const SizedBox(height: 10),
+            TabBar(
+              controller: _tabController,
+              indicatorColor: cs.primary,
+              labelColor: cs.primary,
+              unselectedLabelColor: cs.onSurfaceVariant,
+              dividerColor: cs.outlineVariant,
+              tabs: [
+                Tab(text: 'Vitrin (${s.displayedCars.length})'),
+                Tab(text: 'Pazar (${s.marketAuctionCars.length})'),
+                Tab(text: 'Garaj (${s.inventoryCars.length})'),
+              ],
+            ),
+            Expanded(
+              child: TabBarView(
+                controller: _tabController,
+                children: [
+                  _buildShowroomTab(context, manager, s),
+                  _buildMarketTab(context, manager, s),
+                  _buildInventoryTab(context, manager, s),
+                ],
+              ),
+            ),
+          ],
         );
       },
     );
   }
 
-  Widget _statPill(String title, String val, Color color) {
+  Widget _statPill(
+      BuildContext context, String title, String val, Color color) {
+    final cs = context.colorScheme;
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.05),
+          color: cs.surfaceContainer,
           borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: cs.outlineVariant),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title,
-                style: const TextStyle(fontSize: 9.5, color: Colors.white54)),
-            Text(val,
+            Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 9.5, color: cs.onSurfaceVariant),
+            ),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                val,
                 maxLines: 1,
-                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                    fontSize: 12, fontWeight: FontWeight.bold, color: color)),
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: color,
+                ),
+              ),
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildShowroomTab(EconomyManager manager, ShowroomState s) {
+  Widget _buildShowroomTab(
+      BuildContext context, EconomyManager manager, ShowroomState s) {
+    final cs = context.colorScheme;
+    final app = context.appColors;
     final vip = s.activeVIPOffer;
+
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -159,47 +191,47 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
           Container(
             margin: const EdgeInsets.only(bottom: 12),
             padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  Colors.amber.withOpacity(0.25),
-                  Colors.green.withOpacity(0.15)
-                ],
-              ),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.amberAccent),
+            decoration: AppTheme.surfaceCard(
+              context,
+              radius: 16,
+              backgroundColor: app.warning.withValues(alpha: 0.10),
+              borderColor: app.warning.withValues(alpha: 0.6),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   '👑 ${vip.title} (${vip.customerName})',
-                  style: const TextStyle(
-                      fontWeight: FontWeight.bold, color: Colors.amberAccent),
+                  style: TextStyle(
+                      fontWeight: FontWeight.bold, color: app.warning),
                 ),
                 const SizedBox(height: 4),
                 Text(vip.descriptionText,
-                    style: const TextStyle(fontSize: 12, color: Colors.white)),
+                    style: TextStyle(fontSize: 12, color: cs.onSurface)),
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    Text(
-                      Formatters.formatShort(vip.cashOfferAmount),
-                      style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w900,
-                          color: Colors.greenAccent),
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          Formatters.formatShort(vip.cashOfferAmount),
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w900,
+                            color: app.positive,
+                          ),
+                        ),
+                      ),
                     ),
-                    const Spacer(),
                     TextButton(
                       onPressed: manager.declineVIPOffer,
-                      child: const Text('Reddet',
-                          style: TextStyle(color: Colors.redAccent)),
+                      child: Text('Reddet',
+                          style: TextStyle(color: app.negative)),
                     ),
                     ElevatedButton(
                       onPressed: manager.acceptVIPOffer,
-                      style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF22C55E)),
                       child: const Text('Kabul Et'),
                     ),
                   ],
@@ -211,35 +243,31 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
           Container(
             margin: const EdgeInsets.only(bottom: 12),
             padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  Colors.purple.withOpacity(0.25),
-                  Colors.amber.withOpacity(0.15)
-                ],
-              ),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: Colors.amberAccent.withOpacity(0.4)),
+            decoration: AppTheme.surfaceCard(
+              context,
+              radius: 14,
+              backgroundColor: app.accentPurple.withValues(alpha: 0.08),
+              borderColor: app.warning.withValues(alpha: 0.45),
             ),
             child: Row(
               children: [
-                const Icon(Icons.workspace_premium_rounded,
-                    color: Colors.amberAccent),
+                Icon(Icons.workspace_premium_rounded, color: app.warning),
                 const SizedBox(width: 10),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('Lüks & Hiper Araç Lisansı',
                           style: TextStyle(
                               fontWeight: FontWeight.bold,
-                              color: Colors.white)),
+                              color: cs.onSurface)),
                       Text('Bugatti, Ferrari, Koenigsegg modellerini aç!',
-                          style:
-                              TextStyle(fontSize: 11, color: Colors.white70)),
+                          style: TextStyle(
+                              fontSize: 11, color: cs.onSurfaceVariant)),
                     ],
                   ),
                 ),
+                const SizedBox(width: 8),
                 ElevatedButton(
                   onPressed: manager.playerCash >= s.luxuryShowroomUnlockCost
                       ? manager.unlockLuxuryShowroom
@@ -256,18 +284,14 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
             return Container(
               margin: const EdgeInsets.only(bottom: 10),
               padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.03),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.white10),
-              ),
+              decoration: AppTheme.surfaceCard(context, radius: 16),
               child: Row(
                 children: [
-                  const Icon(Icons.lock_rounded, color: Colors.white38),
+                  Icon(Icons.lock_rounded, color: cs.onSurfaceVariant),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text('Vitrin Slotu #${slot.id}',
-                        style: const TextStyle(color: Colors.white60)),
+                        style: TextStyle(color: cs.onSurfaceVariant)),
                   ),
                   ElevatedButton(
                     onPressed: canUnlock
@@ -284,21 +308,20 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
             return Container(
               margin: const EdgeInsets.only(bottom: 10),
               padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.04),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.cyanAccent.withOpacity(0.2)),
+              decoration: AppTheme.surfaceCard(
+                context,
+                radius: 16,
+                borderColor: app.info.withValues(alpha: 0.3),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.add_circle_outline_rounded,
-                      color: Colors.cyanAccent),
+                  Icon(Icons.add_circle_outline_rounded, color: app.info),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       'Vitrin Slotu #${slot.id} (Boş) — Garajdan araç yerleştir',
-                      style: const TextStyle(
-                          fontSize: 12.5, color: Colors.white70),
+                      style: TextStyle(
+                          fontSize: 12.5, color: cs.onSurfaceVariant),
                     ),
                   ),
                 ],
@@ -306,6 +329,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
             );
           }
           return _buildCarCard(
+            context: context,
             manager: manager,
             car: car,
             inShowroomSlotId: slot.id,
@@ -315,16 +339,26 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
     );
   }
 
-  Widget _buildMarketTab(EconomyManager manager, ShowroomState s) {
+  Widget _buildMarketTab(
+      BuildContext context, EconomyManager manager, ShowroomState s) {
+    final cs = context.colorScheme;
+    final app = context.appColors;
+    final brightness = Theme.of(context).brightness;
+
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
         Row(
           children: [
-            const Text('İkinci El & Fırsat Pazarı',
+            Expanded(
+              child: Text(
+                'İkinci El & Fırsat Pazarı',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                    fontWeight: FontWeight.bold, color: Colors.white70)),
-            const Spacer(),
+                    fontWeight: FontWeight.bold, color: cs.onSurfaceVariant),
+              ),
+            ),
             TextButton.icon(
               onPressed: manager.refreshAuctionMarket,
               icon: const Icon(Icons.refresh_rounded, size: 16),
@@ -335,13 +369,15 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
         const SizedBox(height: 8),
         ...s.marketAuctionCars.map((car) {
           final canBuy = manager.playerCash >= car.purchasePrice;
+          final carColor =
+              app.adaptiveAccent(car.carClass.themeColor, brightness);
           return Container(
             margin: const EdgeInsets.only(bottom: 12),
             padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.05),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: car.carClass.themeColor.withOpacity(0.4)),
+            decoration: AppTheme.surfaceCard(
+              context,
+              radius: 16,
+              borderColor: carColor.withValues(alpha: 0.35),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -359,58 +395,69 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                         ),
                       )
                     else
-                      Icon(car.carClass.icon, color: car.carClass.themeColor),
+                      Icon(car.carClass.icon, color: carColor),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         car.name,
-                        style: const TextStyle(
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
-                          color: Colors.white,
+                          color: cs.onSurface,
                         ),
                       ),
                     ),
+                    const SizedBox(width: 6),
                     Text(
                       '${'★' * car.expertiseStars} (${car.averageCondition}%)',
-                      style: const TextStyle(
-                          fontSize: 11.5, color: Colors.amberAccent),
+                      style: TextStyle(fontSize: 11.5, color: app.warning),
                     ),
                   ],
                 ),
                 const SizedBox(height: 6),
                 Text(
                   '${car.modelYear} • ${car.carClass.title} • ${car.expertiseGrade}',
-                  style: const TextStyle(fontSize: 11.5, color: Colors.white60),
+                  style: TextStyle(fontSize: 11.5, color: cs.onSurfaceVariant),
                 ),
                 if (car.hasHiddenFlaw)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
                     child: Text(
                       '⚠️ ${car.hiddenFlawTitle ?? 'Mekanik Kusur Mevcut'}',
-                      style: const TextStyle(
-                          fontSize: 11, color: Colors.orangeAccent),
+                      style: TextStyle(fontSize: 11, color: app.warning),
                     ),
                   ),
                 const SizedBox(height: 10),
                 Row(
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Alış: ${Formatters.formatShort(car.purchasePrice)}',
-                          style: const TextStyle(
-                              fontWeight: FontWeight.bold, color: Colors.white),
-                        ),
-                        Text(
-                          'Tavan Değer: ${Formatters.formatShort(car.baseMarketValue)}',
-                          style: const TextStyle(
-                              fontSize: 11, color: Colors.greenAccent),
-                        ),
-                      ],
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              'Alış: ${Formatters.formatShort(car.purchasePrice)}',
+                              style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  color: cs.onSurface),
+                            ),
+                          ),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              'Tavan Değer: ${Formatters.formatShort(car.baseMarketValue)}',
+                              style: TextStyle(
+                                  fontSize: 11, color: app.positive),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    const Spacer(),
                     TextButton(
                       onPressed: () => _showExpertiseDialog(context, car),
                       child: const Text('Ekspertiz'),
@@ -418,10 +465,6 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                     ElevatedButton(
                       onPressed:
                           canBuy ? () => manager.buyAuctionCar(car) : null,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF22C55E),
-                        foregroundColor: Colors.white,
-                      ),
                       child: const Text('Satın Al'),
                     ),
                   ],
@@ -434,28 +477,44 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
     );
   }
 
-  Widget _buildInventoryTab(EconomyManager manager, ShowroomState s) {
+  Widget _buildInventoryTab(
+      BuildContext context, EconomyManager manager, ShowroomState s) {
+    final cs = context.colorScheme;
     if (s.inventoryCars.isEmpty) {
-      return const Center(
-        child: Text(
-          'Garajınız boş. Pazardan araç satın alabilirsiniz.',
-          style: TextStyle(color: Colors.white60),
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(
+            'Garajınız boş. Pazardan araç satın alabilirsiniz.',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: cs.onSurfaceVariant),
+          ),
         ),
       );
     }
     return ListView(
       padding: const EdgeInsets.all(16),
       children: s.inventoryCars
-          .map((car) => _buildCarCard(manager: manager, car: car))
+          .map((car) => _buildCarCard(
+                context: context,
+                manager: manager,
+                car: car,
+              ))
           .toList(),
     );
   }
 
   Widget _buildCarCard({
+    required BuildContext context,
     required EconomyManager manager,
     required ShowroomCar car,
     int? inShowroomSlotId,
   }) {
+    final cs = context.colorScheme;
+    final app = context.appColors;
+    final brightness = Theme.of(context).brightness;
+    final carColor = app.adaptiveAccent(car.carClass.themeColor, brightness);
+
     final mult = manager.clickerState.showroomState.synergySaleMultiplier;
     final salePrice = car.currentMarketValue * mult;
     final profit = salePrice - car.purchasePrice;
@@ -469,10 +528,10 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.05),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: car.carClass.themeColor.withOpacity(0.4)),
+      decoration: AppTheme.surfaceCard(
+        context,
+        radius: 16,
+        borderColor: carColor.withValues(alpha: 0.35),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -490,18 +549,21 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                   ),
                 )
               else
-                Icon(car.carClass.icon, color: car.carClass.themeColor),
+                Icon(car.carClass.icon, color: carColor),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   car.name,
-                  style: const TextStyle(
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: cs.onSurface,
                   ),
                 ),
               ),
+              const SizedBox(width: 6),
               Text(
                 car.isRestored
                     ? 'Restore ✓'
@@ -511,9 +573,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                 style: TextStyle(
                   fontSize: 11.5,
                   fontWeight: FontWeight.bold,
-                  color: car.isRestored
-                      ? Colors.greenAccent
-                      : Colors.amberAccent,
+                  color: car.isRestored ? app.positive : app.warning,
                 ),
               ),
             ],
@@ -524,7 +584,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: profit >= 0 ? Colors.greenAccent : Colors.redAccent,
+              color: profit >= 0 ? app.positive : app.negative,
             ),
           ),
           const SizedBox(height: 10),
@@ -555,8 +615,8 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
               ElevatedButton(
                 onPressed: () => manager.sellShowroomCar(car.id),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.purpleAccent,
-                  foregroundColor: Colors.white,
+                  backgroundColor: cs.secondary,
+                  foregroundColor: cs.onSecondary,
                 ),
                 child: const Text('Sat'),
               ),
@@ -572,12 +632,15 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
   }
 
   void _showExpertiseDialog(BuildContext context, ShowroomCar car) {
+    final cs = context.colorScheme;
+    final app = context.appColors;
+    final brightness = Theme.of(context).brightness;
+
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        backgroundColor: const Color(0xFF0E1629),
         title: Text('${car.name} • Ekspertiz',
-            style: const TextStyle(color: Colors.white, fontSize: 16)),
+            style: const TextStyle(fontSize: 16)),
         content: SizedBox(
           width: double.maxFinite,
           child: SingleChildScrollView(
@@ -587,22 +650,22 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
               children: [
                 Text(
                   'Plaka: ${car.plateNumber} • ${car.modelYear} • ${car.mileageKm} km',
-                  style: const TextStyle(fontSize: 12, color: Colors.white70),
+                  style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
                 ),
+                const SizedBox(height: 2),
                 Text(
                   'Motor: %${car.engineCondition} • Kaporta: %${car.bodyCondition} • Tramer: ${Formatters.formatCurrency(car.tramerAmount)}',
-                  style: const TextStyle(fontSize: 12, color: Colors.amberAccent),
+                  style: TextStyle(fontSize: 12, color: app.warning),
                 ),
                 if (car.hasHiddenFlaw)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
                     child: Text(
                       '⚠️ ${car.hiddenFlawTitle ?? 'Gizli Mekanik Kusur'}',
-                      style: const TextStyle(
-                          fontSize: 12, color: Colors.redAccent),
+                      style: TextStyle(fontSize: 12, color: app.negative),
                     ),
                   ),
-                const Divider(color: Colors.white24),
+                Divider(color: cs.outlineVariant, height: 18),
                 ...car.bodyParts.map(
                   (part) => Padding(
                     padding: const EdgeInsets.symmetric(vertical: 3),
@@ -610,15 +673,16 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                       children: [
                         Expanded(
                           child: Text(part.name,
-                              style: const TextStyle(
-                                  fontSize: 12.5, color: Colors.white)),
+                              style: TextStyle(
+                                  fontSize: 12.5, color: cs.onSurface)),
                         ),
                         Text(
                           part.condition.label,
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
-                            color: part.condition.color,
+                            color: app.adaptiveAccent(
+                                part.condition.color, brightness),
                           ),
                         ),
                       ],
@@ -640,16 +704,15 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
   }
 
   void _openBarnFindDialog(BuildContext context, EconomyManager manager) {
+    final cs = context.colorScheme;
     const cost = 500000.0;
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        backgroundColor: const Color(0xFF0E1629),
-        title: const Text('Gizli Ahır & Hurdalık Keşfi',
-            style: TextStyle(color: Colors.white)),
+        title: const Text('Gizli Ahır & Hurdalık Keşfi'),
         content: Text(
           'Terk edilmiş eski garajlarda nadir klasik veya süper spor araçlar arayabilirsin. Keşif maliyeti: ${Formatters.formatShort(cost)}',
-          style: const TextStyle(color: Colors.white70),
+          style: TextStyle(color: cs.onSurfaceVariant),
         ),
         actions: [
           TextButton(
@@ -679,7 +742,8 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
   }
 
   void _openLiveAuctionDialog(BuildContext context, EconomyManager manager) {
-    final pool = ShowroomState.generateSampleAuctionCars(isLuxuryUnlocked: true);
+    final pool =
+        ShowroomState.generateSampleAuctionCars(isLuxuryUnlocked: true);
     final car = pool.first;
     double currentBid = car.purchasePrice * 0.85;
     final rng = Random();
@@ -688,30 +752,37 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
       context: context,
       builder: (_) => StatefulBuilder(
         builder: (ctx, setStateDlg) {
+          final cs = ctx.colorScheme;
+          final app = ctx.appColors;
           final canBid = manager.playerCash >= currentBid + 50000;
           return AlertDialog(
-            backgroundColor: const Color(0xFF0E1629),
-            title: const Text('Canlı Müzayede Arenası',
-                style: TextStyle(color: Colors.white)),
+            title: const Text('Canlı Müzayede Arenası'),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(car.name,
-                    style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.amberAccent)),
+                Text(
+                  car.name,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: app.warning,
+                  ),
+                ),
                 const SizedBox(height: 4),
                 Text(
-                    'Piyasa Tavanı: ${Formatters.formatShort(car.baseMarketValue)}',
-                    style: const TextStyle(color: Colors.white70)),
+                  'Piyasa Tavanı: ${Formatters.formatShort(car.baseMarketValue)}',
+                  style: TextStyle(color: cs.onSurfaceVariant),
+                ),
                 const SizedBox(height: 10),
-                Text('Mevcut Teklif: ${Formatters.formatShort(currentBid)}',
-                    style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.greenAccent)),
+                Text(
+                  'Mevcut Teklif: ${Formatters.formatShort(currentBid)}',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: app.positive,
+                  ),
+                ),
               ],
             ),
             actions: [

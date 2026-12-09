@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../engines/economy_manager.dart';
 import '../models/achievement_models.dart';
 import '../models/wealth_level.dart';
+import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
 
 class ModernFintechCard extends StatefulWidget {
@@ -41,29 +42,22 @@ class _ModernFintechCardState extends State<ModernFintechCard> {
 
   @override
   Widget build(BuildContext context) {
+    final app = context.appColors;
     final accent =
         widget.customSkin?.accentColor ?? widget.level.themeAccentColor;
     final gradientColors =
         widget.customSkin?.gradientColors ?? widget.level.cardGradientColors;
     final badge = widget.transactionBadge;
-    final borderColors = badge != null
-        ? (badge.isBuy
-            ? const [Colors.red, Colors.orange, Colors.red]
-            : const [Colors.green, Colors.tealAccent, Colors.green])
-        : [
-            Colors.white.withOpacity(0.55),
-            accent.withOpacity(0.8),
-            Colors.white.withOpacity(0.2),
-          ];
 
-    final shadowColor = badge != null
+    final borderColor = badge != null
         ? (badge.isBuy
-            ? Colors.red.withOpacity(0.55)
-            : Colors.green.withOpacity(0.55))
-        : accent.withOpacity(0.35);
+            ? const Color(0xFFEF4444).withValues(alpha: 0.75)
+            : const Color(0xFF22C55E).withValues(alpha: 0.75))
+        : Colors.white.withValues(alpha: 0.18);
 
-    final tiltX = (-_dragOffset.dy / 220).clamp(-0.18, 0.18);
-    final tiltY = (_dragOffset.dx / 220).clamp(-0.18, 0.18);
+    final tiltX = (-_dragOffset.dy / 220).clamp(-0.14, 0.14);
+    final tiltY = (_dragOffset.dx / 220).clamp(-0.14, 0.14);
+    final radius = widget.isCompact ? 18.0 : 22.0;
 
     return RepaintBoundary(
       child: GestureDetector(
@@ -72,12 +66,8 @@ class _ModernFintechCardState extends State<ModernFintechCard> {
             _dragOffset += details.delta;
           });
         },
-        onPanEnd: (_) {
-          setState(() => _dragOffset = Offset.zero);
-        },
-        onPanCancel: () {
-          setState(() => _dragOffset = Offset.zero);
-        },
+        onPanEnd: (_) => setState(() => _dragOffset = Offset.zero),
+        onPanCancel: () => setState(() => _dragOffset = Offset.zero),
         onTap: () {
           HapticFeedback.mediumImpact();
           widget.onTap?.call();
@@ -89,232 +79,257 @@ class _ModernFintechCardState extends State<ModernFintechCard> {
             ..rotateY(tiltY),
           alignment: Alignment.center,
           child: Container(
-            height: widget.isCompact ? 176 : 220,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(widget.isCompact ? 18 : 24),
-          gradient: LinearGradient(
-            colors: borderColors,
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: shadowColor,
-              blurRadius: badge != null ? 24 : 18,
-              offset: const Offset(0, 8),
+            constraints: BoxConstraints(
+              minHeight: widget.isCompact ? 164 : 204,
             ),
-            BoxShadow(
-              color: Colors.black.withOpacity(0.35),
-              blurRadius: 10,
-              offset: const Offset(0, 5),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(radius),
+              border: Border.all(
+                color: borderColor,
+                width: badge != null ? 1.5 : 1.0,
+              ),
+              gradient: LinearGradient(
+                colors: gradientColors,
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: app.cardShadow,
+                  blurRadius: 14,
+                  offset: const Offset(0, 6),
+                ),
+              ],
             ),
-          ],
-        ),
-        padding: EdgeInsets.all(badge != null ? 2.0 : 1.4),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(widget.isCompact ? 16.5 : 22.5),
-          child: Stack(
-            children: [
-              // 1. Kart Tabanı Gradyanı
-              Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: gradientColors,
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                  ),
-                ),
-              ),
-
-              // 2. Sağ Üst Glow Dairesi
-              Positioned(
-                right: -50,
-                top: -40,
-                child: Container(
-                  width: 190,
-                  height: 190,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: RadialGradient(
-                      colors: [
-                        accent.withOpacity(0.28),
-                        Colors.transparent,
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-
-              // 3. Holografik Parıltı Şeridi
-              Positioned.fill(
-                child: Transform.translate(
-                  offset: Offset(_dragOffset.dx * 0.35, 0),
-                  child: Transform.rotate(
-                    angle: 0.25,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(radius - 1),
+              child: Stack(
+                children: [
+                  // Subtle tonal highlight in top-right corner
+                  Positioned(
+                    right: -45,
+                    top: -45,
                     child: Container(
+                      width: 170,
+                      height: 170,
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
+                        shape: BoxShape.circle,
+                        gradient: RadialGradient(
                           colors: [
-                            Colors.transparent,
-                            Colors.white.withOpacity(0.09),
-                            Colors.cyan.withOpacity(0.08),
-                            Colors.purple.withOpacity(0.08),
+                            accent.withValues(alpha: 0.18),
                             Colors.transparent,
                           ],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
                         ),
                       ),
                     ),
                   ),
-                ),
-              ),
 
-              // 4. İçerik
-              Padding(
-                padding: EdgeInsets.all(widget.isCompact ? 14 : 20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Üst Satır: EMV Çip + Rozet
-                    Row(
+                  // Card content (flexible height, never overflows)
+                  Padding(
+                    padding: EdgeInsets.all(widget.isCompact ? 14 : 18),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _buildEmvChip(),
-                        const SizedBox(width: 8),
-                        Icon(
-                          Icons.wifi_rounded,
-                          size: 16,
-                          color: Colors.white.withOpacity(0.65),
-                        ),
-                        const Spacer(),
-                        if (badge != null)
-                          _buildTransactionBadge(badge)
-                        else
-                          _buildLevelBadge(accent),
-                      ],
-                    ),
-                    const Spacer(),
-
-                    // Orta Satır: Bakiye & Servet
-                    ValueListenableBuilder<double>(
-                      valueListenable:
-                          widget.cashNotifier ?? ValueNotifier(widget.cash),
-                      builder: (_, liveCash, __) {
-                        final liveWorth =
-                            widget.netWorthNotifier?.value ?? widget.netWorth;
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        Row(
                           children: [
-                            Row(
-                              children: [
-                                Text(
-                                  'KULLANILABİLİR BAKİYE',
-                                  style: TextStyle(
-                                    fontSize: widget.isCompact ? 8.5 : 9.5,
-                                    fontWeight: FontWeight.bold,
-                                    letterSpacing: 1.1,
-                                    color: Colors.white.withValues(alpha: 0.75),
-                                  ),
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  '•',
-                                  style: TextStyle(
-                                    fontSize: 9,
-                                    color: Colors.white.withValues(alpha: 0.4),
-                                  ),
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  'Servet: ${Formatters.formatShort(liveWorth)}',
-                                  style: TextStyle(
-                                    fontSize: 9.5,
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.white.withValues(alpha: 0.85),
-                                  ),
-                                ),
-                              ],
+                            _buildEmvChip(),
+                            const SizedBox(width: 8),
+                            Icon(
+                              Icons.wifi_rounded,
+                              size: 16,
+                              color: Colors.white.withValues(alpha: 0.7),
                             ),
-                            const SizedBox(height: 2),
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                Formatters.formatCurrency(liveCash),
-                                style: TextStyle(
-                                  fontSize: widget.isCompact ? 24 : 30,
-                                  fontWeight: FontWeight.w900,
-                                  color: Colors.white,
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Align(
+                                alignment: Alignment.centerRight,
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: badge != null
+                                      ? _buildTransactionBadge(badge)
+                                      : _buildLevelBadge(accent),
                                 ),
                               ),
                             ),
                           ],
-                        );
-                      },
-                    ),
-                    const Spacer(),
+                        ),
+                        SizedBox(height: widget.isCompact ? 14 : 20),
 
-                    // Alt Satır: Hedef İlerleme + Nakit / Portföy
-                    ValueListenableBuilder<double>(
-                      valueListenable: widget.netWorthNotifier ??
-                          ValueNotifier(widget.netWorth),
-                      builder: (_, liveWorth, __) {
-                        final liveCash =
-                            widget.cashNotifier?.value ?? widget.cash;
-                        return Column(
-                          children: [
-                            _buildProgressBar(accent, liveWorth),
-                            SizedBox(height: widget.isCompact ? 6 : 9),
-                            Row(
+                        // Cash & Net Worth
+                        ValueListenableBuilder<double>(
+                          valueListenable:
+                              widget.cashNotifier ?? ValueNotifier(widget.cash),
+                          builder: (_, liveCash, __) {
+                            final liveWorth = widget.netWorthNotifier?.value ??
+                                widget.netWorth;
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Icon(Icons.payments_rounded,
-                                    size: 11, color: Colors.greenAccent),
-                                const SizedBox(width: 4),
-                                Text(
-                                  'Nakit: ${Formatters.formatShort(liveCash)}',
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.white.withValues(alpha: 0.9),
-                                  ),
+                                Row(
+                                  children: [
+                                    Flexible(
+                                      child: Text(
+                                        'KULLANILABİLİR BAKİYE',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize:
+                                              widget.isCompact ? 8.5 : 9.5,
+                                          fontWeight: FontWeight.bold,
+                                          letterSpacing: 1.0,
+                                          color: Colors.white
+                                              .withValues(alpha: 0.75),
+                                        ),
+                                      ),
+                                    ),
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 6),
+                                      child: Text(
+                                        '•',
+                                        style: TextStyle(
+                                          fontSize: 9,
+                                          color: Colors.white
+                                              .withValues(alpha: 0.4),
+                                        ),
+                                      ),
+                                    ),
+                                    Flexible(
+                                      child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        alignment: Alignment.centerLeft,
+                                        child: Text(
+                                          'Servet: ${Formatters.formatShort(liveWorth)}',
+                                          style: TextStyle(
+                                            fontSize: 9.5,
+                                            fontWeight: FontWeight.w600,
+                                            color: Colors.white
+                                                .withValues(alpha: 0.88),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                                const Spacer(),
-                                const Icon(Icons.trending_up_rounded,
-                                    size: 11, color: Colors.cyanAccent),
-                                const SizedBox(width: 4),
-                                Text(
-                                  'Portföy: ${Formatters.formatShort(widget.portfolioValue)}',
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.white.withValues(alpha: 0.9),
-                                  ),
-                                ),
-                                const Spacer(),
-                                Text(
-                                  '•••• 2026',
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.white.withValues(alpha: 0.6),
+                                const SizedBox(height: 4),
+                                SizedBox(
+                                  width: double.infinity,
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: Alignment.centerLeft,
+                                    child: Text(
+                                      Formatters.formatCurrency(liveCash),
+                                      style: TextStyle(
+                                        fontSize: widget.isCompact ? 24 : 30,
+                                        fontWeight: FontWeight.w900,
+                                        color: Colors.white,
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ],
-                            ),
-                          ],
-                        );
-                      },
+                            );
+                          },
+                        ),
+                        SizedBox(height: widget.isCompact ? 14 : 18),
+
+                        // Progress & Cash/Portfolio Summary
+                        ValueListenableBuilder<double>(
+                          valueListenable: widget.netWorthNotifier ??
+                              ValueNotifier(widget.netWorth),
+                          builder: (_, liveWorth, __) {
+                            final liveCash =
+                                widget.cashNotifier?.value ?? widget.cash;
+                            return Column(
+                              children: [
+                                _buildProgressBar(accent, liveWorth),
+                                SizedBox(height: widget.isCompact ? 6 : 8),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      flex: 3,
+                                      child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        alignment: Alignment.centerLeft,
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            const Icon(Icons.payments_rounded,
+                                                size: 11,
+                                                color: Color(0xFF4ADE80)),
+                                            const SizedBox(width: 4),
+                                            Text(
+                                              'Nakit: ${Formatters.formatShort(liveCash)}',
+                                              style: TextStyle(
+                                                fontSize: 10,
+                                                fontWeight: FontWeight.w600,
+                                                color: Colors.white
+                                                    .withValues(alpha: 0.9),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Expanded(
+                                      flex: 3,
+                                      child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        alignment: Alignment.center,
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            const Icon(
+                                                Icons.trending_up_rounded,
+                                                size: 11,
+                                                color: Color(0xFF38BDF8)),
+                                            const SizedBox(width: 4),
+                                            Text(
+                                              'Portföy: ${Formatters.formatShort(widget.portfolioValue)}',
+                                              style: TextStyle(
+                                                fontSize: 10,
+                                                fontWeight: FontWeight.w600,
+                                                color: Colors.white
+                                                    .withValues(alpha: 0.9),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Flexible(
+                                      flex: 2,
+                                      child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        alignment: Alignment.centerRight,
+                                        child: Text(
+                                          '•••• 2026',
+                                          style: TextStyle(
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.bold,
+                                            color: Colors.white
+                                                .withValues(alpha: 0.65),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            );
+                          },
+                        ),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
-      ),
-      ),
       ),
     );
   }
@@ -330,26 +345,32 @@ class _ModernFintechCardState extends State<ModernFintechCard> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        border: Border.all(color: Colors.black.withOpacity(0.35), width: 0.7),
+        border: Border.all(
+          color: Colors.black.withValues(alpha: 0.3),
+          width: 0.7,
+        ),
       ),
       child: Icon(
         Icons.memory_rounded,
         size: 14,
-        color: Colors.black.withOpacity(0.55),
+        color: Colors.black.withValues(alpha: 0.55),
       ),
     );
   }
 
   Widget _buildTransactionBadge(CardTransactionBadge badge) {
     final bg = badge.isBuy
-        ? Colors.red.withOpacity(0.88)
-        : Colors.green.withOpacity(0.88);
+        ? const Color(0xFFDC2626).withValues(alpha: 0.9)
+        : const Color(0xFF16A34A).withValues(alpha: 0.9);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withOpacity(0.85), width: 1.1),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.75),
+          width: 1.0,
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -379,9 +400,9 @@ class _ModernFintechCardState extends State<ModernFintechCard> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: accent.withOpacity(0.35),
+        color: accent.withValues(alpha: 0.28),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: accent.withOpacity(0.8), width: 1),
+        border: Border.all(color: accent.withValues(alpha: 0.65), width: 1),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -412,15 +433,19 @@ class _ModernFintechCardState extends State<ModernFintechCard> {
       children: [
         Row(
           children: [
-            Text(
-              'Sonraki Hedef: ${Formatters.formatShort(widget.level.nextThreshold)}',
-              style: TextStyle(
-                fontSize: 9.5,
-                fontWeight: FontWeight.bold,
-                color: Colors.white.withOpacity(0.8),
+            Expanded(
+              child: Text(
+                'Sonraki Hedef: ${Formatters.formatShort(widget.level.nextThreshold)}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white.withValues(alpha: 0.8),
+                ),
               ),
             ),
-            const Spacer(),
+            const SizedBox(width: 8),
             Text(
               '%$pct',
               style: const TextStyle(
@@ -434,15 +459,14 @@ class _ModernFintechCardState extends State<ModernFintechCard> {
         const SizedBox(height: 4),
         LayoutBuilder(
           builder: (context, constraints) {
-            final barWidth =
-                math.max(6.0, constraints.maxWidth * prog);
+            final barWidth = math.max(6.0, constraints.maxWidth * prog);
             return Stack(
               children: [
                 Container(
                   height: 5,
                   width: constraints.maxWidth,
                   decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.35),
+                    color: Colors.black.withValues(alpha: 0.35),
                     borderRadius: BorderRadius.circular(10),
                   ),
                 ),
@@ -455,12 +479,6 @@ class _ModernFintechCardState extends State<ModernFintechCard> {
                     gradient: LinearGradient(
                       colors: [accent, Colors.white],
                     ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: accent.withOpacity(0.8),
-                        blurRadius: 4,
-                      ),
-                    ],
                   ),
                 ),
               ],

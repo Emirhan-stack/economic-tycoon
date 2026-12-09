@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../theme/app_theme.dart';
 import 'home_screen.dart';
 
 class AppIntroSplashScreen extends StatefulWidget {
@@ -58,24 +59,23 @@ class _AppIntroSplashScreenState extends State<AppIntroSplashScreen>
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.colorScheme;
     return Scaffold(
-      backgroundColor: const Color(0xFF050913),
+      backgroundColor: cs.surface,
       body: Stack(
         alignment: Alignment.center,
         children: [
-          Positioned(
-            child: Container(
-              width: 280,
-              height: 280,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    Colors.purpleAccent.withOpacity(0.28),
-                    Colors.cyanAccent.withOpacity(0.08),
-                    Colors.transparent,
-                  ],
-                ),
+          Container(
+            width: 260,
+            height: 260,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(
+                colors: [
+                  cs.primary.withValues(alpha: 0.14),
+                  cs.secondary.withValues(alpha: 0.05),
+                  Colors.transparent,
+                ],
               ),
             ),
           ),
@@ -83,38 +83,45 @@ class _AppIntroSplashScreenState extends State<AppIntroSplashScreen>
             opacity: _fadeAnim,
             child: ScaleTransition(
               scale: _scaleAnim,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(28),
-                    child: Image.asset(
-                      'assets/images/logo.png',
-                      width: 120,
-                      height: 120,
-                      fit: BoxFit.cover,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(28),
+                      child: Image.asset(
+                        'assets/images/logo.png',
+                        width: 120,
+                        height: 120,
+                        fit: BoxFit.cover,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 22),
-                  const Text(
-                    'ECONOMIC TYCOON',
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 2.2,
-                      color: Colors.white,
+                    const SizedBox(height: 22),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        'ECONOMIC TYCOON',
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 2.2,
+                          color: cs.onSurface,
+                        ),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 6),
-                  const Text(
-                    'Borsa • Holding • Oto Galeri İmparatorluğu',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white60,
+                    const SizedBox(height: 6),
+                    Text(
+                      'Borsa • Holding • Oto Galeri İmparatorluğu',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: cs.onSurfaceVariant,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -138,21 +145,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   static const _slides = [
     (
       icon: Icons.touch_app_rounded,
-      color: Color(0xFF22C55E),
+      color: Color(0xFF15803D),
       title: 'Tıkla & İlk Sermayeni Kur',
       desc:
           'Dokunmatik terminal ile anında nakit üret, kritik vuruşlar yakala ve seviye atlayarak fintech kartını yükselt.',
     ),
     (
       icon: Icons.trending_up_rounded,
-      color: Color(0xFF38BDF8),
+      color: Color(0xFF0369A1),
       title: 'Canlı Borsa & Piyasa Yönetimi',
       desc:
           'Döviz, Altın, Hisseler ve Fonlar arasında al-sat yap. Parodi haberleri takip et, Boğa ve Ayı trendlerini fırsata çevir.',
     ),
     (
       icon: Icons.apartment_rounded,
-      color: Color(0xFFC084FC),
+      color: Color(0xFF1E3A8A),
       title: 'Holding, Galeri & Forbes Zirvesi',
       desc:
           '16 farklı işletme aç, CEO transfer et, lüks oto galerinde nadir araçları restore et ve Forbes 100 listesinin başına geç!',
@@ -176,9 +183,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = context.colorScheme;
+    final app = context.appColors;
+    final brightness = Theme.of(context).brightness;
     final isLast = _page == _slides.length - 1;
+
     return Scaffold(
-      backgroundColor: const Color(0xFF050913),
+      backgroundColor: cs.surface,
       body: SafeArea(
         child: Column(
           children: [
@@ -186,8 +197,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               alignment: Alignment.centerRight,
               child: TextButton(
                 onPressed: _finish,
-                child: const Text('Atla',
-                    style: TextStyle(color: Colors.white60)),
+                child: Text(
+                  'Atla',
+                  style: TextStyle(color: cs.onSurfaceVariant),
+                ),
               ),
             ),
             Expanded(
@@ -197,43 +210,50 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 onPageChanged: (i) => setState(() => _page = i),
                 itemBuilder: (_, idx) {
                   final s = _slides[idx];
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 28),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                          width: 110,
-                          height: 110,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: s.color.withOpacity(0.16),
-                            border:
-                                Border.all(color: s.color.withOpacity(0.5)),
+                  final iconColor = brightness == Brightness.dark
+                      ? app.adaptiveAccent(s.color, Brightness.dark)
+                      : s.color;
+                  return SingleChildScrollView(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 28, vertical: 16),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 320),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Container(
+                            width: 110,
+                            height: 110,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: iconColor.withValues(alpha: 0.14),
+                              border: Border.all(
+                                  color: iconColor.withValues(alpha: 0.4)),
+                            ),
+                            child: Icon(s.icon, size: 52, color: iconColor),
                           ),
-                          child: Icon(s.icon, size: 52, color: s.color),
-                        ),
-                        const SizedBox(height: 28),
-                        Text(
-                          s.title,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.white,
+                          const SizedBox(height: 28),
+                          Text(
+                            s.title,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w900,
+                              color: cs.onSurface,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          s.desc,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            height: 1.5,
-                            color: Colors.white70,
+                          const SizedBox(height: 12),
+                          Text(
+                            s.desc,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 14,
+                              height: 1.5,
+                              color: cs.onSurfaceVariant,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   );
                 },
@@ -249,7 +269,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   width: active ? 22 : 8,
                   height: 8,
                   decoration: BoxDecoration(
-                    color: active ? Colors.purpleAccent : Colors.white24,
+                    color: active ? cs.primary : cs.outlineVariant,
                     borderRadius: BorderRadius.circular(10),
                   ),
                 );
@@ -271,8 +291,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     }
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF22C55E),
-                    foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 15),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),

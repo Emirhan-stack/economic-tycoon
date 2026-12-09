@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 
 class MiniChartView extends StatelessWidget {
   final List<double> dataPoints;
@@ -16,10 +17,11 @@ class MiniChartView extends StatelessWidget {
     if (dataPoints.length < 2) {
       return const SizedBox.shrink();
     }
+    final app = context.appColors;
     return CustomPaint(
       painter: _MiniChartPainter(
         dataPoints: dataPoints,
-        lineColor: isPositive ? const Color(0xFF22C55E) : const Color(0xFFEF4444),
+        lineColor: isPositive ? app.positive : app.negative,
       ),
     );
   }
@@ -59,7 +61,10 @@ class _MiniChartPainter extends CustomPainter {
 
     final fillPaint = Paint()
       ..shader = LinearGradient(
-        colors: [lineColor.withOpacity(0.35), lineColor.withOpacity(0.02)],
+        colors: [
+          lineColor.withValues(alpha: 0.28),
+          lineColor.withValues(alpha: 0.02),
+        ],
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
       ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));

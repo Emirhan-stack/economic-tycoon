@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
 
 class AdvancedChartView extends StatefulWidget {
@@ -22,11 +23,12 @@ class _AdvancedChartViewState extends State<AdvancedChartView> {
   double? _dragX;
   String _selectedTimeframe = '1G';
 
-  Color get _chartColor =>
-      widget.isPositive ? const Color(0xFF22C55E) : const Color(0xFFEF4444);
-
   @override
   Widget build(BuildContext context) {
+    final cs = context.colorScheme;
+    final app = context.appColors;
+    final chartColor = widget.isPositive ? app.positive : app.negative;
+
     final minVal =
         widget.dataPoints.isNotEmpty ? widget.dataPoints.reduce(math.min) : 0.0;
     final maxVal =
@@ -36,63 +38,73 @@ class _AdvancedChartViewState extends State<AdvancedChartView> {
       children: [
         Row(
           children: [
-            if (_dragX != null && widget.dataPoints.length > 1)
-              _buildHoveredInfo()
-            else
-              Row(
-                children: [
-                  Icon(Icons.arrow_downward_rounded,
-                      size: 12, color: Colors.white54),
-                  const SizedBox(width: 2),
-                  Text(
-                    Formatters.formatPrice(minVal),
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white60,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Icon(Icons.arrow_upward_rounded,
-                      size: 12, color: Colors.white54),
-                  const SizedBox(width: 2),
-                  Text(
-                    Formatters.formatPrice(maxVal),
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white60,
-                    ),
-                  ),
-                ],
-              ),
-            const Spacer(),
-            Row(
-              children: ['1G', '1H', '1A', 'TÜM'].map((tf) {
-                final selected = _selectedTimeframe == tf;
-                return GestureDetector(
-                  onTap: () => setState(() => _selectedTimeframe = tf),
-                  child: Container(
-                    margin: const EdgeInsets.only(left: 4),
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: selected
-                          ? _chartColor.withOpacity(0.18)
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      tf,
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w800,
-                        color: selected ? _chartColor : Colors.white54,
+            Expanded(
+              child: _dragX != null && widget.dataPoints.length > 1
+                  ? _buildHoveredInfo(cs, chartColor)
+                  : FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.arrow_downward_rounded,
+                              size: 12, color: cs.onSurfaceVariant),
+                          const SizedBox(width: 2),
+                          Text(
+                            Formatters.formatPrice(minVal),
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: cs.onSurfaceVariant,
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Icon(Icons.arrow_upward_rounded,
+                              size: 12, color: cs.onSurfaceVariant),
+                          const SizedBox(width: 2),
+                          Text(
+                            Formatters.formatPrice(maxVal),
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: cs.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ),
-                );
-              }).toList(),
+            ),
+            const SizedBox(width: 8),
+            Flexible(
+              flex: 0,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: ['1G', '1H', '1A', 'TÜM'].map((tf) {
+                  final selected = _selectedTimeframe == tf;
+                  return GestureDetector(
+                    onTap: () => setState(() => _selectedTimeframe = tf),
+                    child: Container(
+                      margin: const EdgeInsets.only(left: 4),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 7, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: selected
+                            ? chartColor.withValues(alpha: 0.14)
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        tf,
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w800,
+                          color: selected ? chartColor : cs.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
             ),
           ],
         ),
@@ -114,7 +126,9 @@ class _AdvancedChartViewState extends State<AdvancedChartView> {
                   size: Size(constraints.maxWidth, 76),
                   painter: _AdvancedChartPainter(
                     dataPoints: widget.dataPoints,
-                    chartColor: _chartColor,
+                    chartColor: chartColor,
+                    gridColor: cs.outlineVariant.withValues(alpha: 0.65),
+                    dotOutlineColor: cs.surface,
                     dragX: _dragX,
                   ),
                 ),
@@ -126,7 +140,7 @@ class _AdvancedChartViewState extends State<AdvancedChartView> {
     );
   }
 
-  Widget _buildHoveredInfo() {
+  Widget _buildHoveredInfo(ColorScheme cs, Color chartColor) {
     final width = context.size?.width ?? 300.0;
     final ratio = (_dragX! / math.max(width, 1.0)).clamp(0.0, 1.0);
     final idx = (ratio * (widget.dataPoints.length - 1))
@@ -135,21 +149,28 @@ class _AdvancedChartViewState extends State<AdvancedChartView> {
     final price = widget.dataPoints[idx];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: [
-        const Text(
+        Text(
           'İNCELENEN DEĞER',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: TextStyle(
             fontSize: 9,
             fontWeight: FontWeight.bold,
-            color: Colors.white54,
+            color: cs.onSurfaceVariant,
           ),
         ),
-        Text(
-          Formatters.formatPrice(price),
-          style: TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w800,
-            color: _chartColor,
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(
+            Formatters.formatPrice(price),
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w800,
+              color: chartColor,
+            ),
           ),
         ),
       ],
@@ -160,22 +181,26 @@ class _AdvancedChartViewState extends State<AdvancedChartView> {
 class _AdvancedChartPainter extends CustomPainter {
   final List<double> dataPoints;
   final Color chartColor;
+  final Color gridColor;
+  final Color dotOutlineColor;
   final double? dragX;
 
   _AdvancedChartPainter({
     required this.dataPoints,
     required this.chartColor,
+    required this.gridColor,
+    required this.dotOutlineColor,
     required this.dragX,
   });
 
   @override
   void paint(Canvas canvas, Size size) {
     final gridPaint = Paint()
-      ..color = Colors.white.withOpacity(0.08)
+      ..color = gridColor
       ..strokeWidth = 1;
-    canvas.drawLine(Offset(0, 0), Offset(size.width, 0), gridPaint);
-    canvas.drawLine(
-        Offset(0, size.height / 2), Offset(size.width, size.height / 2), gridPaint);
+    canvas.drawLine(Offset.zero, Offset(size.width, 0), gridPaint);
+    canvas.drawLine(Offset(0, size.height / 2),
+        Offset(size.width, size.height / 2), gridPaint);
     canvas.drawLine(
         Offset(0, size.height), Offset(size.width, size.height), gridPaint);
 
@@ -204,8 +229,8 @@ class _AdvancedChartPainter extends CustomPainter {
     final fillPaint = Paint()
       ..shader = LinearGradient(
         colors: [
-          chartColor.withOpacity(0.38),
-          chartColor.withOpacity(0.08),
+          chartColor.withValues(alpha: 0.28),
+          chartColor.withValues(alpha: 0.06),
           Colors.transparent,
         ],
         begin: Alignment.topCenter,
@@ -233,7 +258,7 @@ class _AdvancedChartPainter extends CustomPainter {
       final active = points[idx];
 
       final guidePaint = Paint()
-        ..color = chartColor.withOpacity(0.55)
+        ..color = chartColor.withValues(alpha: 0.5)
         ..strokeWidth = 1.2;
       canvas.drawLine(
           Offset(active.dx, 0), Offset(active.dx, size.height), guidePaint);
@@ -242,7 +267,7 @@ class _AdvancedChartPainter extends CustomPainter {
           active,
           5.5,
           Paint()
-            ..color = Colors.white
+            ..color = dotOutlineColor
             ..style = PaintingStyle.stroke
             ..strokeWidth = 2.0);
     }
@@ -252,5 +277,7 @@ class _AdvancedChartPainter extends CustomPainter {
   bool shouldRepaint(covariant _AdvancedChartPainter oldDelegate) =>
       oldDelegate.dataPoints != dataPoints ||
       oldDelegate.chartColor != chartColor ||
+      oldDelegate.gridColor != gridColor ||
+      oldDelegate.dotOutlineColor != dotOutlineColor ||
       oldDelegate.dragX != dragX;
 }
