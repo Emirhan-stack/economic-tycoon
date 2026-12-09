@@ -20,6 +20,16 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Gradle Önbellek
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('pubspec.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
+
       - name: Flutter Kur
         uses: subosito/flutter-action@v2
         with:
@@ -44,7 +54,10 @@ jobs:
         run: flutter test --reporter expanded
 
       - name: APK Derle (Release)
-        run: flutter build apk --release
+        env:
+          GRADLE_OPTS: "-Dorg.gradle.workers.max=2"
+        run: |
+          flutter build apk --release || { echo "Tekrar deneniyor (15s)..."; sleep 15; flutter build apk --release; } || { echo "Son deneme (25s)..."; sleep 25; flutter build apk --release; }
 
       - name: APK Dosyasını Yükle
         uses: actions/upload-artifact@v4
