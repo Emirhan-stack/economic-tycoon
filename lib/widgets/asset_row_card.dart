@@ -21,6 +21,7 @@ class AssetRowCard extends StatelessWidget {
   final ValueChanged<double> onSell;
   final VoidCallback onBuyMax;
   final VoidCallback onSellAll;
+  final VoidCallback? onLimitOrder;
 
   const AssetRowCard({
     super.key,
@@ -37,6 +38,7 @@ class AssetRowCard extends StatelessWidget {
     required this.onSell,
     required this.onBuyMax,
     required this.onSellAll,
+    this.onLimitOrder,
   });
 
   Color _directionColor(BuildContext context) {
@@ -379,6 +381,20 @@ class AssetRowCard extends StatelessWidget {
                 ),
               ],
             ),
+            if (onLimitOrder != null) ...[
+              const SizedBox(height: 8),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: onLimitOrder,
+                  icon: const Icon(Icons.tune_rounded, size: 15),
+                  label: const Text(
+                    'Hedef Fiyat / Limit Emir Oluştur',
+                    style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ),
+            ],
           ],
         ],
       ),

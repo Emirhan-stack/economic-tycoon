@@ -51,7 +51,7 @@ class EconomyTickResult {
 }
 
 class EconomyEngine {
-  static const int _maxHistoryLength = 25;
+  static const int _maxHistoryLength = 120;
   final Random _rng = Random();
   final Map<AssetType, AssetState> _assetStates = {};
   final Map<AssetType, int> _correctionCooldownTicks = {};

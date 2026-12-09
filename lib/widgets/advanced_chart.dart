@@ -23,24 +23,39 @@ class _AdvancedChartViewState extends State<AdvancedChartView> {
   double? _dragX;
   String _selectedTimeframe = '1G';
 
+  List<double> get _slicedPoints {
+    final pts = widget.dataPoints;
+    if (pts.isEmpty) return pts;
+    final limit = switch (_selectedTimeframe) {
+      '1G' => 12,
+      '1H' => 30,
+      '1A' => 60,
+      _ => pts.length,
+    };
+    if (pts.length <= limit) return pts;
+    return pts.sublist(pts.length - limit);
+  }
+
   @override
   Widget build(BuildContext context) {
     final cs = context.colorScheme;
     final app = context.appColors;
-    final chartColor = widget.isPositive ? app.positive : app.negative;
+    final points = _slicedPoints;
+    final isSlicePositive = points.length >= 2
+        ? points.last >= points.first
+        : widget.isPositive;
+    final chartColor = isSlicePositive ? app.positive : app.negative;
 
-    final minVal =
-        widget.dataPoints.isNotEmpty ? widget.dataPoints.reduce(math.min) : 0.0;
-    final maxVal =
-        widget.dataPoints.isNotEmpty ? widget.dataPoints.reduce(math.max) : 0.0;
+    final minVal = points.isNotEmpty ? points.reduce(math.min) : 0.0;
+    final maxVal = points.isNotEmpty ? points.reduce(math.max) : 0.0;
 
     return Column(
       children: [
         Row(
           children: [
             Expanded(
-              child: _dragX != null && widget.dataPoints.length > 1
-                  ? _buildHoveredInfo(cs, chartColor)
+              child: _dragX != null && points.length > 1
+                  ? _buildHoveredInfo(cs, chartColor, points)
                   : FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
@@ -82,7 +97,10 @@ class _AdvancedChartViewState extends State<AdvancedChartView> {
                 children: ['1G', '1H', '1A', 'TÜM'].map((tf) {
                   final selected = _selectedTimeframe == tf;
                   return GestureDetector(
-                    onTap: () => setState(() => _selectedTimeframe = tf),
+                    onTap: () => setState(() {
+                      _selectedTimeframe = tf;
+                      _dragX = null;
+                    }),
                     child: Container(
                       margin: const EdgeInsets.only(left: 4),
                       padding: const EdgeInsets.symmetric(
@@ -125,7 +143,7 @@ class _AdvancedChartViewState extends State<AdvancedChartView> {
                 child: CustomPaint(
                   size: Size(constraints.maxWidth, 76),
                   painter: _AdvancedChartPainter(
-                    dataPoints: widget.dataPoints,
+                    dataPoints: points,
                     chartColor: chartColor,
                     gridColor: cs.outlineVariant.withValues(alpha: 0.65),
                     dotOutlineColor: cs.surface,
@@ -140,13 +158,13 @@ class _AdvancedChartViewState extends State<AdvancedChartView> {
     );
   }
 
-  Widget _buildHoveredInfo(ColorScheme cs, Color chartColor) {
+  Widget _buildHoveredInfo(
+      ColorScheme cs, Color chartColor, List<double> points) {
     final width = context.size?.width ?? 300.0;
     final ratio = (_dragX! / math.max(width, 1.0)).clamp(0.0, 1.0);
-    final idx = (ratio * (widget.dataPoints.length - 1))
-        .round()
-        .clamp(0, widget.dataPoints.length - 1);
-    final price = widget.dataPoints[idx];
+    final idx =
+        (ratio * (points.length - 1)).round().clamp(0, points.length - 1);
+    final price = points[idx];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -245,13 +263,13 @@ class _AdvancedChartPainter extends CustomPainter {
     final strokePaint = Paint()
       ..color = chartColor
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.4
+      ..strokeWidth = 2.2
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     canvas.drawPath(strokePath, strokePaint);
 
     if (dragX == null) {
-      canvas.drawCircle(points.last, 4.0, Paint()..color = chartColor);
+      canvas.drawCircle(points.last, 3.8, Paint()..color = chartColor);
     } else {
       final clamped = dragX!.clamp(0.0, size.width);
       final idx = (clamped / stepX).round().clamp(0, points.length - 1);
@@ -262,10 +280,10 @@ class _AdvancedChartPainter extends CustomPainter {
         ..strokeWidth = 1.2;
       canvas.drawLine(
           Offset(active.dx, 0), Offset(active.dx, size.height), guidePaint);
-      canvas.drawCircle(active, 5.5, Paint()..color = chartColor);
+      canvas.drawCircle(active, 5.0, Paint()..color = chartColor);
       canvas.drawCircle(
           active,
-          5.5,
+          5.0,
           Paint()
             ..color = dotOutlineColor
             ..style = PaintingStyle.stroke

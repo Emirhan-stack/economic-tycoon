@@ -1,9 +1,12 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import '../engines/economy_engine.dart';
 import '../engines/economy_manager.dart';
+import '../models/activity_log_models.dart';
 import '../models/asset_type.dart';
 import '../models/business_models.dart';
+import '../models/daily_quest_models.dart';
 import '../models/market_news_event.dart';
 import '../models/wealth_level.dart';
 import '../theme/app_theme.dart';
@@ -27,6 +30,15 @@ enum _BusinessSortOption {
   const _BusinessSortOption(this.title, this.icon);
 }
 
+enum _MarketFilterOption {
+  all('Tümü'),
+  owned('Portföyüm'),
+  rising('Yükselenler');
+
+  final String title;
+  const _MarketFilterOption(this.title);
+}
+
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -38,6 +50,9 @@ class _HomeScreenState extends State<HomeScreen> {
   int _selectedTab = 2; // 0: Piyasa, 1: Galeri, 2: Kazanç, 3: İşletme, 4: Profil
   AssetCategory? _selectedMarketCategory = AssetCategory.currency;
   double _tradeMultiplier = 1.0;
+  String _marketSearchQuery = '';
+  _MarketFilterOption _marketFilter = _MarketFilterOption.all;
+  final TextEditingController _marketSearchCtrl = TextEditingController();
   final Set<AssetType> _expandedAssets = {};
   final ScrollController _scrollController = ScrollController();
   _BusinessSortOption _businessSort = _BusinessSortOption.defaultOrder;
@@ -58,6 +73,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
+    _marketSearchCtrl.dispose();
     _scrollController.dispose();
     super.dispose();
   }
@@ -97,7 +113,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _switchTab(int index) {
-    HapticFeedback.selectionClick();
+    context.read<EconomyManager>().hapticSelection();
     setState(() => _selectedTab = index);
     if (_scrollController.hasClients) {
       _scrollController.animateTo(
@@ -229,6 +245,18 @@ class _HomeScreenState extends State<HomeScreen> {
                       app.negative,
                     ),
                   ),
+                if (manager.limitOrderNotice != null)
+                  Positioned(
+                    top: 56,
+                    left: 16,
+                    right: 16,
+                    child: _buildNoticeBanner(
+                      context,
+                      manager.limitOrderNotice!,
+                      Icons.tune_rounded,
+                      app.info,
+                    ),
+                  ),
               ],
             ),
           ),
@@ -290,6 +318,14 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(width: 6),
                 _circleNavBtn(
                   context,
+                  icon: Icons.receipt_long_rounded,
+                  color: app.accentNavy,
+                  tooltip: 'İşlem Geçmişi',
+                  onTap: () => _showActivityLogModal(manager),
+                ),
+                const SizedBox(width: 6),
+                _circleNavBtn(
+                  context,
                   icon: Icons.settings_rounded,
                   color: cs.onSurfaceVariant,
                   tooltip: 'Ayarlar',
@@ -301,7 +337,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   borderRadius: BorderRadius.circular(20),
                   child: InkWell(
                     onTap: () {
-                      HapticFeedback.lightImpact();
+                      manager.hapticLight();
                       if (running) {
                         manager.stopEngine();
                       } else {
@@ -612,11 +648,174 @@ class _HomeScreenState extends State<HomeScreen> {
     return Column(
       children: [
         TapTerminalCard(manager: manager),
-        const SizedBox(height: 14),
+        const SizedBox(height: 12),
+        _buildDailyQuestsCard(context, manager),
+        const SizedBox(height: 12),
         _buildVipTycoonOperationsHub(context, manager),
         const SizedBox(height: 12),
         if (post != null) _buildLatestParodyNewsCard(context, manager, post),
       ],
+    );
+  }
+
+  Widget _buildDailyQuestsCard(BuildContext context, EconomyManager manager) {
+    final cs = context.colorScheme;
+    final app = context.appColors;
+    final quests = manager.dailyQuestState.quests;
+    final claimable = manager.dailyQuestState.claimableCount;
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: AppTheme.surfaceCard(context, radius: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.task_alt_rounded, size: 15, color: cs.primary),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  'GÜNLÜK GÖREVLER',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.6,
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              if (claimable > 0)
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: app.positive.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    '$claimable Hazır',
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                      color: app.positive,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          ...quests.map((q) {
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                children: [
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: q.isClaimed
+                          ? cs.surfaceContainerHigh
+                          : cs.primary.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(9),
+                    ),
+                    child: Icon(
+                      q.isClaimed ? Icons.check_rounded : q.icon,
+                      size: 16,
+                      color: q.isClaimed ? cs.onSurfaceVariant : cs.primary,
+                    ),
+                  ),
+                  const SizedBox(width: 9),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                q.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: cs.onSurface,
+                                ),
+                              ),
+                            ),
+                            Text(
+                              '${q.currentCount}/${q.targetCount}',
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                color: cs.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                        Text(
+                          q.description,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              fontSize: 10.5, color: cs.onSurfaceVariant),
+                        ),
+                        const SizedBox(height: 4),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(4),
+                          child: LinearProgressIndicator(
+                            value: q.progress,
+                            minHeight: 3.5,
+                            backgroundColor: cs.surfaceContainerHighest,
+                            valueColor: AlwaysStoppedAnimation(
+                              q.isCompleted ? app.positive : cs.primary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  if (q.isClaimed)
+                    Text(
+                      'Alındı',
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w700,
+                        color: cs.onSurfaceVariant,
+                      ),
+                    )
+                  else if (q.isCompleted)
+                    ElevatedButton(
+                      onPressed: () => manager.claimDailyQuest(q.id),
+                      style: ElevatedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 6),
+                      ),
+                      child: Text(
+                        '+${Formatters.formatShort(q.rewardCash)}',
+                        style: const TextStyle(
+                            fontSize: 10.5, fontWeight: FontWeight.bold),
+                      ),
+                    )
+                  else
+                    Text(
+                      '+${Formatters.formatShort(q.rewardCash)}',
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w700,
+                        color: app.positive,
+                      ),
+                    ),
+                ],
+              ),
+            );
+          }),
+        ],
+      ),
     );
   }
 
@@ -1768,20 +1967,38 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildLiquidMarketsSection(
       BuildContext context, EconomyManager manager) {
     final cs = context.colorScheme;
+    final app = context.appColors;
     final brightness = Theme.of(context).brightness;
     final trendColor =
-        context.appColors.adaptiveAccent(manager.activeTrend.color, brightness);
+        app.adaptiveAccent(manager.activeTrend.color, brightness);
 
-    final assetsInCat = _selectedMarketCategory == null
-        ? <AssetType>[]
-        : AssetType.values
-            .where((a) => a.category == _selectedMarketCategory)
-            .toList();
+    final query = _marketSearchQuery.trim().toLowerCase();
+    final isFilteringAcrossAll =
+        query.isNotEmpty || _marketFilter != _MarketFilterOption.all;
+
+    final baseAssets = (isFilteringAcrossAll || _selectedMarketCategory == null)
+        ? AssetType.values.where((a) => a.category != null)
+        : AssetType.values.where((a) => a.category == _selectedMarketCategory);
+
+    final assetsInCat = baseAssets.where((asset) {
+      if (query.isNotEmpty &&
+          !asset.displayName.toLowerCase().contains(query)) {
+        return false;
+      }
+      if (_marketFilter == _MarketFilterOption.owned) {
+        return (manager.portfolio[asset] ?? 0.0) > 0.0001;
+      }
+      if (_marketFilter == _MarketFilterOption.rising) {
+        final st = manager.assetStates[asset];
+        return st != null && st.changePercentage > 0;
+      }
+      return true;
+    }).toList();
 
     return Column(
       children: [
         Container(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(12),
           decoration: AppTheme.surfaceCard(
             context,
             radius: 16,
@@ -1846,18 +2063,96 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         const SizedBox(height: 10),
         _buildBankBanner(context, manager),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
+
+        // Arama & Limit Emirleri satırı
+        Row(
+          children: [
+            Expanded(
+              child: SizedBox(
+                height: 40,
+                child: TextField(
+                  controller: _marketSearchCtrl,
+                  onChanged: (v) => setState(() => _marketSearchQuery = v),
+                  style: TextStyle(fontSize: 12.5, color: cs.onSurface),
+                  decoration: InputDecoration(
+                    hintText: 'Varlık ara (Dolar, Altın, NovaTech...)',
+                    hintStyle:
+                        TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
+                    prefixIcon: Icon(Icons.search_rounded,
+                        size: 18, color: cs.onSurfaceVariant),
+                    suffixIcon: _marketSearchQuery.isNotEmpty
+                        ? IconButton(
+                            icon: const Icon(Icons.close_rounded, size: 16),
+                            onPressed: () {
+                              _marketSearchCtrl.clear();
+                              setState(() => _marketSearchQuery = '');
+                            },
+                          )
+                        : null,
+                    filled: true,
+                    fillColor: cs.surfaceContainer,
+                    contentPadding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(color: cs.outlineVariant),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(color: cs.outlineVariant),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            ActionChip(
+              avatar: Icon(Icons.tune_rounded, size: 15, color: cs.primary),
+              label: Text(
+                'Emirler (${manager.limitOrders.length})',
+                style: const TextStyle(
+                    fontSize: 11, fontWeight: FontWeight.w700),
+              ),
+              onPressed: () => _showActiveLimitOrdersModal(manager),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+
+        // Filtre çipleri
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: _MarketFilterOption.values.map((opt) {
+              final selected = _marketFilter == opt;
+              return Padding(
+                padding: const EdgeInsets.only(right: 6),
+                child: ChoiceChip(
+                  label: Text(opt.title, style: const TextStyle(fontSize: 11)),
+                  selected: selected,
+                  onSelected: (_) => setState(() => _marketFilter = opt),
+                ),
+              );
+            }).toList(),
+          ),
+        ),
+        const SizedBox(height: 10),
 
         Row(
           children: AssetCategory.values.map((cat) {
-            final isSelected = _selectedMarketCategory == cat;
+            final isSelected =
+                !isFilteringAcrossAll && _selectedMarketCategory == cat;
             final count =
                 AssetType.values.where((a) => a.category == cat).length;
             return Expanded(
               child: GestureDetector(
                 onTap: () {
-                  HapticFeedback.lightImpact();
+                  manager.hapticLight();
                   setState(() {
+                    _marketFilter = _MarketFilterOption.all;
+                    _marketSearchCtrl.clear();
+                    _marketSearchQuery = '';
                     _selectedMarketCategory = isSelected ? null : cat;
                   });
                 },
@@ -1865,7 +2160,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   margin: EdgeInsets.only(
                       right: cat == AssetCategory.fund ? 0 : 8),
                   padding:
-                      const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+                      const EdgeInsets.symmetric(vertical: 9, horizontal: 6),
                   decoration: BoxDecoration(
                     color: isSelected ? cs.primary : cs.surfaceContainer,
                     borderRadius: BorderRadius.circular(12),
@@ -1903,7 +2198,7 @@ class _HomeScreenState extends State<HomeScreen> {
           }).toList(),
         ),
 
-        if (_selectedMarketCategory != null) ...[
+        if (isFilteringAcrossAll || _selectedMarketCategory != null) ...[
           const SizedBox(height: 12),
           Row(
             children: [
@@ -1944,36 +2239,50 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          ...assetsInCat.map((asset) {
-            final state = manager.assetStates[asset];
-            if (state == null) return const SizedBox.shrink();
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: AssetRowCard(
-                asset: asset,
-                state: state,
-                ownedAmount: manager.portfolio[asset] ?? 0.0,
-                playerCash: manager.playerCash,
-                multiplier: _tradeMultiplier,
-                costBasis: manager.getCostBasis(asset),
-                unrealizedPL: manager.getUnrealizedPL(asset),
-                isExpanded: _expandedAssets.contains(asset),
-                onToggle: () {
-                  setState(() {
-                    if (_expandedAssets.contains(asset)) {
-                      _expandedAssets.remove(asset);
-                    } else {
-                      _expandedAssets.add(asset);
-                    }
-                  });
-                },
-                onBuy: (qty) => manager.buyAsset(asset, qty),
-                onSell: (qty) => manager.sellAsset(asset, qty),
-                onBuyMax: () => manager.buyMax(asset),
-                onSellAll: () => manager.sellAll(asset),
+          if (assetsInCat.isEmpty)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(18),
+              decoration: AppTheme.surfaceCard(context, radius: 14),
+              child: Text(
+                'Filtreye uygun varlık bulunamadı.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant),
               ),
-            );
-          }),
+            )
+          else
+            ...assetsInCat.map((asset) {
+              final state = manager.assetStates[asset];
+              if (state == null) return const SizedBox.shrink();
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: AssetRowCard(
+                  asset: asset,
+                  state: state,
+                  ownedAmount: manager.portfolio[asset] ?? 0.0,
+                  playerCash: manager.playerCash,
+                  multiplier: _tradeMultiplier,
+                  costBasis: manager.getCostBasis(asset),
+                  unrealizedPL: manager.getUnrealizedPL(asset),
+                  isExpanded: _expandedAssets.contains(asset),
+                  onToggle: () {
+                    setState(() {
+                      if (_expandedAssets.contains(asset)) {
+                        _expandedAssets.remove(asset);
+                      } else {
+                        _expandedAssets.add(asset);
+                      }
+                    });
+                  },
+                  onBuy: (qty) => manager.buyAsset(asset, qty),
+                  onSell: (qty) => manager.sellAsset(asset, qty),
+                  onBuyMax: () => manager.buyMax(asset),
+                  onSellAll: () => manager.sellAll(asset),
+                  onLimitOrder: () =>
+                      _showLimitOrderDialog(manager, asset, state),
+                ),
+              );
+            }),
         ],
       ],
     );
@@ -2025,15 +2334,21 @@ class _HomeScreenState extends State<HomeScreen> {
                           children: [
                             Flexible(
                               child: Text(
-                                'HOLDİNG PATRONU & CEO',
+                                '${manager.playerName} • ${manager.holdingName}',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  fontSize: 9,
-                                  fontWeight: FontWeight.w900,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w800,
                                   color: cs.primary,
                                 ),
                               ),
+                            ),
+                            const SizedBox(width: 4),
+                            GestureDetector(
+                              onTap: () => _showEditProfileDialog(manager),
+                              child: Icon(Icons.edit_rounded,
+                                  size: 13, color: cs.primary),
                             ),
                             if (manager.streakState.hasVIPBadge) ...[
                               const SizedBox(width: 5),
@@ -2282,9 +2597,21 @@ class _HomeScreenState extends State<HomeScreen> {
           customSkin: manager.activeCustomSkin,
           onTap: () => _openSheet(const AchievementsModal()),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 12),
 
-        // 4. Portföy Özeti
+        // 4. Halka Arz (IPO / Prestij)
+        _buildIpoCard(context, manager),
+        const SizedBox(height: 12),
+
+        // 5. Servet Dağılımı & Gelir/Gider Bilançosu
+        _buildWealthBreakdownCard(context, manager),
+        const SizedBox(height: 12),
+
+        // 6. Kariyer İstatistikleri
+        _buildCareerStatsCard(context, manager),
+        const SizedBox(height: 12),
+
+        // 7. Portföy Özeti
         Container(
           width: double.infinity,
           padding: const EdgeInsets.all(14),
@@ -2787,10 +3114,29 @@ class _HomeScreenState extends State<HomeScreen> {
                       },
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 14),
+                  SwitchListTile.adaptive(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      'Titreşim (Haptic)',
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
+                        color: cs.onSurface,
+                      ),
+                    ),
+                    subtitle: Text(
+                      'Dokunuş ve işlem geri bildirimleri',
+                      style: TextStyle(
+                          fontSize: 11.5, color: cs.onSurfaceVariant),
+                    ),
+                    value: mgr.hapticEnabled,
+                    onChanged: (val) => mgr.setHapticEnabled(val),
+                  ),
+                  const SizedBox(height: 8),
                   Text(
                     'Oyun verileri otomatik olarak kaydedilir. İstersen tüm ilerlemeyi sıfırlayabilirsin.',
-                    style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant),
+                    style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
                   ),
                 ],
               ),
@@ -2813,6 +3159,694 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           );
         },
+      ),
+    );
+  }
+
+  Widget _buildIpoCard(BuildContext context, EconomyManager manager) {
+    final cs = context.colorScheme;
+    final app = context.appColors;
+    final req = manager.nextIpoRequirement;
+    final prog = (manager.totalNetWorth / math.max(1.0, req)).clamp(0.0, 1.0);
+
+    return Container(
+      padding: const EdgeInsets.all(13),
+      decoration: AppTheme.surfaceCard(
+        context,
+        radius: 16,
+        borderColor: app.accentPurple.withValues(alpha: 0.3),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.rocket_launch_rounded,
+                  size: 18, color: app.accentPurple),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'HALKA ARZ (IPO #${manager.ipoCount + 1})',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w800,
+                    color: cs.onSurface,
+                  ),
+                ),
+              ),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                  color: app.accentPurple.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  'Çarpan: ${manager.ipoMultiplier.toStringAsFixed(2)}x',
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                    color: app.accentPurple,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Şirketi halka arz ederek kalıcı +%35 tıklama ve işletme cirosu bonusu kazan.',
+            style: TextStyle(fontSize: 11.5, color: cs.onSurfaceVariant),
+          ),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: LinearProgressIndicator(
+              value: prog,
+              minHeight: 5,
+              backgroundColor: cs.surfaceContainerHighest,
+              valueColor: AlwaysStoppedAnimation(
+                manager.canPerformIpo ? app.positive : app.accentPurple,
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Hedef: ${Formatters.formatShort(req)} (%${(prog * 100).round()})',
+                  style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant),
+                ),
+              ),
+              ElevatedButton(
+                onPressed: manager.canPerformIpo
+                    ? () => _showIpoConfirmDialog(manager)
+                    : null,
+                child: const Text('Halka Arz Et'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildWealthBreakdownCard(
+      BuildContext context, EconomyManager manager) {
+    final cs = context.colorScheme;
+    final app = context.appColors;
+    final cash = manager.playerCash;
+    final stocks = manager.realFinancialPortfolioValue;
+    final showroom = manager.clickerState.showroomState.totalShowroomValue;
+    final luxury = manager.luxuryState.totalLuxuryAssetValue;
+    final total = math.max(1.0, cash + stocks + showroom + luxury);
+
+    final items = [
+      (label: 'Nakit', value: cash, color: app.positive),
+      (label: 'Borsa', value: stocks, color: app.info),
+      (label: 'Galeri', value: showroom, color: app.accentPurple),
+      (label: 'Lüks', value: luxury, color: app.warning),
+    ];
+
+    return Container(
+      padding: const EdgeInsets.all(13),
+      decoration: AppTheme.surfaceCard(context, radius: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'SERVET DAĞILIMI & BİLANÇO',
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+              color: cs.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 10),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: SizedBox(
+              height: 10,
+              child: Row(
+                children: items.map((it) {
+                  final flexVal = math.max(1, ((it.value / total) * 1000).round());
+                  return Expanded(
+                    flex: flexVal,
+                    child: Container(color: it.color),
+                  );
+                }).toList(),
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 12,
+            runSpacing: 6,
+            children: items.map((it) {
+              final pct = ((it.value / total) * 100).round();
+              return Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: it.color,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 5),
+                  Text(
+                    '${it.label}: ${Formatters.formatShort(it.value)} (%$pct)',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: cs.onSurface,
+                    ),
+                  ),
+                ],
+              );
+            }).toList(),
+          ),
+          Divider(color: cs.outlineVariant, height: 18),
+          Row(
+            children: [
+              Expanded(
+                child: _balanceMetric(
+                  context,
+                  'Saatlik Gelir',
+                  '+${Formatters.formatShort(manager.effectivePassiveIncomePerHour)}',
+                  app.positive,
+                ),
+              ),
+              Expanded(
+                child: _balanceMetric(
+                  context,
+                  'Aylık Maaş',
+                  '-${Formatters.formatShort(manager.executivePool.totalMonthlySalaries)}',
+                  app.warning,
+                ),
+              ),
+              Expanded(
+                child: _balanceMetric(
+                  context,
+                  'Aylık Taksit',
+                  '-${Formatters.formatShort(manager.bankState.totalMonthlyDebtObligation)}',
+                  app.negative,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _balanceMetric(
+      BuildContext context, String label, String value, Color color) {
+    final cs = context.colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(fontSize: 10, color: cs.onSurfaceVariant),
+        ),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(
+            value,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+              color: color,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCareerStatsCard(
+      BuildContext context, EconomyManager manager) {
+    final cs = context.colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(13),
+      decoration: AppTheme.surfaceCard(context, radius: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'KARİYER İSTATİSTİKLERİ',
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+              color: cs.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: _statBox(context, 'Toplam Dokunuş',
+                    '${manager.totalTapsCount}'),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _statBox(context, 'Tıklama Kazancı',
+                    Formatters.formatShort(manager.totalTapEarnings)),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: _statBox(context, 'Borsa İşlemi',
+                    '${manager.totalTradesCount} Adet'),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _statBox(context, 'Toplam Hacim',
+                    Formatters.formatShort(manager.totalTradeVolume)),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _statBox(BuildContext context, String label, String value) {
+    final cs = context.colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: cs.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 10, color: cs.onSurfaceVariant),
+          ),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              value,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+                color: cs.onSurface,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showEditProfileDialog(EconomyManager manager) {
+    final nameCtrl = TextEditingController(text: manager.playerName);
+    final holdingCtrl = TextEditingController(text: manager.holdingName);
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Patron & Holding Kimliği'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: nameCtrl,
+              decoration: const InputDecoration(
+                labelText: 'Patron Adı',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: holdingCtrl,
+              decoration: const InputDecoration(
+                labelText: 'Holding Adı',
+                border: OutlineInputBorder(),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Vazgeç'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              manager.setProfileIdentity(
+                newPlayerName: nameCtrl.text,
+                newHoldingName: holdingCtrl.text,
+              );
+              Navigator.pop(ctx);
+            },
+            child: const Text('Kaydet'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showIpoConfirmDialog(EconomyManager manager) {
+    final cs = context.colorScheme;
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Halka Arz (IPO) Onayı'),
+        content: Text(
+          'Holdingini halka arz ettiğinde nakit, işletmeler ve borsa portföyün sıfırlanır; ancak kalıcı gelir çarpanın ${(manager.ipoMultiplier + 0.35).toStringAsFixed(2)}x seviyesine çıkar ve kart kaplamaların korunur.',
+          style: TextStyle(color: cs.onSurfaceVariant),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Vazgeç'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              final res = manager.performIpo();
+              Navigator.pop(ctx);
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(res.message)),
+              );
+            },
+            child: const Text('Halka Arz Et'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showLimitOrderDialog(
+    EconomyManager manager,
+    AssetType asset,
+    AssetState state,
+  ) {
+    bool isBuy = true;
+    final priceCtrl = TextEditingController(
+      text: state.currentPrice.toStringAsFixed(2),
+    );
+    final qtyCtrl = TextEditingController(
+      text: _tradeMultiplier.toInt().toString(),
+    );
+
+    showDialog(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (dlgCtx, setDlgState) {
+          return AlertDialog(
+            title: Text('${asset.displayName.split(' ').first} • Limit Emir'),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SegmentedButton<bool>(
+                    segments: const [
+                      ButtonSegment(value: true, label: Text('Limit Al')),
+                      ButtonSegment(value: false, label: Text('Limit Sat')),
+                    ],
+                    selected: {isBuy},
+                    onSelectionChanged: (s) =>
+                        setDlgState(() => isBuy = s.first),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: priceCtrl,
+                    keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
+                    decoration: InputDecoration(
+                      labelText:
+                          'Hedef Fiyat (Şu an: ${Formatters.formatPrice(state.currentPrice)})',
+                      border: const OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: qtyCtrl,
+                    keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
+                    decoration: const InputDecoration(
+                      labelText: 'Miktar',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dlgCtx),
+                child: const Text('Vazgeç'),
+              ),
+              ElevatedButton(
+                onPressed: () {
+                  final target =
+                      double.tryParse(priceCtrl.text.replaceAll(',', '.')) ??
+                          0.0;
+                  final qty =
+                      double.tryParse(qtyCtrl.text.replaceAll(',', '.')) ?? 0.0;
+                  final res = manager.placeLimitOrder(
+                    asset: asset,
+                    isBuy: isBuy,
+                    targetPrice: target,
+                    quantity: qty,
+                  );
+                  Navigator.pop(dlgCtx);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(res.message)),
+                  );
+                },
+                child: const Text('Emir Ver'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  void _showActiveLimitOrdersModal(EconomyManager manager) {
+    final cs = context.colorScheme;
+    final app = context.appColors;
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: cs.surfaceContainerLow,
+      showDragHandle: true,
+      useSafeArea: true,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => Consumer<EconomyManager>(
+        builder: (ctx, mgr, __) {
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(18, 4, 18, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    'Aktif Limit Emirler (${mgr.limitOrders.length})',
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                      color: cs.onSurface,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                if (mgr.limitOrders.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 20),
+                    child: Text(
+                      'Henüz açık limit emrin yok. Herhangi bir varlığı açıp "Hedef Fiyat / Limit Emir Oluştur" ile emir verebilirsin.',
+                      style: TextStyle(
+                          fontSize: 12.5, color: cs.onSurfaceVariant),
+                    ),
+                  )
+                else
+                  Flexible(
+                    child: ListView.separated(
+                      shrinkWrap: true,
+                      itemCount: mgr.limitOrders.length,
+                      separatorBuilder: (_, __) => const SizedBox(height: 8),
+                      itemBuilder: (_, i) {
+                        final o = mgr.limitOrders[i];
+                        return Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: AppTheme.surfaceCard(ctx, radius: 14),
+                          child: Row(
+                            children: [
+                              Icon(
+                                o.asset.icon,
+                                color: o.isBuy ? app.positive : app.negative,
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      '${o.isBuy ? 'AL' : 'SAT'} • ${o.asset.displayName}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        color: cs.onSurface,
+                                      ),
+                                    ),
+                                    Text(
+                                      'Miktar: ${Formatters.formatQuantity(o.quantity)} • Hedef: ${Formatters.formatPrice(o.targetPrice)}',
+                                      style: TextStyle(
+                                        fontSize: 11.5,
+                                        color: cs.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              IconButton(
+                                onPressed: () => mgr.cancelLimitOrder(o.id),
+                                icon: Icon(Icons.delete_outline_rounded,
+                                    color: app.negative),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  void _showActivityLogModal(EconomyManager manager) {
+    final cs = context.colorScheme;
+    final app = context.appColors;
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: cs.surfaceContainerLow,
+      showDragHandle: true,
+      useSafeArea: true,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => FractionallySizedBox(
+        heightFactor: 0.78,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(18, 4, 18, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'İşlem Geçmişi & Bildirimler',
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                  color: cs.onSurface,
+                ),
+              ),
+              const SizedBox(height: 10),
+              if (manager.activityLog.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 24),
+                  child: Text(
+                    'Henüz kayıtlı işlem yok. Borsa, işletme veya banka işlemlerin burada listelenir.',
+                    style:
+                        TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant),
+                  ),
+                )
+              else
+                Expanded(
+                  child: ListView.separated(
+                    itemCount: manager.activityLog.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 8),
+                    itemBuilder: (_, idx) {
+                      final entry = manager.activityLog[idx];
+                      final color =
+                          entry.isPositive ? app.positive : app.negative;
+                      return Container(
+                        padding: const EdgeInsets.all(11),
+                        decoration: AppTheme.surfaceCard(context, radius: 14),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 34,
+                              height: 34,
+                              decoration: BoxDecoration(
+                                color: color.withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Icon(entry.category.icon,
+                                  size: 17, color: color),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    entry.title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.bold,
+                                      color: cs.onSurface,
+                                    ),
+                                  ),
+                                  Text(
+                                    '${entry.formattedTime} • ${entry.subtitle}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: cs.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              '${entry.isPositive ? '+' : '-'}${Formatters.formatShort(entry.amount)}',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w800,
+                                color: color,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }

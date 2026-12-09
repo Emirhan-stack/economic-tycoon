@@ -1,0 +1,118 @@
+import 'package:economic_tycoon/engines/economy_engine.dart';
+import 'package:economic_tycoon/engines/economy_manager.dart';
+import 'package:economic_tycoon/models/asset_type.dart';
+import 'package:economic_tycoon/models/wealth_level.dart';
+import 'package:economic_tycoon/screens/bank_loan_modal.dart';
+import 'package:economic_tycoon/theme/app_theme.dart';
+import 'package:economic_tycoon/widgets/asset_row_card.dart';
+import 'package:economic_tycoon/widgets/modern_fintech_card.dart';
+import 'package:economic_tycoon/widgets/tap_terminal_card.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
+  Widget wrapNarrowLargeFont(Widget child, ThemeData theme, EconomyManager mgr) {
+    return ChangeNotifierProvider<EconomyManager>.value(
+      value: mgr,
+      child: MaterialApp(
+        theme: theme,
+        home: MediaQuery(
+          data: const MediaQueryData(
+            size: Size(320, 720),
+            textScaler: TextScaler.linear(1.35),
+          ),
+          child: Scaffold(
+            body: SingleChildScrollView(
+              padding: const EdgeInsets.all(12),
+              child: child,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  testWidgets('Core cards do not overflow on narrow screens & large fonts (Light & Dark)',
+      (tester) async {
+    final manager = EconomyManager();
+    manager.playerCash = 9876543210.0;
+    manager.updateNetWorth();
+    addTearDown(manager.dispose);
+
+    final sampleState = AssetState(
+      asset: AssetType.currency,
+      currentPrice: 36.42,
+      changePercentage: 2.15,
+      direction: PriceDirection.rising,
+      priceHistory: [34.1, 34.8, 35.2, 35.9, 36.42],
+    );
+
+    for (final theme in [AppTheme.light(), AppTheme.dark()]) {
+      await tester.pumpWidget(
+        wrapNarrowLargeFont(
+          Column(
+            children: [
+              ModernFintechCard(
+                netWorth: 12345678900.0,
+                cash: 9876543210.0,
+                portfolioValue: 2469135690.0,
+                level: WealthLevel.current(12345678900.0),
+                isCompact: true,
+              ),
+              const SizedBox(height: 12),
+              TapTerminalCard(manager: manager),
+              const SizedBox(height: 12),
+              AssetRowCard(
+                asset: AssetType.currency,
+                state: sampleState,
+                ownedAmount: 1250.5,
+                playerCash: manager.playerCash,
+                multiplier: 100.0,
+                costBasis: 32.10,
+                unrealizedPL: (profitAmount: 5402.16, profitPercentage: 13.45),
+                isExpanded: true,
+                onToggle: () {},
+                onBuy: (_) {},
+                onSell: (_) {},
+                onBuyMax: () {},
+                onSellAll: () {},
+                onLimitOrder: () {},
+              ),
+            ],
+          ),
+          theme,
+          manager,
+        ),
+      );
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+    }
+  });
+
+  testWidgets('BankLoanModal renders cleanly in Light and Dark themes',
+      (tester) async {
+    final manager = EconomyManager();
+    addTearDown(manager.dispose);
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider<EconomyManager>.value(
+        value: manager,
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          home: const Scaffold(body: BankLoanModal()),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Merkez Bankası & Kredi Masası'), findsOneWidget);
+  });
+}

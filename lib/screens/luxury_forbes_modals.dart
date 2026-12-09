@@ -171,8 +171,10 @@ class ForbesLeaderboardModal extends StatelessWidget {
 
     return Consumer<EconomyManager>(
       builder: (context, manager, _) {
-        final list = manager.luxuryState
-            .generateForbesLeaderboard(manager.totalNetWorth);
+        final list = manager.luxuryState.generateForbesLeaderboard(
+          manager.totalNetWorth,
+          playerName: '${manager.playerName} • ${manager.holdingName}',
+        );
         final myRank =
             manager.luxuryState.calculateForbesRank(manager.totalNetWorth);
 

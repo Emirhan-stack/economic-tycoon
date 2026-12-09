@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../engines/economy_manager.dart';
@@ -5,8 +6,18 @@ import '../models/bank_loan_models.dart';
 import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
 
-class BankLoanModal extends StatelessWidget {
+class BankLoanModal extends StatefulWidget {
   const BankLoanModal({super.key});
+
+  @override
+  State<BankLoanModal> createState() => _BankLoanModalState();
+}
+
+class _BankLoanModalState extends State<BankLoanModal> {
+  final Map<String, double> _selectedAmounts = {};
+
+  double _amountFor(LoanPackageTier pkg) =>
+      _selectedAmounts[pkg.id] ?? (pkg.maxBorrowAmount * 0.25);
 
   @override
   Widget build(BuildContext context) {
@@ -121,9 +132,19 @@ class BankLoanModal extends StatelessWidget {
             const SizedBox(height: 8),
             ...LoanPackageTier.predefinedTiers.map((pkg) {
               final eligible = bank.creditScore >= pkg.minRequiredCreditScore;
-              final quickAmount = pkg.maxBorrowAmount * 0.25;
+              final minAmt = pkg.maxBorrowAmount * 0.05;
+              final chosenAmt = _amountFor(pkg).clamp(minAmt, pkg.maxBorrowAmount);
+              final effRate = math.max(
+                0.004,
+                pkg.baseMonthlyInterestRate *
+                    (1.0 - rating.interestDiscountPercent),
+              );
+              final totalRepay =
+                  chosenAmt + (chosenAmt * effRate * pkg.termMonths);
+              final monthlyInstallment = totalRepay / pkg.termMonths;
               final pkgColor =
                   app.adaptiveAccent(pkg.themeColor, brightness);
+
               return Container(
                 margin: const EdgeInsets.only(bottom: 10),
                 padding: const EdgeInsets.all(14),
@@ -173,11 +194,44 @@ class BankLoanModal extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            '${pkg.termMonths} Ay • %${(pkg.baseMonthlyInterestRate * 100).toStringAsFixed(2)}',
+                            'Seçilen: ${Formatters.formatShort(chosenAmt)}',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: cs.onSurface,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          'Taksit: ${Formatters.formatShort(monthlyInstallment)}/ay',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: app.warning,
+                          ),
+                        ),
+                      ],
+                    ),
+                    Slider(
+                      value: chosenAmt,
+                      min: minAmt,
+                      max: pkg.maxBorrowAmount,
+                      divisions: 19,
+                      activeColor: eligible ? cs.primary : cs.outline,
+                      onChanged: eligible
+                          ? (val) =>
+                              setState(() => _selectedAmounts[pkg.id] = val)
+                          : null,
+                    ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            '${pkg.termMonths} Ay • %${(effRate * 100).toStringAsFixed(2)}/ay',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                                fontSize: 11.5, color: cs.onSurfaceVariant),
+                                fontSize: 11, color: cs.onSurfaceVariant),
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -185,14 +239,14 @@ class BankLoanModal extends StatelessWidget {
                           onPressed: eligible
                               ? () {
                                   final res =
-                                      manager.borrowLoan(pkg, quickAmount);
+                                      manager.borrowLoan(pkg, chosenAmt);
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(content: Text(res.message)),
                                   );
                                 }
                               : null,
                           child:
-                              Text('${Formatters.formatShort(quickAmount)} Çek'),
+                              Text('${Formatters.formatShort(chosenAmt)} Çek'),
                         ),
                       ],
                     ),

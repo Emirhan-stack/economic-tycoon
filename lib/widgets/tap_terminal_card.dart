@@ -39,9 +39,9 @@ class _TapTerminalCardState extends State<TapTerminalCard> {
     final res = widget.manager.tapToEarn();
 
     if (res.isCritical) {
-      HapticFeedback.mediumImpact();
+      widget.manager.hapticMedium();
     } else {
-      HapticFeedback.lightImpact();
+      widget.manager.hapticLight();
     }
 
     final xSpread = (localPosition.dx - width / 2).clamp(-90.0, 90.0) +
@@ -74,13 +74,15 @@ class _TapTerminalCardState extends State<TapTerminalCard> {
     final cs = context.colorScheme;
     final app = context.appColors;
     final m = widget.manager;
-    final effectiveTap =
-        m.clickerState.cashPerClick * m.wealthLevel.tapMultiplier;
+    final effectiveTap = m.clickerState.cashPerClick *
+        m.wealthLevel.tapMultiplier *
+        m.ipoMultiplier;
     final currentLevel = m.clickerState.clickLevel;
     final nextLevel = currentLevel + 1;
     final upgradeCost = m.clickerState.clickUpgradeCost;
-    final nextPower =
-        m.clickerState.previewNextCashPerClick * m.wealthLevel.tapMultiplier;
+    final nextPower = m.clickerState.previewNextCashPerClick *
+        m.wealthLevel.tapMultiplier *
+        m.ipoMultiplier;
     final isCapped = m.isClickPowerCapped;
 
     return RepaintBoundary(

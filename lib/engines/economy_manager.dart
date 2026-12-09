@@ -4,19 +4,24 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../models/activity_log_models.dart';
 import '../models/achievement_models.dart';
 import '../models/asset_type.dart';
 import '../models/bank_loan_models.dart';
 import '../models/business_models.dart';
 import '../models/clicker_state.dart';
+import '../models/daily_quest_models.dart';
 import '../models/daily_streak_models.dart';
 import '../models/executive_models.dart';
 import '../models/game_time.dart';
 import '../models/luxury_prestige_models.dart';
 import '../models/market_news_event.dart';
+import '../models/market_order_models.dart';
 import '../models/market_trend.dart';
 import '../models/showroom_models.dart';
 import '../models/wealth_level.dart';
+import '../services/home_widget_service.dart';
+import '../utils/formatters.dart';
 import 'casino_engine.dart';
 import 'economy_engine.dart';
 
@@ -72,9 +77,32 @@ class OfflineEarningsReport {
 class EconomyManager extends ChangeNotifier {
   static const String _storageKey = 'economic_tycoon_save_v2';
   static const String _themeModeKey = 'economic_tycoon_theme_mode';
+  static const String _hapticKey = 'economic_tycoon_haptic_enabled';
 
   ThemeMode _themeMode = ThemeMode.system;
   ThemeMode get themeMode => _themeMode;
+
+  bool _hapticEnabled = true;
+  bool get hapticEnabled => _hapticEnabled;
+
+  String playerName = 'Patron';
+  String holdingName = 'Anadolu Holding';
+
+  int ipoCount = 0;
+  double get ipoMultiplier => 1.0 + (ipoCount * 0.35);
+  double get nextIpoRequirement => 50000000.0 * pow(4, ipoCount);
+  bool get canPerformIpo => totalNetWorth >= nextIpoRequirement;
+
+  int totalTapsCount = 0;
+  double totalTapEarnings = 0.0;
+  int totalTradesCount = 0;
+  double totalTradeVolume = 0.0;
+  double biggestSingleProfit = 0.0;
+
+  DailyQuestState dailyQuestState = DailyQuestState();
+  List<LimitOrder> limitOrders = [];
+  List<ActivityLogEntry> activityLog = [];
+  String? limitOrderNotice;
 
   final EconomyEngine _engine = EconomyEngine();
   final CasinoEngine casinoEngine = CasinoEngine();
@@ -136,11 +164,11 @@ class EconomyManager extends ChangeNotifier {
     updateNetWorth();
 
     loadGame();
-    _loadThemePreference();
+    _loadUserPreferences();
     streakState.checkStatus().then((_) => notifyListeners());
   }
 
-  Future<void> _loadThemePreference() async {
+  Future<void> _loadUserPreferences() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final saved = prefs.getString(_themeModeKey);
@@ -149,10 +177,17 @@ class EconomyManager extends ChangeNotifier {
         'dark' => ThemeMode.dark,
         _ => ThemeMode.system,
       };
+      final savedHaptic = prefs.getBool(_hapticKey) ?? true;
+      bool changed = false;
       if (parsed != _themeMode) {
         _themeMode = parsed;
-        notifyListeners();
+        changed = true;
       }
+      if (savedHaptic != _hapticEnabled) {
+        _hapticEnabled = savedHaptic;
+        changed = true;
+      }
+      if (changed) notifyListeners();
     } catch (_) {}
   }
 
@@ -169,6 +204,76 @@ class EconomyManager extends ChangeNotifier {
       };
       await prefs.setString(_themeModeKey, raw);
     } catch (_) {}
+  }
+
+  Future<void> setHapticEnabled(bool enabled) async {
+    if (_hapticEnabled == enabled) return;
+    _hapticEnabled = enabled;
+    notifyListeners();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_hapticKey, enabled);
+    } catch (_) {}
+  }
+
+  void hapticLight() {
+    if (_hapticEnabled) HapticFeedback.lightImpact();
+  }
+
+  void hapticMedium() {
+    if (_hapticEnabled) HapticFeedback.mediumImpact();
+  }
+
+  void hapticHeavy() {
+    if (_hapticEnabled) HapticFeedback.heavyImpact();
+  }
+
+  void hapticSelection() {
+    if (_hapticEnabled) HapticFeedback.selectionClick();
+  }
+
+  void setProfileIdentity({
+    required String newPlayerName,
+    required String newHoldingName,
+  }) {
+    final trimmedPlayer = newPlayerName.trim();
+    final trimmedHolding = newHoldingName.trim();
+    if (trimmedPlayer.isNotEmpty) playerName = trimmedPlayer;
+    if (trimmedHolding.isNotEmpty) holdingName = trimmedHolding;
+    saveGame();
+    notifyListeners();
+  }
+
+  void _addActivity({
+    required String title,
+    required String subtitle,
+    required double amount,
+    required bool isPositive,
+    required ActivityCategory category,
+  }) {
+    activityLog.insert(
+      0,
+      ActivityLogEntry(
+        title: title,
+        subtitle: subtitle,
+        amount: amount,
+        isPositive: isPositive,
+        category: category,
+      ),
+    );
+    if (activityLog.length > 40) {
+      activityLog.removeRange(40, activityLog.length);
+    }
+  }
+
+  Future<void> syncHomeWidget() async {
+    await HomeWidgetService.syncSnapshot(
+      holdingName: holdingName,
+      cash: playerCash,
+      netWorth: totalNetWorth,
+      hourlyIncome: effectivePassiveIncomePerHour,
+      marketTrendName: activeTrend.displayName,
+    );
   }
 
   CustomCardSkin? get activeCustomSkin => achievementManager.activeCustomSkin;
@@ -234,6 +339,7 @@ class EconomyManager extends ChangeNotifier {
     final res = gameTime.advance(minutes: advanceMinutes);
 
     checkAndCompleteUpgrades();
+    dailyQuestState.ensureCurrentDay(ipoMultiplier);
     if (executivePool.checkAndRotateCandidates()) {
       saveGame();
     }
@@ -316,6 +422,7 @@ class EconomyManager extends ChangeNotifier {
       latestNews = tickResult.newsEvent;
     }
 
+    _evaluateLimitOrders();
     updateNetWorth();
 
     if (_autoSaveCounter >= 10) {
@@ -365,6 +472,13 @@ class EconomyManager extends ChangeNotifier {
       playerCash += dividendAmount;
       monthlyDividendNotice =
           'Yeni Ay Temettüsü: ₺${dividendAmount.round()} Hesabınıza Yattı!';
+      _addActivity(
+        title: 'Aylık Temettü',
+        subtitle: 'Hisse & Fon getirisi',
+        amount: dividendAmount,
+        isPositive: true,
+        category: ActivityCategory.market,
+      );
       Future.delayed(const Duration(seconds: 4), () {
         monthlyDividendNotice = null;
         notifyListeners();
@@ -375,15 +489,20 @@ class EconomyManager extends ChangeNotifier {
   // MARK: - Clicker
   TapResult tapToEarn() {
     final base = clickerState.cashPerClick;
-    final multiplier = wealthLevel.tapMultiplier;
+    final multiplier = wealthLevel.tapMultiplier * ipoMultiplier;
     final isCritical = _rng.nextDouble() < 0.10;
     final critMultiplier = isCritical ? (2.0 + _rng.nextDouble()) : 1.0;
     final earned = base * multiplier * critMultiplier;
 
     final prevLevel = wealthLevel.level;
     playerCash += earned;
+    totalTapsCount += 1;
+    totalTapEarnings += earned;
+    dailyQuestState.ensureCurrentDay(ipoMultiplier);
+    final questProgressed =
+        dailyQuestState.recordProgress(DailyQuestType.tapCount);
     updateNetWorth();
-    if (wealthLevel.level != prevLevel) {
+    if (wealthLevel.level != prevLevel || questProgressed) {
       notifyListeners();
     }
 
@@ -416,7 +535,7 @@ class EconomyManager extends ChangeNotifier {
       isBuy: true,
       icon: Icons.touch_app_rounded,
     );
-    HapticFeedback.heavyImpact();
+    hapticHeavy();
     notifyListeners();
   }
 
@@ -443,13 +562,13 @@ class EconomyManager extends ChangeNotifier {
       isBuy: true,
       icon: Icons.touch_app_rounded,
     );
-    HapticFeedback.heavyImpact();
+    hapticHeavy();
     notifyListeners();
   }
 
   // MARK: - İşletmeler & Yöneticiler
   double getBusinessPassiveIncomePerHour(IdleBusiness business) {
-    final base = business.totalIncomePerHour;
+    final base = business.totalIncomePerHour * ipoMultiplier;
     if (business.assignedExecutiveId != null) {
       for (final exec in executivePool.hiredExecutives) {
         if (exec.id == business.assignedExecutiveId) {
@@ -499,6 +618,15 @@ class EconomyManager extends ChangeNotifier {
 
     playerCash -= cost;
     b.startUpgrade(speedDiscount: speedDiscount);
+    dailyQuestState.ensureCurrentDay(ipoMultiplier);
+    dailyQuestState.recordProgress(DailyQuestType.upgradeBusiness);
+    _addActivity(
+      title: isFirst ? '${b.name} Açıldı' : '${b.name} Sv.$nextLvl',
+      subtitle: 'İşletme yatırımı',
+      amount: cost,
+      isPositive: false,
+      category: ActivityCategory.business,
+    );
     updateNetWorth();
     saveGame();
 
@@ -508,7 +636,7 @@ class EconomyManager extends ChangeNotifier {
       isBuy: true,
       icon: b.icon,
     );
-    HapticFeedback.mediumImpact();
+    hapticMedium();
     notifyListeners();
   }
 
@@ -853,6 +981,13 @@ class EconomyManager extends ChangeNotifier {
     final res = bankState.borrow(package: package, amount: amount);
     if (res.success) {
       playerCash += amount;
+      _addActivity(
+        title: package.title,
+        subtitle: 'Kredi kullanımı',
+        amount: amount,
+        isPositive: true,
+        category: ActivityCategory.bank,
+      );
       updateNetWorth();
       saveGame();
       checkAchievements();
@@ -864,7 +999,15 @@ class EconomyManager extends ChangeNotifier {
   ({bool success, String message}) payOffLoanEarly(String loanId) {
     final res = bankState.payOffLoanEarly(loanId, playerCash);
     if (res.success) {
+      final paid = playerCash - res.updatedCash;
       playerCash = res.updatedCash;
+      _addActivity(
+        title: 'Kredi Erken Kapama',
+        subtitle: '+45 Findeks Puanı',
+        amount: paid,
+        isPositive: false,
+        category: ActivityCategory.bank,
+      );
       updateNetWorth();
       saveGame();
       checkAchievements();
@@ -975,10 +1118,93 @@ class EconomyManager extends ChangeNotifier {
     final reward = await streakState.claimToday();
     if (reward == null) return null;
     playerCash += reward.cashBonus;
+    _addActivity(
+      title: 'Günlük Giriş Ödülü',
+      subtitle: '${reward.day}. Gün serisi',
+      amount: reward.cashBonus,
+      isPositive: true,
+      category: ActivityCategory.reward,
+    );
     updateNetWorth();
     saveGame();
     notifyListeners();
     return reward;
+  }
+
+  bool claimDailyQuest(String questId) {
+    dailyQuestState.ensureCurrentDay(ipoMultiplier);
+    final idx = dailyQuestState.quests.indexWhere((q) => q.id == questId);
+    if (idx == -1) return false;
+    final quest = dailyQuestState.quests[idx];
+    if (!quest.isCompleted || quest.isClaimed) return false;
+
+    quest.isClaimed = true;
+    playerCash += quest.rewardCash;
+    _addActivity(
+      title: 'Görev Ödülü: ${quest.title}',
+      subtitle: quest.description,
+      amount: quest.rewardCash,
+      isPositive: true,
+      category: ActivityCategory.reward,
+    );
+    postTransactionBadge(
+      title: 'Görev Tamam',
+      amount: quest.rewardCash,
+      isBuy: false,
+      icon: Icons.task_alt_rounded,
+    );
+    hapticMedium();
+    updateNetWorth();
+    saveGame();
+    notifyListeners();
+    return true;
+  }
+
+  ({bool success, String message}) performIpo() {
+    if (!canPerformIpo) {
+      return (
+        success: false,
+        message:
+            'Halka arz için ${Formatters.formatShort(nextIpoRequirement)} toplam servet gerekli.',
+      );
+    }
+    ipoCount += 1;
+    final starterCash = 10000.0 * ipoMultiplier;
+    final bonusWorth = totalNetWorth;
+
+    playerCash = starterCash;
+    for (final asset in AssetType.values) {
+      portfolio[asset] = 0.0;
+      portfolioCostBasis[asset] = 0.0;
+    }
+    clickerState = IdleClickerState();
+    gameTime = GameTimeState();
+    bankState = BankSystemState();
+    executivePool = ExecutivePool();
+    luxuryState = LuxuryPrestigeState();
+    limitOrders = [];
+    lastBusinessHourlyPayoutDate = DateTime.now();
+    _engine.resetToInitialPrices();
+    assetStates = _engine.currentStates;
+    activeTrend = _engine.activeTrend;
+
+    dailyQuestState = DailyQuestState(quests: DailyQuestState.defaultQuestsForToday(ipoMultiplier));
+    _addActivity(
+      title: 'Halka Arz (IPO #$ipoCount)',
+      subtitle: '${Formatters.formatShort(bonusWorth)} değerlemeyle borsaya açıldı • Çarpan: ${ipoMultiplier.toStringAsFixed(2)}x',
+      amount: starterCash,
+      isPositive: true,
+      category: ActivityCategory.ipo,
+    );
+    hapticHeavy();
+    updateNetWorth();
+    saveGame();
+    notifyListeners();
+    return (
+      success: true,
+      message:
+          'Tebrikler! $holdingName Halka Arz #$ipoCount tamamlandı! Kalıcı gelir çarpanın: ${ipoMultiplier.toStringAsFixed(2)}x',
+    );
   }
 
   SlotSpinResult? playSlotSpin(double betAmount) {
@@ -1018,7 +1244,83 @@ class EconomyManager extends ChangeNotifier {
     notifyListeners();
   }
 
-  // MARK: - Borsa Al/Sat
+  // MARK: - Borsa Al/Sat & Limit Emirler
+  ({bool success, String message}) placeLimitOrder({
+    required AssetType asset,
+    required bool isBuy,
+    required double targetPrice,
+    required double quantity,
+  }) {
+    if (targetPrice <= 0 || quantity <= 0) {
+      return (success: false, message: 'Geçersiz hedef fiyat veya miktar.');
+    }
+    if (isBuy && playerCash < targetPrice * quantity) {
+      return (success: false, message: 'Bu limit emir için nakit yetersiz.');
+    }
+    if (!isBuy && (portfolio[asset] ?? 0.0) < quantity) {
+      return (success: false, message: 'Satış emri için varlık miktarı yetersiz.');
+    }
+    limitOrders.insert(
+      0,
+      LimitOrder(
+        asset: asset,
+        isBuy: isBuy,
+        targetPrice: targetPrice,
+        quantity: quantity,
+      ),
+    );
+    hapticSelection();
+    saveGame();
+    notifyListeners();
+    return (
+      success: true,
+      message:
+          '${asset.displayName.split(' ').first} için ${isBuy ? 'Alış' : 'Satış'} emri oluşturuldu.',
+    );
+  }
+
+  void cancelLimitOrder(String orderId) {
+    limitOrders.removeWhere((o) => o.id == orderId);
+    saveGame();
+    notifyListeners();
+  }
+
+  void _evaluateLimitOrders() {
+    if (limitOrders.isEmpty) return;
+    final remaining = <LimitOrder>[];
+    for (final order in limitOrders) {
+      final state = assetStates[order.asset];
+      if (state == null) {
+        remaining.add(order);
+        continue;
+      }
+      final buyP = order.asset.buyPrice(state.currentPrice);
+      final sellP = order.asset.sellPrice(state.currentPrice);
+      if (order.isBuy && buyP <= order.targetPrice && playerCash >= buyP * order.quantity) {
+        buyAsset(order.asset, order.quantity);
+        limitOrderNotice =
+            'Limit Alış Gerçekleşti: ${order.asset.displayName.split(' ').first}';
+        Future.delayed(const Duration(seconds: 4), () {
+          limitOrderNotice = null;
+          notifyListeners();
+        });
+      } else if (!order.isBuy &&
+          sellP >= order.targetPrice &&
+          (portfolio[order.asset] ?? 0.0) >= order.quantity) {
+        sellAsset(order.asset, order.quantity);
+        limitOrderNotice =
+            'Limit Satış Gerçekleşti: ${order.asset.displayName.split(' ').first}';
+        Future.delayed(const Duration(seconds: 4), () {
+          limitOrderNotice = null;
+          notifyListeners();
+        });
+      } else {
+        remaining.add(order);
+      }
+    }
+    limitOrders = remaining;
+  }
+
   void buyAsset(AssetType asset, double quantity) {
     if (quantity <= 0) return;
     final state = assetStates[asset];
@@ -1039,14 +1341,25 @@ class EconomyManager extends ChangeNotifier {
 
     portfolio[asset] = newTotalQty;
     portfolioCostBasis[asset] = newAvgCost;
+    totalTradesCount += 1;
+    totalTradeVolume += totalCost;
+    dailyQuestState.ensureCurrentDay(ipoMultiplier);
+    dailyQuestState.recordProgress(DailyQuestType.tradeCount);
 
     _engine.processPlayerTransaction(
         asset: asset, amount: quantity, isBuy: true);
     assetStates = _engine.currentStates;
+    _addActivity(
+      title: '${asset.displayName.split(' ').first} Alım',
+      subtitle: '${Formatters.formatQuantity(quantity)} @ ${Formatters.formatPrice(effectivePrice)}',
+      amount: totalCost,
+      isPositive: false,
+      category: ActivityCategory.market,
+    );
     updateNetWorth();
     saveGame();
 
-    HapticFeedback.mediumImpact();
+    hapticMedium();
     postTransactionBadge(
       title: '${asset.displayName.split(' ').first} Alındı',
       amount: totalCost,
@@ -1066,6 +1379,12 @@ class EconomyManager extends ChangeNotifier {
 
     final effectivePrice = asset.sellPrice(state.currentPrice);
     final totalRevenue = effectivePrice * quantity;
+    final avgCost = portfolioCostBasis[asset] ?? effectivePrice;
+    final profit = (effectivePrice - avgCost) * quantity;
+    if (profit > biggestSingleProfit) {
+      biggestSingleProfit = profit;
+    }
+
     final remaining = owned - quantity;
     if (remaining <= 0.0001) {
       portfolio[asset] = 0.0;
@@ -1074,14 +1393,25 @@ class EconomyManager extends ChangeNotifier {
       portfolio[asset] = remaining;
     }
     playerCash += totalRevenue;
+    totalTradesCount += 1;
+    totalTradeVolume += totalRevenue;
+    dailyQuestState.ensureCurrentDay(ipoMultiplier);
+    dailyQuestState.recordProgress(DailyQuestType.tradeCount);
 
     _engine.processPlayerTransaction(
         asset: asset, amount: quantity, isBuy: false);
     assetStates = _engine.currentStates;
+    _addActivity(
+      title: '${asset.displayName.split(' ').first} Satış',
+      subtitle: '${Formatters.formatQuantity(quantity)} • K/Z: ${profit >= 0 ? '+' : ''}${Formatters.formatShort(profit)}',
+      amount: totalRevenue,
+      isPositive: true,
+      category: ActivityCategory.market,
+    );
     updateNetWorth();
     saveGame();
 
-    HapticFeedback.lightImpact();
+    hapticLight();
     postTransactionBadge(
       title: '${asset.displayName.split(' ').first} Satıldı',
       amount: totalRevenue,
@@ -1187,8 +1517,20 @@ class EconomyManager extends ChangeNotifier {
         'executivePool': executivePool.toJson(),
         'achievementManager': achievementManager.toJson(),
         'luxuryState': luxuryState.toJson(),
+        'playerName': playerName,
+        'holdingName': holdingName,
+        'ipoCount': ipoCount,
+        'totalTapsCount': totalTapsCount,
+        'totalTapEarnings': totalTapEarnings,
+        'totalTradesCount': totalTradesCount,
+        'totalTradeVolume': totalTradeVolume,
+        'biggestSingleProfit': biggestSingleProfit,
+        'dailyQuestState': dailyQuestState.toJson(),
+        'limitOrders': limitOrders.map((o) => o.toJson()).toList(),
+        'activityLog': activityLog.map((e) => e.toJson()).toList(),
       };
       await prefs.setString(_storageKey, jsonEncode(data));
+      syncHomeWidget();
     } catch (_) {}
   }
 
@@ -1251,6 +1593,40 @@ class EconomyManager extends ChangeNotifier {
             json['luxuryState'] as Map<String, dynamic>);
       }
 
+      playerName = (json['playerName'] as String?)?.trim().isNotEmpty == true
+          ? json['playerName'] as String
+          : 'Patron';
+      holdingName = (json['holdingName'] as String?)?.trim().isNotEmpty == true
+          ? json['holdingName'] as String
+          : 'Anadolu Holding';
+      ipoCount = (json['ipoCount'] as num?)?.toInt() ?? 0;
+      totalTapsCount = (json['totalTapsCount'] as num?)?.toInt() ?? 0;
+      totalTapEarnings = (json['totalTapEarnings'] as num?)?.toDouble() ?? 0.0;
+      totalTradesCount = (json['totalTradesCount'] as num?)?.toInt() ?? 0;
+      totalTradeVolume = (json['totalTradeVolume'] as num?)?.toDouble() ?? 0.0;
+      biggestSingleProfit =
+          (json['biggestSingleProfit'] as num?)?.toDouble() ?? 0.0;
+
+      if (json['dailyQuestState'] is Map<String, dynamic>) {
+        dailyQuestState = DailyQuestState.fromJson(
+            json['dailyQuestState'] as Map<String, dynamic>);
+      }
+      dailyQuestState.ensureCurrentDay(ipoMultiplier);
+
+      if (json['limitOrders'] is List) {
+        limitOrders = (json['limitOrders'] as List)
+            .whereType<Map<String, dynamic>>()
+            .map(LimitOrder.fromJson)
+            .toList();
+      }
+
+      if (json['activityLog'] is List) {
+        activityLog = (json['activityLog'] as List)
+            .whereType<Map<String, dynamic>>()
+            .map(ActivityLogEntry.fromJson)
+            .toList();
+      }
+
       if (json['lastBusinessHourlyPayoutDate'] is String) {
         lastBusinessHourlyPayoutDate =
             DateTime.tryParse(json['lastBusinessHourlyPayoutDate'] as String) ??
@@ -1310,6 +1686,15 @@ class EconomyManager extends ChangeNotifier {
     executivePool = ExecutivePool();
     achievementManager = AchievementManager();
     luxuryState = LuxuryPrestigeState();
+    ipoCount = 0;
+    totalTapsCount = 0;
+    totalTapEarnings = 0.0;
+    totalTradesCount = 0;
+    totalTradeVolume = 0.0;
+    biggestSingleProfit = 0.0;
+    dailyQuestState = DailyQuestState();
+    limitOrders = [];
+    activityLog = [];
     lastBusinessHourlyPayoutDate = DateTime.now();
     _engine.resetToInitialPrices();
     assetStates = _engine.currentStates;
@@ -1317,6 +1702,7 @@ class EconomyManager extends ChangeNotifier {
     updateNetWorth();
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_storageKey);
+    syncHomeWidget();
     notifyListeners();
   }
 
