@@ -110,6 +110,10 @@ class EconomyManager extends ChangeNotifier {
 
   Timer? _timer;
   Timer? _secondTimer;
+  final List<Timer> _noticeTimers = [];
+  bool _isDisposed = false;
+  bool _hasUserChangedTheme = false;
+  bool _hasUserChangedHaptic = false;
   int _ticksSinceLastNews = 0;
   int _autoSaveCounter = 0;
 
@@ -168,9 +172,26 @@ class EconomyManager extends ChangeNotifier {
     streakState.checkStatus().then((_) => notifyListeners());
   }
 
+  @override
+  void notifyListeners() {
+    if (_isDisposed) return;
+    super.notifyListeners();
+  }
+
+  void _scheduleNoticeTimer(Duration duration, VoidCallback action) {
+    late final Timer timer;
+    timer = Timer(duration, () {
+      _noticeTimers.remove(timer);
+      if (_isDisposed) return;
+      action();
+    });
+    _noticeTimers.add(timer);
+  }
+
   Future<void> _loadUserPreferences() async {
     try {
       final prefs = await SharedPreferences.getInstance();
+      if (_isDisposed) return;
       final saved = prefs.getString(_themeModeKey);
       final parsed = switch (saved) {
         'light' => ThemeMode.light,
@@ -179,11 +200,11 @@ class EconomyManager extends ChangeNotifier {
       };
       final savedHaptic = prefs.getBool(_hapticKey) ?? true;
       bool changed = false;
-      if (parsed != _themeMode) {
+      if (!_hasUserChangedTheme && parsed != _themeMode) {
         _themeMode = parsed;
         changed = true;
       }
-      if (savedHaptic != _hapticEnabled) {
+      if (!_hasUserChangedHaptic && savedHaptic != _hapticEnabled) {
         _hapticEnabled = savedHaptic;
         changed = true;
       }
@@ -192,9 +213,11 @@ class EconomyManager extends ChangeNotifier {
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {
-    if (_themeMode == mode) return;
-    _themeMode = mode;
-    notifyListeners();
+    _hasUserChangedTheme = true;
+    if (_themeMode != mode) {
+      _themeMode = mode;
+      notifyListeners();
+    }
     try {
       final prefs = await SharedPreferences.getInstance();
       final raw = switch (mode) {
@@ -207,9 +230,11 @@ class EconomyManager extends ChangeNotifier {
   }
 
   Future<void> setHapticEnabled(bool enabled) async {
-    if (_hapticEnabled == enabled) return;
-    _hapticEnabled = enabled;
-    notifyListeners();
+    _hasUserChangedHaptic = true;
+    if (_hapticEnabled != enabled) {
+      _hapticEnabled = enabled;
+      notifyListeners();
+    }
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool(_hapticKey, enabled);
@@ -379,7 +404,7 @@ class EconomyManager extends ChangeNotifier {
       if (loanRes.defaultedLoans.isNotEmpty) {
         loanAlertNotice =
             '⚠️ Kredi taksiti ödenemedi! Findeks notunuz düştü.';
-        Future.delayed(const Duration(seconds: 5), () {
+        _scheduleNoticeTimer(const Duration(seconds: 5), () {
           loanAlertNotice = null;
           notifyListeners();
         });
@@ -479,7 +504,7 @@ class EconomyManager extends ChangeNotifier {
         isPositive: true,
         category: ActivityCategory.market,
       );
-      Future.delayed(const Duration(seconds: 4), () {
+      _scheduleNoticeTimer(const Duration(seconds: 4), () {
         monthlyDividendNotice = null;
         notifyListeners();
       });
@@ -1089,7 +1114,7 @@ class EconomyManager extends ChangeNotifier {
     if (newlyUnlocked.isNotEmpty) {
       final first = newlyUnlocked.first;
       freshAchievementNotice = first;
-      Future.delayed(const Duration(seconds: 4), () {
+      _scheduleNoticeTimer(const Duration(seconds: 4), () {
         if (freshAchievementNotice?.id == first.id) {
           freshAchievementNotice = null;
           notifyListeners();
@@ -1300,7 +1325,7 @@ class EconomyManager extends ChangeNotifier {
         buyAsset(order.asset, order.quantity);
         limitOrderNotice =
             'Limit Alış Gerçekleşti: ${order.asset.displayName.split(' ').first}';
-        Future.delayed(const Duration(seconds: 4), () {
+        _scheduleNoticeTimer(const Duration(seconds: 4), () {
           limitOrderNotice = null;
           notifyListeners();
         });
@@ -1310,7 +1335,7 @@ class EconomyManager extends ChangeNotifier {
         sellAsset(order.asset, order.quantity);
         limitOrderNotice =
             'Limit Satış Gerçekleşti: ${order.asset.displayName.split(' ').first}';
-        Future.delayed(const Duration(seconds: 4), () {
+        _scheduleNoticeTimer(const Duration(seconds: 4), () {
           limitOrderNotice = null;
           notifyListeners();
         });
@@ -1469,7 +1494,7 @@ class EconomyManager extends ChangeNotifier {
     lastTransactionBadge = badge;
     notifyListeners();
 
-    Future.delayed(const Duration(seconds: 3), () {
+    _scheduleNoticeTimer(const Duration(seconds: 3), () {
       if (lastTransactionBadge?.id == badge.id) {
         lastTransactionBadge = null;
         notifyListeners();
@@ -1489,7 +1514,7 @@ class EconomyManager extends ChangeNotifier {
 
     if (wealthLevel.level > prevLevel) {
       levelUpCelebration = wealthLevel;
-      Future.delayed(const Duration(seconds: 4), () {
+      _scheduleNoticeTimer(const Duration(seconds: 4), () {
         if (levelUpCelebration?.level == wealthLevel.level) {
           levelUpCelebration = null;
           notifyListeners();
@@ -1708,8 +1733,13 @@ class EconomyManager extends ChangeNotifier {
 
   @override
   void dispose() {
+    _isDisposed = true;
     _timer?.cancel();
     _secondTimer?.cancel();
+    for (final t in _noticeTimers) {
+      t.cancel();
+    }
+    _noticeTimers.clear();
     cashNotifier.dispose();
     netWorthNotifier.dispose();
     super.dispose();
