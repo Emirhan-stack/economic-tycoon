@@ -26,18 +26,21 @@ jobs:
           channel: 'stable'
           cache: true
 
-      - name: Android Yapısını Oluştur (yoksa)
+      - name: Android Yapısını Oluştur ve Ana Ekran Widget'ını Ekle
         run: |
           if [ ! -d "android" ]; then
             flutter create --platforms=android --project-name economic_tycoon --org com.economic.tycoon .
-            rm -rf test
           fi
+          python3 android_widget_template/setup_android_widget.py
 
       - name: Paketleri Yükle
         run: flutter pub get
 
       - name: Kod Analizi
-        run: flutter analyze lib --no-fatal-infos --no-fatal-warnings
+        run: flutter analyze lib test --no-fatal-infos --no-fatal-warnings
+
+      - name: Testleri Çalıştır
+        run: flutter test
 
       - name: APK Derle (Release)
         run: flutter build apk --release
