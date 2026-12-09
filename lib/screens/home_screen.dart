@@ -79,15 +79,15 @@ class _HomeScreenState extends State<HomeScreen> {
   String get _tabTitle {
     switch (_selectedTab) {
       case 0:
-        return 'Canlı Piyasalar';
+        return 'Piyasa';
       case 1:
-        return 'Oto Galeri & Lüks';
+        return 'Oto Galeri';
       case 2:
         return 'Hızlı Sermaye';
       case 3:
-        return 'Holding & İşletme';
+        return 'Holding';
       case 4:
-        return 'Patron Profili';
+        return 'Profil';
       default:
         return 'Ekonomi';
     }
@@ -96,15 +96,15 @@ class _HomeScreenState extends State<HomeScreen> {
   String get _tabSubtitle {
     switch (_selectedTab) {
       case 0:
-        return 'Döviz, Hisse ve Yatırım Fonları';
+        return 'Döviz, Hisse & Fonlar';
       case 1:
-        return 'Vitrin, Müzayede & Lüks Varlıklar';
+        return 'Vitrin & Lüks Varlıklar';
       case 2:
-        return 'Dokunmatik Terminal & VIP Merkez';
+        return 'Terminal & VIP Merkez';
       case 3:
-        return '16 Aşamalı Şirket ve Şube Ağı';
+        return '16 Aşamalı Şirket Ağı';
       case 4:
-        return 'Forbes Sıralaması & Portföy Özeti';
+        return 'Forbes & Portföy Özeti';
       default:
         return '';
     }
@@ -165,13 +165,13 @@ class _HomeScreenState extends State<HomeScreen> {
                     Expanded(
                       child: SingleChildScrollView(
                         controller: _scrollController,
-                        padding: const EdgeInsets.fromLTRB(16, 2, 16, 20),
+                        padding: const EdgeInsets.fromLTRB(14, 2, 14, 16),
                         child: Column(
                           children: [
                             if (_selectedTab != 4) ...[
                               if (_selectedTab == 2) ...[
                                 _buildMinimalLevelBar(context, manager),
-                                const SizedBox(height: 8),
+                                const SizedBox(height: 6),
                               ],
                               ModernFintechCard(
                                 netWorth: manager.totalNetWorth,
@@ -183,15 +183,13 @@ class _HomeScreenState extends State<HomeScreen> {
                                 level: manager.wealthLevel,
                                 transactionBadge: manager.lastTransactionBadge,
                                 customSkin: manager.activeCustomSkin,
-                                isCompact: _selectedTab == 0 ||
-                                    _selectedTab == 1 ||
-                                    _selectedTab == 3,
+                                isCompact: _selectedTab != 2,
                                 onTap: () => _openSheet(const AchievementsModal()),
                               ),
-                              const SizedBox(height: 8),
+                              const SizedBox(height: 6),
                             ],
                             _buildInGameCalendarBar(context, manager),
-                            const SizedBox(height: 10),
+                            const SizedBox(height: 8),
                             _buildSelectedTabBody(context, manager),
                           ],
                         ),
@@ -269,7 +267,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final running = manager.isRunning;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+      padding: const EdgeInsets.fromLTRB(14, 4, 14, 4),
       child: Row(
         children: [
           Expanded(
@@ -281,7 +279,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 18,
+                    fontSize: 17.5,
                     fontWeight: FontWeight.w700,
                     letterSpacing: -0.2,
                     color: cs.onSurface,
@@ -292,7 +290,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 10.5,
                     fontWeight: FontWeight.w500,
                     color: cs.onSurfaceVariant,
                   ),
@@ -300,7 +298,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ],
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 6),
           Flexible(
             flex: 0,
             child: Row(
@@ -313,7 +311,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   tooltip: 'Haber Akışı',
                   onTap: () => _showParodyFeedModal(manager),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: 4),
                 _circleNavBtn(
                   context,
                   icon: Icons.receipt_long_rounded,
@@ -321,7 +319,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   tooltip: 'İşlem Geçmişi',
                   onTap: () => _showActivityLogModal(manager),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: 4),
                 _circleNavBtn(
                   context,
                   icon: Icons.settings_rounded,
@@ -329,10 +327,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   tooltip: 'Ayarlar',
                   onTap: () => _showSettingsDialog(manager),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: 5),
                 Material(
                   color: cs.surfaceContainer,
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(18),
                   child: InkWell(
                     onTap: () {
                       manager.hapticLight();
@@ -342,12 +340,12 @@ class _HomeScreenState extends State<HomeScreen> {
                         manager.startEngine();
                       }
                     },
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(18),
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 7),
+                          horizontal: 8, vertical: 5),
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(18),
                         border: Border.all(
                           color: (running ? app.positive : app.warning)
                               .withValues(alpha: 0.45),
@@ -357,19 +355,19 @@ class _HomeScreenState extends State<HomeScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Container(
-                            width: 7,
-                            height: 7,
+                            width: 6,
+                            height: 6,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               color: running ? app.positive : app.warning,
                             ),
                           ),
-                          const SizedBox(width: 5),
+                          const SizedBox(width: 4),
                           Text(
                             running ? 'CANLI' : 'DURDU',
                             style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w900,
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.w800,
                               color: running ? app.positive : app.warning,
                             ),
                           ),
@@ -403,12 +401,12 @@ class _HomeScreenState extends State<HomeScreen> {
           onTap: onTap,
           customBorder: const CircleBorder(),
           child: Container(
-            padding: const EdgeInsets.all(7),
+            padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: cs.outlineVariant),
+              border: Border.all(color: cs.outlineVariant, width: 0.8),
             ),
-            child: Icon(icon, size: 16, color: color),
+            child: Icon(icon, size: 15, color: color),
           ),
         ),
       ),
@@ -435,61 +433,44 @@ class _HomeScreenState extends State<HomeScreen> {
             onTap: () => _showLevelGuideModal(manager),
             borderRadius: BorderRadius.circular(14),
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: cs.outlineVariant),
               ),
               child: Row(
                 children: [
-                  Icon(lvl.badgeIcon, size: 16, color: lvlColor),
-                  const SizedBox(width: 8),
+                  Icon(lvl.badgeIcon, size: 14, color: lvlColor),
+                  const SizedBox(width: 7),
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    child: Row(
                       children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                'Sv. ${lvl.level} • ${lvl.title}',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold,
-                                  color: cs.onSurface,
-                                ),
-                              ),
+                        Expanded(
+                          child: Text(
+                            'Sv. ${lvl.level} • ${lvl.title}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.bold,
+                              color: cs.onSurface,
                             ),
-                            const SizedBox(width: 8),
-                            Flexible(
-                              flex: 0,
-                              child: Text(
-                                '${Formatters.formatShort(remaining)} kaldı',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  color: cs.onSurfaceVariant,
-                                ),
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
-                        const SizedBox(height: 5),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(6),
-                          child: LinearProgressIndicator(
-                            value: prog,
-                            minHeight: 4,
-                            backgroundColor: cs.surfaceContainerHighest,
-                            valueColor: AlwaysStoppedAnimation(lvlColor),
+                        const SizedBox(width: 6),
+                        Text(
+                          '${Formatters.formatShort(remaining)} kaldı',
+                          style: TextStyle(
+                            fontSize: 10,
+                            color: cs.onSurfaceVariant,
                           ),
                         ),
                       ],
                     ),
                   ),
+                  const SizedBox(width: 4),
+                  Icon(Icons.chevron_right_rounded,
+                      size: 15, color: cs.onSurfaceVariant),
                 ],
               ),
             ),
@@ -1203,7 +1184,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Oto Galeri & Lüks Showroom',
+                        'Oto Galeri & Showroom',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -1214,7 +1195,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Vitrin: ${showroom.displayedCars.length} Araç • Değer: ${Formatters.formatShort(showroom.totalShowroomValue)}',
+                        'Vitrin: ${showroom.displayedCars.length} Araç • ${Formatters.formatShort(showroom.totalShowroomValue)}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -1256,7 +1237,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Lüks Patron Varlıkları (Jet, Yat, Ada)',
+                        'Lüks Patron Varlıkları',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -1267,7 +1248,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Sahip Olunan: ${manager.luxuryState.purchasedCount}/6 • Prestij: ${manager.luxuryState.totalPrestigeScore}',
+                        'Jet, Yat, Ada • ${manager.luxuryState.purchasedCount}/6 (${manager.luxuryState.totalPrestigeScore} Puan)',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -1337,41 +1318,41 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Column(
       children: [
-        // 1. Holding Header Card
+        // 1. Holding Header Card (Compact)
         Container(
-          padding: const EdgeInsets.all(12),
-          decoration: AppTheme.surfaceCard(context, radius: 18),
+          padding: const EdgeInsets.all(11),
+          decoration: AppTheme.surfaceCard(context, radius: 16),
           child: Column(
             children: [
               Row(
                 children: [
                   Container(
-                    width: 36,
-                    height: 36,
+                    width: 34,
+                    height: 34,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: app.accentPurple.withValues(alpha: 0.14),
                     ),
                     child: Icon(Icons.apartment_rounded,
-                        color: app.accentPurple, size: 18),
+                        color: app.accentPurple, size: 17),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 9),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'HOLDİNG & İŞLETMELERİM',
+                          'Holding & Şubeler ($activeCount/16)',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w900,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w800,
                             color: cs.onSurface,
                           ),
                         ),
                         Text(
-                          '$activeCount / 16 Aktif Şirket & Şube Ağı',
+                          'Günlük: ₺${Formatters.formatIncome(hourlyTotal * 12)} • 12s Çevrimdışı',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -1383,76 +1364,24 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(width: 8),
                   Flexible(
                     flex: 0,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 145),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 5),
-                        decoration: BoxDecoration(
-                          color: app.positive.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(
-                                '₺${Formatters.formatIncome(hourlyTotal)}/saat',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w900,
-                                  color: app.positive,
-                                ),
-                              ),
-                            ),
-                            Text(
-                              'Saatlik Net Ciro',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                  fontSize: 8.5, color: cs.onSurfaceVariant),
-                            ),
-                          ],
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: app.positive.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          '₺${Formatters.formatIncome(hourlyTotal)}/sa',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w800,
+                            color: app.positive,
+                          ),
                         ),
                       ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Divider(color: cs.outlineVariant, height: 1),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Icon(Icons.calendar_today_rounded,
-                      size: 12, color: app.accentPurple),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        'Günlük (12 Sa): ₺${Formatters.formatIncome(hourlyTotal * 12)}',
-                        style: TextStyle(
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w600,
-                          color: cs.onSurface,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Icon(Icons.shield_rounded, size: 12, color: app.warning),
-                  const SizedBox(width: 4),
-                  Flexible(
-                    flex: 0,
-                    child: Text(
-                      '12 Saat Çevrimdışı',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                          fontSize: 10, color: cs.onSurfaceVariant),
                     ),
                   ),
                 ],
@@ -1460,11 +1389,54 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
 
-        // 2. Banka Banner
-        _buildBankBanner(context, manager),
-        const SizedBox(height: 12),
+        // 2. Banka Banner (Compact)
+        GestureDetector(
+          onTap: () => _openSheet(const BankLoanModal()),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+            decoration: AppTheme.surfaceCard(
+              context,
+              radius: 14,
+              borderColor: app.accentNavy.withValues(alpha: 0.25),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.account_balance_rounded,
+                    size: 17, color: app.accentNavy),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Banka & Kredi Masası',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: cs.onSurface,
+                    ),
+                  ),
+                ),
+                Text(
+                  'Findeks: ${manager.bankState.creditScore}',
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.bold,
+                    color: app.adaptiveAccent(
+                      manager.bankState.rating.color,
+                      Theme.of(context).brightness,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Icon(Icons.chevron_right_rounded,
+                    size: 17, color: cs.onSurfaceVariant),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
 
         // 3. Başlık & Sıralama Menüsü
         Row(
@@ -1797,84 +1769,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildBankBanner(BuildContext context, EconomyManager manager) {
-    final cs = context.colorScheme;
-    final app = context.appColors;
-    final brightness = Theme.of(context).brightness;
-    final bank = manager.bankState;
-    final ratingColor = app.adaptiveAccent(bank.rating.color, brightness);
-
-    return GestureDetector(
-      onTap: () => _openSheet(const BankLoanModal()),
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: AppTheme.surfaceCard(
-          context,
-          radius: 16,
-          borderColor: app.accentNavy.withValues(alpha: 0.25),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: app.accentNavy.withValues(alpha: 0.14),
-              ),
-              child: Icon(Icons.account_balance_rounded,
-                  size: 18, color: app.accentNavy),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          'Banka & Kredi Finansmanı',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w800,
-                            color: cs.onSurface,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Flexible(
-                        flex: 0,
-                        child: Text(
-                          'Findeks: ${bank.creditScore}',
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
-                            color: ratingColor,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  Text(
-                    'KOBİ Kredisi, Kaldıraçlı Büyüme & Sendikasyon',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style:
-                        TextStyle(fontSize: 10.5, color: cs.onSurfaceVariant),
-                  ),
-                ],
-              ),
-            ),
-            Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
-          ],
-        ),
-      ),
-    );
-  }
-
   Widget _buildLatestParodyNewsCard(
       BuildContext context, EconomyManager manager, ParodyPost post) {
     final cs = context.colorScheme;
@@ -1995,93 +1889,114 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Column(
       children: [
-        Container(
-          padding: const EdgeInsets.all(12),
-          decoration: AppTheme.surfaceCard(
-            context,
-            radius: 16,
-            borderColor: trendColor.withValues(alpha: 0.35),
-          ),
+        // 1. Trend & Banka Kompakt Tek Satır
+        IntrinsicHeight(
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Icon(manager.activeTrend.icon, size: 22, color: trendColor),
-              const SizedBox(width: 10),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'PİYASA TRENDİ',
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
-                        color: cs.onSurfaceVariant,
+                flex: 6,
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                  decoration: AppTheme.surfaceCard(
+                    context,
+                    radius: 14,
+                    borderColor: trendColor.withValues(alpha: 0.35),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(manager.activeTrend.icon,
+                          size: 18, color: trendColor),
+                      const SizedBox(width: 7),
+                      Expanded(
+                        child: Text(
+                          manager.activeTrend.displayName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                            color: cs.onSurface,
+                          ),
+                        ),
                       ),
-                    ),
-                    Text(
-                      manager.activeTrend.displayName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.bold,
-                        color: cs.onSurface,
+                      const SizedBox(width: 4),
+                      Text(
+                        '${manager.trendRemainingSeconds}s',
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.bold,
+                          color: cs.onSurfaceVariant,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(width: 8),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  color: cs.surfaceContainerHigh,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.timer_rounded,
-                        size: 13, color: cs.onSurfaceVariant),
-                    const SizedBox(width: 4),
-                    Text(
-                      '${manager.trendRemainingSeconds}s',
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.bold,
-                        color: cs.onSurface,
-                      ),
+              Expanded(
+                flex: 5,
+                child: GestureDetector(
+                  onTap: () => _openSheet(const BankLoanModal()),
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    decoration: AppTheme.surfaceCard(
+                      context,
+                      radius: 14,
+                      borderColor: app.accentNavy.withValues(alpha: 0.25),
                     ),
-                  ],
+                    child: Row(
+                      children: [
+                        Icon(Icons.account_balance_rounded,
+                            size: 16, color: app.accentNavy),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              'Banka • ${manager.bankState.creditScore}',
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                                color: cs.onSurface,
+                              ),
+                            ),
+                          ),
+                        ),
+                        Icon(Icons.chevron_right_rounded,
+                            size: 15, color: cs.onSurfaceVariant),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 10),
-        _buildBankBanner(context, manager),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
 
-        // Arama & Limit Emirleri satırı
+        // 2. Arama + Filtre Menüsü + Limit Emirler Tek Satır
         Row(
           children: [
             Expanded(
               child: SizedBox(
-                height: 40,
+                height: 38,
                 child: TextField(
                   controller: _marketSearchCtrl,
                   onChanged: (v) => setState(() => _marketSearchQuery = v),
-                  style: TextStyle(fontSize: 12.5, color: cs.onSurface),
+                  style: TextStyle(fontSize: 12, color: cs.onSurface),
                   decoration: InputDecoration(
-                    hintText: 'Varlık ara (Dolar, Altın, NovaTech...)',
+                    hintText: 'Varlık ara...',
                     hintStyle:
                         TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
                     prefixIcon: Icon(Icons.search_rounded,
-                        size: 18, color: cs.onSurfaceVariant),
+                        size: 17, color: cs.onSurfaceVariant),
                     suffixIcon: _marketSearchQuery.isNotEmpty
                         ? IconButton(
-                            icon: const Icon(Icons.close_rounded, size: 16),
+                            icon: const Icon(Icons.close_rounded, size: 15),
                             onPressed: () {
                               _marketSearchCtrl.clear();
                               setState(() => _marketSearchQuery = '');
@@ -2091,51 +2006,115 @@ class _HomeScreenState extends State<HomeScreen> {
                     filled: true,
                     fillColor: cs.surfaceContainer,
                     contentPadding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 0),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(11),
                       borderSide: BorderSide(color: cs.outlineVariant),
                     ),
                     enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(11),
                       borderSide: BorderSide(color: cs.outlineVariant),
                     ),
                   ),
                 ),
               ),
             ),
-            const SizedBox(width: 8),
-            ActionChip(
-              avatar: Icon(Icons.tune_rounded, size: 15, color: cs.primary),
-              label: Text(
-                'Emirler (${manager.limitOrders.length})',
-                style: const TextStyle(
-                    fontSize: 11, fontWeight: FontWeight.w700),
+            const SizedBox(width: 6),
+            PopupMenuButton<_MarketFilterOption>(
+              color: cs.surfaceContainer,
+              onSelected: (opt) => setState(() => _marketFilter = opt),
+              itemBuilder: (_) => _MarketFilterOption.values
+                  .map(
+                    (o) => PopupMenuItem(
+                      value: o,
+                      child: Row(
+                        children: [
+                          Icon(
+                            _marketFilter == o
+                                ? Icons.check_circle_rounded
+                                : Icons.circle_outlined,
+                            size: 16,
+                            color: _marketFilter == o
+                                ? cs.primary
+                                : cs.onSurfaceVariant,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(o.title,
+                              style: TextStyle(
+                                  fontSize: 12.5, color: cs.onSurface)),
+                        ],
+                      ),
+                    ),
+                  )
+                  .toList(),
+              child: Container(
+                height: 38,
+                padding: const EdgeInsets.symmetric(horizontal: 9),
+                decoration: BoxDecoration(
+                  color: _marketFilter == _MarketFilterOption.all
+                      ? cs.surfaceContainer
+                      : cs.primaryContainer,
+                  borderRadius: BorderRadius.circular(11),
+                  border: Border.all(
+                    color: _marketFilter == _MarketFilterOption.all
+                        ? cs.outlineVariant
+                        : cs.primary,
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.filter_list_rounded,
+                        size: 15,
+                        color: _marketFilter == _MarketFilterOption.all
+                            ? cs.onSurfaceVariant
+                            : cs.onPrimaryContainer),
+                    const SizedBox(width: 4),
+                    Text(
+                      _marketFilter.title,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: _marketFilter == _MarketFilterOption.all
+                            ? cs.onSurface
+                            : cs.onPrimaryContainer,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              onPressed: () => _showActiveLimitOrdersModal(manager),
+            ),
+            const SizedBox(width: 6),
+            GestureDetector(
+              onTap: () => _showActiveLimitOrdersModal(manager),
+              child: Container(
+                height: 38,
+                padding: const EdgeInsets.symmetric(horizontal: 9),
+                decoration: BoxDecoration(
+                  color: cs.surfaceContainer,
+                  borderRadius: BorderRadius.circular(11),
+                  border: Border.all(color: cs.outlineVariant),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.tune_rounded, size: 15, color: cs.primary),
+                    const SizedBox(width: 4),
+                    Text(
+                      '${manager.limitOrders.length}',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w800,
+                        color: cs.onSurface,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ],
         ),
         const SizedBox(height: 8),
-
-        // Filtre çipleri
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: _MarketFilterOption.values.map((opt) {
-              final selected = _marketFilter == opt;
-              return Padding(
-                padding: const EdgeInsets.only(right: 6),
-                child: ChoiceChip(
-                  label: Text(opt.title, style: const TextStyle(fontSize: 11)),
-                  selected: selected,
-                  onSelected: (_) => setState(() => _marketFilter = opt),
-                ),
-              );
-            }).toList(),
-          ),
-        ),
-        const SizedBox(height: 10),
 
         Row(
           children: AssetCategory.values.map((cat) {
@@ -2314,72 +2293,57 @@ class _HomeScreenState extends State<HomeScreen> {
               Row(
                 children: [
                   Container(
-                    width: 38,
-                    height: 38,
+                    width: 36,
+                    height: 36,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: cs.primaryContainer,
                     ),
                     child: Icon(manager.wealthLevel.badgeIcon,
-                        color: cs.onPrimaryContainer, size: 18),
+                        color: cs.onPrimaryContainer, size: 17),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Flexible(
-                              child: Text(
-                                '${manager.playerName} • ${manager.holdingName}',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w800,
-                                  color: cs.primary,
-                                ),
+                    child: GestureDetector(
+                      onTap: () => _showEditProfileDialog(manager),
+                      child: Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              '${manager.playerName} • ${manager.holdingName}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w800,
+                                color: cs.onSurface,
                               ),
                             ),
-                            const SizedBox(width: 4),
-                            GestureDetector(
-                              onTap: () => _showEditProfileDialog(manager),
-                              child: Icon(Icons.edit_rounded,
-                                  size: 13, color: cs.primary),
-                            ),
-                            if (manager.streakState.hasVIPBadge) ...[
-                              const SizedBox(width: 5),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 5, vertical: 1),
-                                decoration: BoxDecoration(
-                                  color: app.warning.withValues(alpha: 0.16),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Text(
-                                  'VIP',
-                                  style: TextStyle(
-                                    fontSize: 8,
-                                    fontWeight: FontWeight.bold,
-                                    color: app.warning,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                        Text(
-                          'Sv. ${manager.wealthLevel.level} • ${manager.wealthLevel.title}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.bold,
-                            color: cs.onSurface,
                           ),
-                        ),
-                      ],
+                          const SizedBox(width: 5),
+                          Icon(Icons.edit_rounded,
+                              size: 13, color: cs.primary),
+                          if (manager.streakState.hasVIPBadge) ...[
+                            const SizedBox(width: 5),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 5, vertical: 1),
+                              decoration: BoxDecoration(
+                                color: app.warning.withValues(alpha: 0.16),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                'VIP',
+                                style: TextStyle(
+                                  fontSize: 8,
+                                  fontWeight: FontWeight.bold,
+                                  color: app.warning,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
                     ),
                   ),
                   const SizedBox(width: 6),
@@ -2389,7 +2353,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       onTap: () => _openSheet(const DailyStreakModal()),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 5),
+                            horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
                           color: app.warning.withValues(alpha: 0.14),
                           borderRadius: BorderRadius.circular(14),
@@ -2398,12 +2362,12 @@ class _HomeScreenState extends State<HomeScreen> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(Icons.local_fire_department_rounded,
-                                size: 13, color: app.warning),
+                                size: 12.5, color: app.warning),
                             const SizedBox(width: 3),
                             Text(
                               '${manager.streakState.currentStreakCount} Gün',
                               style: TextStyle(
-                                fontSize: 10.5,
+                                fontSize: 10,
                                 fontWeight: FontWeight.w800,
                                 color: app.warning,
                               ),
@@ -2414,6 +2378,20 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                 ],
+              ),
+              const SizedBox(height: 6),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Sv. ${manager.wealthLevel.level} • ${manager.wealthLevel.title}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: cs.primary,
+                  ),
+                ),
               ),
               const SizedBox(height: 10),
               Row(
@@ -2457,9 +2435,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: GestureDetector(
                   onTap: () => _openSheet(const ForbesLeaderboardModal()),
                   child: Container(
-                    constraints: const BoxConstraints(minHeight: 56),
+                    constraints: const BoxConstraints(minHeight: 50),
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 8),
+                        horizontal: 10, vertical: 7),
                     decoration: AppTheme.surfaceCard(
                       context,
                       radius: 14,
@@ -2468,28 +2446,28 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: Row(
                       children: [
                         Container(
-                          width: 34,
-                          height: 34,
+                          width: 30,
+                          height: 30,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: app.warning.withValues(alpha: 0.14),
                           ),
                           child: Icon(Icons.emoji_events_rounded,
-                              color: app.warning, size: 17),
+                              color: app.warning, size: 15),
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: 7),
                         Expanded(
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'FORBES 100',
+                                'Forbes 100',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  fontSize: 8.5,
-                                  fontWeight: FontWeight.w900,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
                                   color: app.warning,
                                 ),
                               ),
@@ -2497,9 +2475,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                 fit: BoxFit.scaleDown,
                                 alignment: Alignment.centerLeft,
                                 child: Text(
-                                  '#$myRank Sıralama',
+                                  '#$myRank Sıra',
                                   style: TextStyle(
-                                    fontSize: 13,
+                                    fontSize: 12.5,
                                     fontWeight: FontWeight.w800,
                                     color: cs.onSurface,
                                   ),
@@ -2509,7 +2487,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         ),
                         Icon(Icons.chevron_right_rounded,
-                            size: 16, color: cs.onSurfaceVariant),
+                            size: 15, color: cs.onSurfaceVariant),
                       ],
                     ),
                   ),
@@ -2520,9 +2498,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: GestureDetector(
                   onTap: () => _openSheet(const LuxuryCatalogModal()),
                   child: Container(
-                    constraints: const BoxConstraints(minHeight: 56),
+                    constraints: const BoxConstraints(minHeight: 50),
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 8),
+                        horizontal: 10, vertical: 7),
                     decoration: AppTheme.surfaceCard(
                       context,
                       radius: 14,
@@ -2531,28 +2509,28 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: Row(
                       children: [
                         Container(
-                          width: 34,
-                          height: 34,
+                          width: 30,
+                          height: 30,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: app.info.withValues(alpha: 0.14),
                           ),
                           child: Icon(Icons.diamond_rounded,
-                              color: app.info, size: 17),
+                              color: app.info, size: 15),
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: 7),
                         Expanded(
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'LÜKS YAŞAM',
+                                'Lüks Yaşam',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  fontSize: 8.5,
-                                  fontWeight: FontWeight.w900,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
                                   color: app.info,
                                 ),
                               ),
@@ -2562,7 +2540,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 child: Text(
                                   '${manager.luxuryState.purchasedCount}/6 Varlık',
                                   style: TextStyle(
-                                    fontSize: 13,
+                                    fontSize: 12.5,
                                     fontWeight: FontWeight.w800,
                                     color: cs.onSurface,
                                   ),
@@ -2572,7 +2550,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         ),
                         Icon(Icons.chevron_right_rounded,
-                            size: 16, color: cs.onSurfaceVariant),
+                            size: 15, color: cs.onSurfaceVariant),
                       ],
                     ),
                   ),
@@ -2583,7 +2561,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         const SizedBox(height: 12),
 
-        // 3. Kart
+        // 3. Kart (Profil sekmesinde de kompakt dikdörtgen)
         ModernFintechCard(
           netWorth: manager.totalNetWorth,
           cash: manager.playerCash,
@@ -2593,6 +2571,7 @@ class _HomeScreenState extends State<HomeScreen> {
           level: manager.wealthLevel,
           transactionBadge: manager.lastTransactionBadge,
           customSkin: manager.activeCustomSkin,
+          isCompact: true,
           onTap: () => _openSheet(const AchievementsModal()),
         ),
         const SizedBox(height: 12),
@@ -3184,11 +3163,11 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'HALKA ARZ (IPO #${manager.ipoCount + 1})',
+                  'Halka Arz #${manager.ipoCount + 1}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 11.5,
+                    fontSize: 12.5,
                     fontWeight: FontWeight.w800,
                     color: cs.onSurface,
                   ),

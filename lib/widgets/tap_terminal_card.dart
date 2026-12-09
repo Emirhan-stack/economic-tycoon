@@ -94,7 +94,7 @@ class _TapTerminalCardState extends State<TapTerminalCard> {
           final progressPercent = (progressRatio * 100).round();
 
           return Container(
-            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: AppTheme.surfaceCard(context, radius: 16),
             child: Column(
               children: [
@@ -105,13 +105,13 @@ class _TapTerminalCardState extends State<TapTerminalCard> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'DOKUNMATİK TERMİNAL',
+                            'DOKUNMATİK',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 10.5,
+                              fontSize: 10,
                               fontWeight: FontWeight.bold,
-                              letterSpacing: 0.8,
+                              letterSpacing: 0.7,
                               color: cs.onSurfaceVariant,
                             ),
                           ),
@@ -337,10 +337,10 @@ class _TapTerminalCardState extends State<TapTerminalCard> {
                           setState(() => _isPressed = false),
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 90),
-                        constraints: const BoxConstraints(minHeight: 102),
+                        constraints: const BoxConstraints(minHeight: 88),
                         width: double.infinity,
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 11),
+                            horizontal: 10, vertical: 10),
                         decoration: BoxDecoration(
                           color: _isPressed
                               ? cs.primary.withValues(alpha: 0.12)
@@ -398,7 +398,7 @@ class _TapTerminalCardState extends State<TapTerminalCard> {
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  'Her dokunuşta ₺${Formatters.formatIncome(effectiveTap)} anında kasanıza yansır',
+                                  'Her tıkta ₺${Formatters.formatIncome(effectiveTap)} anında kasada',
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
                                     fontSize: 10.5,
