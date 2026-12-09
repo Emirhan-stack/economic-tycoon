@@ -83,7 +83,7 @@ class _HomeScreenState extends State<HomeScreen> {
       case 1:
         return 'Oto Galeri';
       case 2:
-        return 'Hızlı Sermaye';
+        return '';
       case 3:
         return 'Holding';
       case 4:
@@ -94,20 +94,10 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   String get _tabSubtitle {
-    switch (_selectedTab) {
-      case 0:
-        return 'Döviz, Hisse & Fonlar';
-      case 1:
-        return 'Vitrin & Lüks Varlıklar';
-      case 2:
-        return 'Terminal & VIP Merkez';
-      case 3:
-        return '16 Aşamalı Şirket Ağı';
-      case 4:
-        return 'Forbes & Portföy Özeti';
-      default:
-        return '';
+    if (_selectedTab == 0) {
+      return 'Döviz, Hisse & Fonlar';
     }
+    return '';
   }
 
   void _switchTab(int index) {
@@ -270,34 +260,38 @@ class _HomeScreenState extends State<HomeScreen> {
       padding: const EdgeInsets.fromLTRB(14, 4, 14, 4),
       child: Row(
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  _tabTitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 17.5,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.2,
-                    color: cs.onSurface,
+          if (_tabTitle.isNotEmpty)
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    _tabTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 17.5,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.2,
+                      color: cs.onSurface,
+                    ),
                   ),
-                ),
-                Text(
-                  _tabSubtitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w500,
-                    color: cs.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-          ),
+                  if (_tabSubtitle.isNotEmpty)
+                    Text(
+                      _tabSubtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w500,
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
+                ],
+              ),
+            )
+          else
+            const Spacer(),
           const SizedBox(width: 6),
           Flexible(
             flex: 0,
