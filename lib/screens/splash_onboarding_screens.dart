@@ -94,7 +94,18 @@ class _AppIntroSplashScreenState extends State<AppIntroSplashScreen>
                         'assets/images/logo.png',
                         width: 120,
                         height: 120,
+                        cacheWidth: 360,
                         fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Container(
+                          width: 120,
+                          height: 120,
+                          color: cs.primaryContainer,
+                          child: Icon(
+                            Icons.trending_up_rounded,
+                            size: 56,
+                            color: cs.onPrimaryContainer,
+                          ),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 22),

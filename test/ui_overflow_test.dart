@@ -3,6 +3,8 @@ import 'package:economic_tycoon/engines/economy_manager.dart';
 import 'package:economic_tycoon/models/asset_type.dart';
 import 'package:economic_tycoon/models/wealth_level.dart';
 import 'package:economic_tycoon/screens/bank_loan_modal.dart';
+import 'package:economic_tycoon/screens/home_screen.dart';
+import 'package:economic_tycoon/screens/splash_onboarding_screens.dart';
 import 'package:economic_tycoon/theme/app_theme.dart';
 import 'package:economic_tycoon/widgets/asset_row_card.dart';
 import 'package:economic_tycoon/widgets/modern_fintech_card.dart';
@@ -126,6 +128,51 @@ void main() {
 
       await tester.pumpWidget(const SizedBox.shrink());
     } finally {
+      manager.dispose();
+    }
+  });
+
+  testWidgets('OnboardingScreen and all 5 HomeScreen tabs render without crash',
+      (tester) async {
+    final manager = EconomyManager();
+    manager.streakState.hasClaimedToday = true;
+    try {
+      await tester.pumpWidget(
+        ChangeNotifierProvider<EconomyManager>.value(
+          value: manager,
+          child: MaterialApp(
+            theme: AppTheme.light(),
+            darkTheme: AppTheme.dark(),
+            home: const OnboardingScreen(),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+
+      await tester.pumpWidget(
+        ChangeNotifierProvider<EconomyManager>.value(
+          value: manager,
+          child: MaterialApp(
+            theme: AppTheme.light(),
+            darkTheme: AppTheme.dark(),
+            home: const HomeScreen(),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+
+      for (final label in ['Piyasa', 'Galeri', 'İşletme', 'Profil', 'Kazanç']) {
+        await tester.tap(find.text(label));
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(tester.takeException(), isNull);
+      }
+
+      await tester.pump(const Duration(milliseconds: 700));
+      await tester.pumpWidget(const SizedBox.shrink());
+    } finally {
+      manager.stopEngine();
       manager.dispose();
     }
   });

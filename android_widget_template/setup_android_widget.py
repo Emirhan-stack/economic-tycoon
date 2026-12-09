@@ -3,6 +3,20 @@ import re
 import shutil
 
 
+PROGUARD_RULES = """# Economic Tycoon & home_widget R8/ProGuard keep rules
+-keep class es.antonborri.home_widget.** { *; }
+-dontwarn es.antonborri.home_widget.**
+-keep class androidx.work.** { *; }
+-dontwarn androidx.work.**
+-keep class com.economic.tycoon.** { *; }
+-keep class io.flutter.app.** { *; }
+-keep class io.flutter.plugin.** { *; }
+-keep class io.flutter.view.** { *; }
+-keep class io.flutter.** { *; }
+-keep class io.flutter.plugins.** { *; }
+"""
+
+
 def detect_app_package(android_app: pathlib.Path) -> tuple[str, pathlib.Path]:
     kotlin_root = android_app / "kotlin"
     for main_kt in kotlin_root.rglob("MainActivity.kt"):
@@ -11,7 +25,6 @@ def detect_app_package(android_app: pathlib.Path) -> tuple[str, pathlib.Path]:
         if m:
             return m.group(1), main_kt.parent
 
-    # Fallback: read namespace from build.gradle.kts or build.gradle
     app_dir = android_app.parent.parent.parent
     for gradle_name in ("build.gradle.kts", "build.gradle"):
         gradle_path = app_dir / gradle_name
@@ -25,6 +38,36 @@ def detect_app_package(android_app: pathlib.Path) -> tuple[str, pathlib.Path]:
 
     pkg = "com.economic.tycoon.economic_tycoon"
     return pkg, kotlin_root.joinpath(*pkg.split("."))
+
+
+def configure_proguard(android_app_dir: pathlib.Path) -> None:
+    proguard_file = android_app_dir / "proguard-rules.pro"
+    proguard_file.write_text(PROGUARD_RULES, encoding="utf-8")
+
+    kts = android_app_dir / "build.gradle.kts"
+    if kts.exists():
+        text = kts.read_text(encoding="utf-8")
+        if "proguard-rules.pro" not in text:
+            text = re.sub(
+                r"(buildTypes\s*\{\s*release\s*\{)",
+                r'\1\n            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")',
+                text,
+                count=1,
+            )
+            kts.write_text(text, encoding="utf-8")
+        return
+
+    groovy = android_app_dir / "build.gradle"
+    if groovy.exists():
+        text = groovy.read_text(encoding="utf-8")
+        if "proguard-rules.pro" not in text:
+            text = re.sub(
+                r"(buildTypes\s*\{\s*release\s*\{)",
+                r"\1\n            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'",
+                text,
+                count=1,
+            )
+            groovy.write_text(text, encoding="utf-8")
 
 
 def main() -> None:
@@ -77,6 +120,8 @@ def main() -> None:
         )
         manifest = manifest.replace("</application>", f"{receiver_xml}    </application>")
         manifest_path.write_text(manifest, encoding="utf-8")
+
+    configure_proguard(root / "android" / "app")
 
 
 if __name__ == "__main__":
