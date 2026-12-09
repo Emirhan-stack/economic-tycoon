@@ -3,17 +3,13 @@ import re
 import shutil
 
 
-PROGUARD_RULES = """# Economic Tycoon & home_widget R8/ProGuard keep rules
+PROGUARD_RULES = """# Economic Tycoon & home_widget R8/ProGuard rules
+-dontwarn com.google.android.play.core.**
 -keep class es.antonborri.home_widget.** { *; }
 -dontwarn es.antonborri.home_widget.**
 -keep class androidx.work.** { *; }
 -dontwarn androidx.work.**
 -keep class com.economic.tycoon.** { *; }
--keep class io.flutter.app.** { *; }
--keep class io.flutter.plugin.** { *; }
--keep class io.flutter.view.** { *; }
--keep class io.flutter.** { *; }
--keep class io.flutter.plugins.** { *; }
 """
 
 
