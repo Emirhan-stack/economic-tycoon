@@ -76,10 +76,10 @@ class AssetRowCard extends StatelessWidget {
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 220),
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(12),
       decoration: AppTheme.surfaceCard(
         context,
-        radius: 18,
+        radius: 16,
         borderColor:
             isExpanded ? dirColor.withValues(alpha: 0.55) : cs.outlineVariant,
       ),
@@ -94,13 +94,13 @@ class AssetRowCard extends StatelessWidget {
             child: Row(
               children: [
                 Container(
-                  width: 40,
-                  height: 40,
+                  width: 36,
+                  height: 36,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: dirColor.withValues(alpha: 0.12),
                   ),
-                  child: Icon(asset.icon, size: 20, color: dirColor),
+                  child: Icon(asset.icon, size: 18, color: dirColor),
                 ),
                 const SizedBox(width: 10),
                 Expanded(

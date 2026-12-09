@@ -26,14 +26,14 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
   });
 
   static const light = AppSemanticColors(
-    positive: Color(0xFF15803D),
-    negative: Color(0xFFDC2626),
+    positive: Color(0xFF01875F),
+    negative: Color(0xFFD93025),
     warning: Color(0xFFB45309),
-    info: Color(0xFF0369A1),
+    info: Color(0xFF0284C7),
     accentNavy: Color(0xFF1E3A8A),
     accentPurple: Color(0xFF6D28D9),
-    cardBorder: Color(0xFFD7DFEA),
-    cardShadow: Color(0x120F172A),
+    cardBorder: Color(0xFFDCE2EC),
+    cardShadow: Color(0x0A0F172A),
     subtleFill: Color(0xFFF1F5F9),
   );
 
@@ -44,9 +44,9 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
     info: Color(0xFF38BDF8),
     accentNavy: Color(0xFF60A5FA),
     accentPurple: Color(0xFFA78BFA),
-    cardBorder: Color(0xFF2A344B),
-    cardShadow: Color(0x33000000),
-    subtleFill: Color(0xFF1C2536),
+    cardBorder: Color(0xFF273045),
+    cardShadow: Color(0x26000000),
+    subtleFill: Color(0xFF1A2232),
   );
 
   /// Ensures model-defined accent colors remain legible on light surfaces.
@@ -54,7 +54,10 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
     if (brightness == Brightness.dark) return color;
     final hsl = HSLColor.fromColor(color);
     if (hsl.lightness > 0.48) {
-      return hsl.withLightness(0.36).withSaturation((hsl.saturation * 0.85).clamp(0.0, 1.0)).toColor();
+      return hsl
+          .withLightness(0.36)
+          .withSaturation((hsl.saturation * 0.85).clamp(0.0, 1.0))
+          .toColor();
     }
     return color;
   }
@@ -130,19 +133,19 @@ class AppTheme {
       onSecondary: Colors.white,
       secondaryContainer: const Color(0xFFDBEAFE),
       onSecondaryContainer: const Color(0xFF1E3A8A),
-      tertiary: const Color(0xFF0369A1),
+      tertiary: const Color(0xFF0284C7),
       onTertiary: Colors.white,
-      surface: const Color(0xFFF6F8FC),
-      onSurface: const Color(0xFF0F172A),
-      onSurfaceVariant: const Color(0xFF475569),
+      surface: const Color(0xFFF8FAFC),
+      onSurface: const Color(0xFF111827),
+      onSurfaceVariant: const Color(0xFF4B5563),
       surfaceContainerLowest: const Color(0xFFFFFFFF),
-      surfaceContainerLow: const Color(0xFFF8FAFC),
+      surfaceContainerLow: const Color(0xFFF9FAFB),
       surfaceContainer: const Color(0xFFFFFFFF),
-      surfaceContainerHigh: const Color(0xFFEEF2F7),
+      surfaceContainerHigh: const Color(0xFFF1F5F9),
       surfaceContainerHighest: const Color(0xFFE2E8F0),
       outline: const Color(0xFFCBD5E1),
-      outlineVariant: const Color(0xFFD7DFEA),
-      error: const Color(0xFFDC2626),
+      outlineVariant: const Color(0xFFDCE2EC),
+      error: const Color(0xFFD93025),
       onError: Colors.white,
     );
 
@@ -166,16 +169,16 @@ class AppTheme {
       onSecondaryContainer: const Color(0xFFDBEAFE),
       tertiary: const Color(0xFF38BDF8),
       onTertiary: const Color(0xFF082F49),
-      surface: const Color(0xFF0B0F17),
+      surface: const Color(0xFF0C1018),
       onSurface: const Color(0xFFF1F5F9),
       onSurfaceVariant: const Color(0xFF94A3B8),
-      surfaceContainerLowest: const Color(0xFF070A10),
-      surfaceContainerLow: const Color(0xFF111722),
-      surfaceContainer: const Color(0xFF161D2B),
-      surfaceContainerHigh: const Color(0xFF1E2638),
-      surfaceContainerHighest: const Color(0xFF273147),
+      surfaceContainerLowest: const Color(0xFF080B11),
+      surfaceContainerLow: const Color(0xFF121824),
+      surfaceContainer: const Color(0xFF171E2C),
+      surfaceContainerHigh: const Color(0xFF1F2739),
+      surfaceContainerHighest: const Color(0xFF283247),
       outline: const Color(0xFF3B4762),
-      outlineVariant: const Color(0xFF2A344B),
+      outlineVariant: const Color(0xFF273045),
       error: const Color(0xFFEF4444),
       onError: Colors.white,
     );
@@ -196,7 +199,7 @@ class AppTheme {
       extensions: [semantic],
       dividerTheme: DividerThemeData(
         color: colorScheme.outlineVariant,
-        thickness: 1,
+        thickness: 0.8,
         space: 1,
       ),
       cardTheme: CardThemeData(
@@ -204,22 +207,22 @@ class AppTheme {
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: BorderSide(color: colorScheme.outlineVariant),
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: colorScheme.outlineVariant, width: 0.9),
         ),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: colorScheme.surfaceContainer,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(22),
         ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: colorScheme.surfaceContainerLow,
         surfaceTintColor: Colors.transparent,
         showDragHandle: true,
-        dragHandleColor: colorScheme.onSurfaceVariant.withValues(alpha: 0.45),
+        dragHandleColor: colorScheme.onSurfaceVariant.withValues(alpha: 0.4),
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
@@ -227,7 +230,9 @@ class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: colorScheme.surfaceContainer,
         surfaceTintColor: Colors.transparent,
-        indicatorColor: colorScheme.primary.withValues(alpha: isDark ? 0.20 : 0.14),
+        indicatorColor:
+            colorScheme.primary.withValues(alpha: isDark ? 0.18 : 0.14),
+        indicatorShape: const StadiumBorder(),
         elevation: 0,
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
@@ -240,7 +245,7 @@ class AppTheme {
         iconTheme: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return IconThemeData(
-            size: 22,
+            size: 21,
             color: selected ? colorScheme.primary : colorScheme.onSurfaceVariant,
           );
         }),
@@ -250,52 +255,58 @@ class AppTheme {
           backgroundColor: colorScheme.primary,
           foregroundColor: colorScheme.onPrimary,
           disabledBackgroundColor: colorScheme.surfaceContainerHighest,
-          disabledForegroundColor: colorScheme.onSurfaceVariant.withValues(alpha: 0.55),
+          disabledForegroundColor:
+              colorScheme.onSurfaceVariant.withValues(alpha: 0.55),
           elevation: 0,
+          visualDensity: VisualDensity.compact,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(10),
           ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: colorScheme.primary,
+          visualDensity: VisualDensity.compact,
           side: BorderSide(color: colorScheme.outlineVariant),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(10),
           ),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: colorScheme.primary,
+          visualDensity: VisualDensity.compact,
         ),
       ),
       chipTheme: ChipThemeData(
         backgroundColor: colorScheme.surfaceContainerHigh,
         selectedColor: colorScheme.primaryContainer,
-        labelStyle: TextStyle(color: colorScheme.onSurface),
+        labelStyle: TextStyle(color: colorScheme.onSurface, fontSize: 12),
         side: BorderSide(color: colorScheme.outlineVariant),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(10),
         ),
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: isDark ? colorScheme.surfaceContainerHighest : colorScheme.onSurface,
+        backgroundColor:
+            isDark ? colorScheme.surfaceContainerHighest : colorScheme.onSurface,
         contentTextStyle: TextStyle(
           color: isDark ? colorScheme.onSurface : colorScheme.surface,
           fontWeight: FontWeight.w600,
         ),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
     );
   }
 
-  /// Standard subtle Material 3 card decoration without heavy neon glows.
+  /// Crisp Google Play-inspired Material 3 card surface with hairline border.
   static BoxDecoration surfaceCard(
     BuildContext context, {
-    double radius = 18,
+    double radius = 16,
     Color? borderColor,
     Color? backgroundColor,
   }) {
@@ -306,13 +317,13 @@ class AppTheme {
       borderRadius: BorderRadius.circular(radius),
       border: Border.all(
         color: borderColor ?? cs.outlineVariant,
-        width: 1,
+        width: 0.9,
       ),
       boxShadow: [
         BoxShadow(
           color: app.cardShadow,
-          blurRadius: 10,
-          offset: const Offset(0, 3),
+          blurRadius: 5,
+          offset: const Offset(0, 1.5),
         ),
       ],
     );

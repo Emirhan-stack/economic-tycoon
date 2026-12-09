@@ -151,13 +151,13 @@ class _HomeScreenState extends State<HomeScreen> {
                     Expanded(
                       child: SingleChildScrollView(
                         controller: _scrollController,
-                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                        padding: const EdgeInsets.fromLTRB(16, 2, 16, 20),
                         child: Column(
                           children: [
                             if (_selectedTab != 4) ...[
                               if (_selectedTab == 2) ...[
                                 _buildMinimalLevelBar(context, manager),
-                                const SizedBox(height: 10),
+                                const SizedBox(height: 8),
                               ],
                               ModernFintechCard(
                                 netWorth: manager.totalNetWorth,
@@ -174,10 +174,10 @@ class _HomeScreenState extends State<HomeScreen> {
                                     _selectedTab == 3,
                                 onTap: () => _openSheet(const AchievementsModal()),
                               ),
-                              const SizedBox(height: 10),
+                              const SizedBox(height: 8),
                             ],
                             _buildInGameCalendarBar(context, manager),
-                            const SizedBox(height: 12),
+                            const SizedBox(height: 10),
                             _buildSelectedTabBody(context, manager),
                           ],
                         ),
@@ -243,7 +243,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final running = manager.isRunning;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
       child: Row(
         children: [
           Expanded(
@@ -255,8 +255,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w900,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.2,
                     color: cs.onSurface,
                   ),
                 ),
@@ -265,7 +266,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 11.5,
+                    fontSize: 11,
                     fontWeight: FontWeight.w500,
                     color: cs.onSurfaceVariant,
                   ),
@@ -368,12 +369,12 @@ class _HomeScreenState extends State<HomeScreen> {
           onTap: onTap,
           customBorder: const CircleBorder(),
           child: Container(
-            padding: const EdgeInsets.all(8),
+            padding: const EdgeInsets.all(7),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               border: Border.all(color: cs.outlineVariant),
             ),
-            child: Icon(icon, size: 17, color: color),
+            child: Icon(icon, size: 16, color: color),
           ),
         ),
       ),
@@ -400,9 +401,9 @@ class _HomeScreenState extends State<HomeScreen> {
             onTap: () => _showLevelGuideModal(manager),
             borderRadius: BorderRadius.circular(14),
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: cs.outlineVariant),
               ),
               child: Row(
@@ -477,11 +478,11 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           Expanded(
             child: Container(
-              constraints: const BoxConstraints(minHeight: 36),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              constraints: const BoxConstraints(minHeight: 32),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
               decoration: BoxDecoration(
                 color: cs.surfaceContainer,
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: cs.outlineVariant),
               ),
               child: Row(
@@ -542,12 +543,12 @@ class _HomeScreenState extends State<HomeScreen> {
             child: GestureDetector(
               onTap: () => _openSheet(const DailyStreakModal()),
               child: Container(
-                constraints: const BoxConstraints(minHeight: 36, maxWidth: 132),
+                constraints: const BoxConstraints(minHeight: 32, maxWidth: 132),
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
                   color: cs.surfaceContainer,
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(16),
                   border: Border.all(
                     color: claimed
                         ? cs.outlineVariant
@@ -981,23 +982,23 @@ class _HomeScreenState extends State<HomeScreen> {
         GestureDetector(
           onTap: () => _openSheet(const AutoGallerySheet()),
           child: Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(13),
             decoration: AppTheme.surfaceCard(
               context,
-              radius: 18,
+              radius: 16,
               borderColor: app.info.withValues(alpha: 0.35),
             ),
             child: Row(
               children: [
                 Container(
-                  width: 48,
-                  height: 48,
+                  width: 40,
+                  height: 40,
                   decoration: BoxDecoration(
                     color: app.info.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                   child: Icon(Icons.directions_car_filled_rounded,
-                      size: 26, color: app.info),
+                      size: 22, color: app.info),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -1009,8 +1010,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 15.5,
-                          fontWeight: FontWeight.bold,
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w700,
                           color: cs.onSurface,
                         ),
                       ),
@@ -1030,27 +1031,27 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         GestureDetector(
           onTap: () => _openSheet(const LuxuryCatalogModal()),
           child: Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(13),
             decoration: AppTheme.surfaceCard(
               context,
-              radius: 18,
+              radius: 16,
               borderColor: app.warning.withValues(alpha: 0.35),
             ),
             child: Row(
               children: [
                 Container(
-                  width: 48,
-                  height: 48,
+                  width: 40,
+                  height: 40,
                   decoration: BoxDecoration(
                     color: app.warning.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                   child: Icon(Icons.diamond_rounded,
-                      size: 26, color: app.warning),
+                      size: 22, color: app.warning),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -1062,8 +1063,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 15.5,
-                          fontWeight: FontWeight.bold,
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w700,
                           color: cs.onSurface,
                         ),
                       ),
@@ -2443,7 +2444,7 @@ class _HomeScreenState extends State<HomeScreen> {
         selectedIndex: _selectedTab,
         onDestinationSelected: _switchTab,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-        height: 68,
+        height: 62,
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.trending_up_rounded),

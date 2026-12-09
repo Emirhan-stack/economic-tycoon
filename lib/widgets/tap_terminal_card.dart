@@ -93,8 +93,8 @@ class _TapTerminalCardState extends State<TapTerminalCard> {
           final progressPercent = (progressRatio * 100).round();
 
           return Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            decoration: AppTheme.surfaceCard(context, radius: 18),
+            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+            decoration: AppTheme.surfaceCard(context, radius: 16),
             child: Column(
               children: [
                 Row(
@@ -125,8 +125,8 @@ class _TapTerminalCardState extends State<TapTerminalCard> {
                                 Text(
                                   '₺${Formatters.formatIncome(effectiveTap)}',
                                   style: TextStyle(
-                                    fontSize: 22,
-                                    fontWeight: FontWeight.w900,
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.w800,
                                     color: app.positive,
                                   ),
                                 ),
@@ -336,20 +336,20 @@ class _TapTerminalCardState extends State<TapTerminalCard> {
                           setState(() => _isPressed = false),
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 90),
-                        constraints: const BoxConstraints(minHeight: 126),
+                        constraints: const BoxConstraints(minHeight: 102),
                         width: double.infinity,
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 14),
+                            horizontal: 12, vertical: 11),
                         decoration: BoxDecoration(
                           color: _isPressed
                               ? cs.primary.withValues(alpha: 0.12)
                               : cs.surfaceContainerLow,
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(14),
                           border: Border.all(
                             color: _isPressed
                                 ? cs.primary.withValues(alpha: 0.6)
                                 : cs.outlineVariant,
-                            width: _isPressed ? 1.4 : 1.0,
+                            width: _isPressed ? 1.4 : 0.9,
                           ),
                         ),
                         child: Stack(
@@ -362,8 +362,8 @@ class _TapTerminalCardState extends State<TapTerminalCard> {
                                   scale: _isPressed ? 0.92 : 1.0,
                                   duration: const Duration(milliseconds: 80),
                                   child: Container(
-                                    width: 54,
-                                    height: 54,
+                                    width: 44,
+                                    height: 44,
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
                                       color: _isPressed
@@ -373,25 +373,25 @@ class _TapTerminalCardState extends State<TapTerminalCard> {
                                         color: _isPressed
                                             ? cs.primary
                                             : cs.primary.withValues(alpha: 0.4),
-                                        width: _isPressed ? 2.0 : 1.2,
+                                        width: _isPressed ? 1.8 : 1.1,
                                       ),
                                     ),
                                     child: Icon(
                                       Icons.payments_rounded,
-                                      size: 24,
+                                      size: 21,
                                       color: _isPressed
                                           ? cs.onPrimary
                                           : cs.primary,
                                     ),
                                   ),
                                 ),
-                                const SizedBox(height: 8),
+                                const SizedBox(height: 6),
                                 Text(
                                   'DOKUN & KAZAN',
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w900,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w800,
                                     color: cs.onSurface,
                                   ),
                                 ),

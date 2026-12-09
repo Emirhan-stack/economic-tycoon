@@ -48,16 +48,17 @@ class _ModernFintechCardState extends State<ModernFintechCard> {
     final gradientColors =
         widget.customSkin?.gradientColors ?? widget.level.cardGradientColors;
     final badge = widget.transactionBadge;
+    final compact = widget.isCompact;
 
     final borderColor = badge != null
         ? (badge.isBuy
             ? const Color(0xFFEF4444).withValues(alpha: 0.75)
             : const Color(0xFF22C55E).withValues(alpha: 0.75))
-        : Colors.white.withValues(alpha: 0.18);
+        : Colors.white.withValues(alpha: 0.14);
 
-    final tiltX = (-_dragOffset.dy / 220).clamp(-0.14, 0.14);
-    final tiltY = (_dragOffset.dx / 220).clamp(-0.14, 0.14);
-    final radius = widget.isCompact ? 18.0 : 22.0;
+    final tiltX = (-_dragOffset.dy / 260).clamp(-0.08, 0.08);
+    final tiltY = (_dragOffset.dx / 260).clamp(-0.08, 0.08);
+    final radius = compact ? 16.0 : 18.0;
 
     return RepaintBoundary(
       child: GestureDetector(
@@ -80,13 +81,13 @@ class _ModernFintechCardState extends State<ModernFintechCard> {
           alignment: Alignment.center,
           child: Container(
             constraints: BoxConstraints(
-              minHeight: widget.isCompact ? 164 : 204,
+              minHeight: compact ? 108 : 142,
             ),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(radius),
               border: Border.all(
                 color: borderColor,
-                width: badge != null ? 1.5 : 1.0,
+                width: badge != null ? 1.4 : 0.9,
               ),
               gradient: LinearGradient(
                 colors: gradientColors,
@@ -96,8 +97,8 @@ class _ModernFintechCardState extends State<ModernFintechCard> {
               boxShadow: [
                 BoxShadow(
                   color: app.cardShadow,
-                  blurRadius: 14,
-                  offset: const Offset(0, 6),
+                  blurRadius: 8,
+                  offset: const Offset(0, 3),
                 ),
               ],
             ),
@@ -105,40 +106,40 @@ class _ModernFintechCardState extends State<ModernFintechCard> {
               borderRadius: BorderRadius.circular(radius - 1),
               child: Stack(
                 children: [
-                  // Subtle tonal highlight in top-right corner
                   Positioned(
-                    right: -45,
-                    top: -45,
+                    right: -36,
+                    top: -36,
                     child: Container(
-                      width: 170,
-                      height: 170,
+                      width: 130,
+                      height: 130,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         gradient: RadialGradient(
                           colors: [
-                            accent.withValues(alpha: 0.18),
+                            accent.withValues(alpha: 0.16),
                             Colors.transparent,
                           ],
                         ),
                       ),
                     ),
                   ),
-
-                  // Card content (flexible height, never overflows)
                   Padding(
-                    padding: EdgeInsets.all(widget.isCompact ? 14 : 18),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: compact ? 13 : 15,
+                      vertical: compact ? 10 : 12,
+                    ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
                           children: [
-                            _buildEmvChip(),
-                            const SizedBox(width: 8),
+                            _buildEmvChip(compact),
+                            const SizedBox(width: 6),
                             Icon(
                               Icons.wifi_rounded,
-                              size: 16,
-                              color: Colors.white.withValues(alpha: 0.7),
+                              size: compact ? 13 : 14,
+                              color: Colors.white.withValues(alpha: 0.65),
                             ),
                             const SizedBox(width: 8),
                             Expanded(
@@ -148,15 +149,13 @@ class _ModernFintechCardState extends State<ModernFintechCard> {
                                   fit: BoxFit.scaleDown,
                                   child: badge != null
                                       ? _buildTransactionBadge(badge)
-                                      : _buildLevelBadge(accent),
+                                      : _buildLevelBadge(accent, compact),
                                 ),
                               ),
                             ),
                           ],
                         ),
-                        SizedBox(height: widget.isCompact ? 14 : 20),
-
-                        // Cash & Net Worth
+                        SizedBox(height: compact ? 8 : 11),
                         ValueListenableBuilder<double>(
                           valueListenable:
                               widget.cashNotifier ?? ValueNotifier(widget.cash),
@@ -174,22 +173,21 @@ class _ModernFintechCardState extends State<ModernFintechCard> {
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
-                                          fontSize:
-                                              widget.isCompact ? 8.5 : 9.5,
-                                          fontWeight: FontWeight.bold,
-                                          letterSpacing: 1.0,
+                                          fontSize: compact ? 8 : 8.5,
+                                          fontWeight: FontWeight.w700,
+                                          letterSpacing: 0.9,
                                           color: Colors.white
-                                              .withValues(alpha: 0.75),
+                                              .withValues(alpha: 0.72),
                                         ),
                                       ),
                                     ),
                                     Padding(
                                       padding: const EdgeInsets.symmetric(
-                                          horizontal: 6),
+                                          horizontal: 5),
                                       child: Text(
                                         '•',
                                         style: TextStyle(
-                                          fontSize: 9,
+                                          fontSize: 8.5,
                                           color: Colors.white
                                               .withValues(alpha: 0.4),
                                         ),
@@ -202,7 +200,7 @@ class _ModernFintechCardState extends State<ModernFintechCard> {
                                         child: Text(
                                           'Servet: ${Formatters.formatShort(liveWorth)}',
                                           style: TextStyle(
-                                            fontSize: 9.5,
+                                            fontSize: compact ? 9 : 9.5,
                                             fontWeight: FontWeight.w600,
                                             color: Colors.white
                                                 .withValues(alpha: 0.88),
@@ -212,7 +210,7 @@ class _ModernFintechCardState extends State<ModernFintechCard> {
                                     ),
                                   ],
                                 ),
-                                const SizedBox(height: 4),
+                                const SizedBox(height: 2),
                                 SizedBox(
                                   width: double.infinity,
                                   child: FittedBox(
@@ -221,8 +219,9 @@ class _ModernFintechCardState extends State<ModernFintechCard> {
                                     child: Text(
                                       Formatters.formatCurrency(liveCash),
                                       style: TextStyle(
-                                        fontSize: widget.isCompact ? 24 : 30,
-                                        fontWeight: FontWeight.w900,
+                                        fontSize: compact ? 20 : 24,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: -0.3,
                                         color: Colors.white,
                                       ),
                                     ),
@@ -232,9 +231,7 @@ class _ModernFintechCardState extends State<ModernFintechCard> {
                             );
                           },
                         ),
-                        SizedBox(height: widget.isCompact ? 14 : 18),
-
-                        // Progress & Cash/Portfolio Summary
+                        SizedBox(height: compact ? 8 : 11),
                         ValueListenableBuilder<double>(
                           valueListenable: widget.netWorthNotifier ??
                               ValueNotifier(widget.netWorth),
@@ -243,8 +240,8 @@ class _ModernFintechCardState extends State<ModernFintechCard> {
                                 widget.cashNotifier?.value ?? widget.cash;
                             return Column(
                               children: [
-                                _buildProgressBar(accent, liveWorth),
-                                SizedBox(height: widget.isCompact ? 6 : 8),
+                                _buildProgressBar(accent, liveWorth, compact),
+                                SizedBox(height: compact ? 5 : 6),
                                 Row(
                                   children: [
                                     Expanded(
@@ -256,13 +253,13 @@ class _ModernFintechCardState extends State<ModernFintechCard> {
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
                                             const Icon(Icons.payments_rounded,
-                                                size: 11,
+                                                size: 10.5,
                                                 color: Color(0xFF4ADE80)),
                                             const SizedBox(width: 4),
                                             Text(
                                               'Nakit: ${Formatters.formatShort(liveCash)}',
                                               style: TextStyle(
-                                                fontSize: 10,
+                                                fontSize: 9.5,
                                                 fontWeight: FontWeight.w600,
                                                 color: Colors.white
                                                     .withValues(alpha: 0.9),
@@ -277,19 +274,21 @@ class _ModernFintechCardState extends State<ModernFintechCard> {
                                       flex: 3,
                                       child: FittedBox(
                                         fit: BoxFit.scaleDown,
-                                        alignment: Alignment.center,
+                                        alignment: compact
+                                            ? Alignment.centerRight
+                                            : Alignment.center,
                                         child: Row(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
                                             const Icon(
                                                 Icons.trending_up_rounded,
-                                                size: 11,
+                                                size: 10.5,
                                                 color: Color(0xFF38BDF8)),
                                             const SizedBox(width: 4),
                                             Text(
                                               'Portföy: ${Formatters.formatShort(widget.portfolioValue)}',
                                               style: TextStyle(
-                                                fontSize: 10,
+                                                fontSize: 9.5,
                                                 fontWeight: FontWeight.w600,
                                                 color: Colors.white
                                                     .withValues(alpha: 0.9),
@@ -299,23 +298,25 @@ class _ModernFintechCardState extends State<ModernFintechCard> {
                                         ),
                                       ),
                                     ),
-                                    const SizedBox(width: 6),
-                                    Flexible(
-                                      flex: 2,
-                                      child: FittedBox(
-                                        fit: BoxFit.scaleDown,
-                                        alignment: Alignment.centerRight,
-                                        child: Text(
-                                          '•••• 2026',
-                                          style: TextStyle(
-                                            fontSize: 10,
-                                            fontWeight: FontWeight.bold,
-                                            color: Colors.white
-                                                .withValues(alpha: 0.65),
+                                    if (!compact) ...[
+                                      const SizedBox(width: 6),
+                                      Flexible(
+                                        flex: 2,
+                                        child: FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          alignment: Alignment.centerRight,
+                                          child: Text(
+                                            '•••• 2026',
+                                            style: TextStyle(
+                                              fontSize: 9.5,
+                                              fontWeight: FontWeight.bold,
+                                              color: Colors.white
+                                                  .withValues(alpha: 0.6),
+                                            ),
                                           ),
                                         ),
                                       ),
-                                    ),
+                                    ],
                                   ],
                                 ),
                               ],
@@ -334,25 +335,25 @@ class _ModernFintechCardState extends State<ModernFintechCard> {
     );
   }
 
-  Widget _buildEmvChip() {
+  Widget _buildEmvChip(bool compact) {
     return Container(
-      width: 32,
-      height: 24,
+      width: compact ? 24 : 28,
+      height: compact ? 18 : 21,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(5),
+        borderRadius: BorderRadius.circular(4),
         gradient: const LinearGradient(
           colors: [Color(0xFFF2CC66), Color(0xFFBF9933)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         border: Border.all(
-          color: Colors.black.withValues(alpha: 0.3),
-          width: 0.7,
+          color: Colors.black.withValues(alpha: 0.25),
+          width: 0.6,
         ),
       ),
       child: Icon(
         Icons.memory_rounded,
-        size: 14,
+        size: compact ? 11 : 13,
         color: Colors.black.withValues(alpha: 0.55),
       ),
     );
@@ -363,13 +364,13 @@ class _ModernFintechCardState extends State<ModernFintechCard> {
         ? const Color(0xFFDC2626).withValues(alpha: 0.9)
         : const Color(0xFF16A34A).withValues(alpha: 0.9);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.75),
-          width: 1.0,
+          color: Colors.white.withValues(alpha: 0.7),
+          width: 0.9,
         ),
       ),
       child: Row(
@@ -379,14 +380,14 @@ class _ModernFintechCardState extends State<ModernFintechCard> {
             badge.isBuy
                 ? Icons.arrow_circle_down_rounded
                 : Icons.arrow_circle_up_rounded,
-            size: 12,
+            size: 11,
             color: Colors.white,
           ),
           const SizedBox(width: 4),
           Text(
             '${badge.title}: ${badge.isBuy ? '-' : '+'}${Formatters.formatBadgeAmount(badge.amount.abs())}',
             style: const TextStyle(
-              fontSize: 10.5,
+              fontSize: 10,
               fontWeight: FontWeight.w800,
               color: Colors.white,
             ),
@@ -396,28 +397,31 @@ class _ModernFintechCardState extends State<ModernFintechCard> {
     );
   }
 
-  Widget _buildLevelBadge(Color accent) {
+  Widget _buildLevelBadge(Color accent, bool compact) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? 8 : 9,
+        vertical: compact ? 3.5 : 4,
+      ),
       decoration: BoxDecoration(
-        color: accent.withValues(alpha: 0.28),
+        color: accent.withValues(alpha: 0.25),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: accent.withValues(alpha: 0.65), width: 1),
+        border: Border.all(color: accent.withValues(alpha: 0.55), width: 0.9),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(widget.customSkin?.badgeIcon ?? widget.level.badgeIcon,
-              size: 11, color: Colors.white),
-          const SizedBox(width: 5),
+              size: 10.5, color: Colors.white),
+          const SizedBox(width: 4),
           Text(
             widget.customSkin != null
                 ? widget.customSkin!.name.toUpperCase()
                 : 'SV. ${widget.level.level} • ${widget.level.title.toUpperCase()}',
-            style: const TextStyle(
-              fontSize: 9.5,
-              fontWeight: FontWeight.w900,
-              letterSpacing: 0.4,
+            style: TextStyle(
+              fontSize: compact ? 8.5 : 9,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.3,
               color: Colors.white,
             ),
           ),
@@ -426,7 +430,7 @@ class _ModernFintechCardState extends State<ModernFintechCard> {
     );
   }
 
-  Widget _buildProgressBar(Color accent, double netWorth) {
+  Widget _buildProgressBar(Color accent, double netWorth, bool compact) {
     final prog = widget.level.progress(netWorth);
     final pct = (prog * 100).round();
     return Column(
@@ -439,31 +443,31 @@ class _ModernFintechCardState extends State<ModernFintechCard> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 9.5,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white.withValues(alpha: 0.8),
+                  fontSize: compact ? 8.5 : 9,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white.withValues(alpha: 0.78),
                 ),
               ),
             ),
             const SizedBox(width: 8),
             Text(
               '%$pct',
-              style: const TextStyle(
-                fontSize: 9.5,
+              style: TextStyle(
+                fontSize: compact ? 8.5 : 9,
                 fontWeight: FontWeight.w800,
                 color: Colors.white,
               ),
             ),
           ],
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 3.5),
         LayoutBuilder(
           builder: (context, constraints) {
             final barWidth = math.max(6.0, constraints.maxWidth * prog);
             return Stack(
               children: [
                 Container(
-                  height: 5,
+                  height: compact ? 3.5 : 4,
                   width: constraints.maxWidth,
                   decoration: BoxDecoration(
                     color: Colors.black.withValues(alpha: 0.35),
@@ -472,7 +476,7 @@ class _ModernFintechCardState extends State<ModernFintechCard> {
                 ),
                 AnimatedContainer(
                   duration: const Duration(milliseconds: 300),
-                  height: 5,
+                  height: compact ? 3.5 : 4,
                   width: barWidth,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(10),
