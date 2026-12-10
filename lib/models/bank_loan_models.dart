@@ -196,11 +196,15 @@ class ActiveLoan {
 class BankSystemState {
   BankSystemState();
 
-  int creditScore = 1150;
+  static const Duration loanCooldownDuration = Duration(minutes: 3);
+
+  /// Oyuna dengeli Findeks başlangıcı: başlangıçta sadece KOBİ kredisi açıktır.
+  int creditScore = 900;
   List<ActiveLoan> activeLoans = [];
   double totalBorrowHistory = 0.0;
   int successfulLoansCount = 0;
   int totalDefaultEvents = 0;
+  DateTime? lastLoanTakenAt;
 
   double get totalMonthlyDebtObligation =>
       activeLoans.fold(0.0, (s, l) => s + l.monthlyInstallment);
@@ -210,10 +214,87 @@ class BankSystemState {
 
   CreditScoreRating get rating => CreditScoreRating.forScore(creditScore);
 
+  /// 1. Aktif kredi adedi limiti: standart 2, Findeks 1500+ için 3.
+  int get maxActiveLoans => creditScore >= 1500 ? 3 : 2;
+
+  /// 4. Temerrüt ve bekleme süresi kontrolleri.
+  bool get hasDefaultedLoan => activeLoans.any((l) => l.isDefaulted);
+
+  int get cooldownRemainingSeconds {
+    if (lastLoanTakenAt == null) return 0;
+    final elapsed = DateTime.now().difference(lastLoanTakenAt!).inSeconds;
+    return math.max(0, loanCooldownDuration.inSeconds - elapsed);
+  }
+
+  /// 2. Toplam borç tavanı: başlangıç tabanı ₺250K veya net servet x 1.5 / 2.2.
+  double maxDebtCeiling(double netWorth) {
+    final factor = creditScore >= 1450 ? 2.2 : 1.5;
+    return math.max(250000.0, netWorth * factor);
+  }
+
+  double remainingDebtCapacity(double netWorth) {
+    return math.max(0.0, maxDebtCeiling(netWorth) - totalOutstandingDebt);
+  }
+
+  /// 3. Aylık taksit ödeme gücü: aylık (12s x 30 gün) işletme cirosunun %45'i + taban/servet payı.
+  double maxMonthlyInstallmentCapacity(
+      double hourlyPassiveIncome, double netWorth) {
+    final monthlyBusinessIncome = hourlyPassiveIncome * 12.0 * 30.0;
+    final baseAllowance = math.max(30000.0, netWorth * 0.08);
+    return baseAllowance + (monthlyBusinessIncome * 0.45);
+  }
+
+  double remainingMonthlyInstallmentCapacity(
+      double hourlyPassiveIncome, double netWorth) {
+    return math.max(
+      0.0,
+      maxMonthlyInstallmentCapacity(hourlyPassiveIncome, netWorth) -
+          totalMonthlyDebtObligation,
+    );
+  }
+
+  double estimateMonthlyInstallment(LoanPackageTier package, double amount) {
+    final discount = rating.interestDiscountPercent;
+    final effectiveRate =
+        math.max(0.004, package.baseMonthlyInterestRate * (1.0 - discount));
+    final months = package.termMonths.toDouble();
+    final totalRepayment = amount + (amount * effectiveRate * months);
+    return totalRepayment / months;
+  }
+
   ({bool success, String message, ActiveLoan? activeLoan}) borrow({
     required LoanPackageTier package,
     required double amount,
+    double playerNetWorth = 0.0,
+    double hourlyPassiveIncome = 0.0,
   }) {
+    if (hasDefaultedLoan) {
+      return (
+        success: false,
+        message: 'Gecikmiş kredi taksitiniz varken yeni kredi çekemezsiniz.',
+        activeLoan: null,
+      );
+    }
+
+    final cooldownSec = cooldownRemainingSeconds;
+    if (cooldownSec > 0) {
+      return (
+        success: false,
+        message:
+            'Yeni kredi başvurusu için $cooldownSec saniye beklemelisiniz.',
+        activeLoan: null,
+      );
+    }
+
+    if (activeLoans.length >= maxActiveLoans) {
+      return (
+        success: false,
+        message:
+            'En fazla $maxActiveLoans aktif krediniz olabilir. Önce mevcut bir krediyi kapatın.',
+        activeLoan: null,
+      );
+    }
+
     if (creditScore < package.minRequiredCreditScore) {
       return (
         success: false,
@@ -222,8 +303,19 @@ class BankSystemState {
         activeLoan: null,
       );
     }
+
     if (amount <= 0 || amount > package.maxBorrowAmount) {
       return (success: false, message: 'Geçersiz kredi tutarı.', activeLoan: null);
+    }
+
+    final remDebt = remainingDebtCapacity(playerNetWorth);
+    if (amount > remDebt + 1.0) {
+      return (
+        success: false,
+        message:
+            'Servet bazlı kredi limitiniz aşıldı. Kalan limit: ₺${remDebt.round()}',
+        activeLoan: null,
+      );
     }
 
     final discount = rating.interestDiscountPercent;
@@ -234,6 +326,17 @@ class BankSystemState {
     final totalInterest = amount * effectiveRate * months;
     final totalRepayment = amount + totalInterest;
     final installment = totalRepayment / months;
+
+    final remInstallment =
+        remainingMonthlyInstallmentCapacity(hourlyPassiveIncome, playerNetWorth);
+    if (installment > remInstallment + 1.0) {
+      return (
+        success: false,
+        message:
+            'Aylık gelir/taksit gücünüz bu taksiti karşılamıyor. İşletme kurarak veya borç azaltarak limit açın.',
+        activeLoan: null,
+      );
+    }
 
     final newLoan = ActiveLoan(
       packageId: package.id,
@@ -248,6 +351,7 @@ class BankSystemState {
 
     activeLoans.add(newLoan);
     totalBorrowHistory += amount;
+    lastLoanTakenAt = DateTime.now();
 
     return (
       success: true,
@@ -339,17 +443,22 @@ class BankSystemState {
         'totalBorrowHistory': totalBorrowHistory,
         'successfulLoansCount': successfulLoansCount,
         'totalDefaultEvents': totalDefaultEvents,
+        'lastLoanTakenAt': lastLoanTakenAt?.toIso8601String(),
       };
 
   factory BankSystemState.fromJson(Map<String, dynamic> json) {
     final state = BankSystemState();
-    state.creditScore = (json['creditScore'] as num?)?.toInt() ?? 1150;
+    state.creditScore = (json['creditScore'] as num?)?.toInt() ?? 900;
     state.totalBorrowHistory =
         (json['totalBorrowHistory'] as num?)?.toDouble() ?? 0.0;
     state.successfulLoansCount =
         (json['successfulLoansCount'] as num?)?.toInt() ?? 0;
     state.totalDefaultEvents =
         (json['totalDefaultEvents'] as num?)?.toInt() ?? 0;
+    if (json['lastLoanTakenAt'] is String) {
+      state.lastLoanTakenAt =
+          DateTime.tryParse(json['lastLoanTakenAt'] as String);
+    }
     final list = json['activeLoans'] as List?;
     if (list != null) {
       state.activeLoans = list

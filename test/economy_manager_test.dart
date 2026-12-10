@@ -97,4 +97,36 @@ void main() {
     expect(manager.ipoCount, 1);
     expect(manager.ipoMultiplier, closeTo(1.35, 0.001));
   });
+
+  test('Bank loan 5-layer limits enforce score, ceiling, installment, cooldown and default locks', () {
+    final manager = EconomyManager();
+    addTearDown(manager.dispose);
+
+    // 1. Starter Findeks should be 900 (Fleet 1100 locked, KOBI 600 open)
+    expect(manager.bankState.creditScore, 900);
+    final fleetTier = LoanPackageTier.predefinedTiers[1];
+    expect(manager.borrowLoan(fleetTier, 100000.0).success, isFalse);
+
+    // 2. Debt ceiling blocks over-borrowing beyond 250K starter limit
+    final kobiTier = LoanPackageTier.predefinedTiers.first;
+    expect(manager.borrowLoan(kobiTier, 300000.0).success, isFalse);
+
+    // 3. Valid starter loan succeeds and triggers cooldown
+    expect(manager.borrowLoan(kobiTier, 100000.0).success, isTrue);
+    expect(manager.bankState.cooldownRemainingSeconds, greaterThan(0));
+    expect(manager.borrowLoan(kobiTier, 50000.0).success, isFalse);
+
+    // 4. Bypass cooldown to verify active loan count limit (max 2)
+    manager.bankState.lastLoanTakenAt =
+        DateTime.now().subtract(const Duration(minutes: 5));
+    expect(manager.borrowLoan(kobiTier, 50000.0).success, isTrue);
+    manager.bankState.lastLoanTakenAt =
+        DateTime.now().subtract(const Duration(minutes: 5));
+    expect(manager.borrowLoan(kobiTier, 20000.0).success, isFalse);
+
+    // 5. Defaulted loan blocks borrowing even when slots open
+    manager.bankState.activeLoans.removeLast();
+    manager.bankState.activeLoans.first.isDefaulted = true;
+    expect(manager.borrowLoan(kobiTier, 20000.0).success, isFalse);
+  });
 }

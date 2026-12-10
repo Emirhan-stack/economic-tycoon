@@ -1003,7 +1003,12 @@ class EconomyManager extends ChangeNotifier {
   // MARK: - Banka & Kredi
   ({bool success, String message}) borrowLoan(
       LoanPackageTier package, double amount) {
-    final res = bankState.borrow(package: package, amount: amount);
+    final res = bankState.borrow(
+      package: package,
+      amount: amount,
+      playerNetWorth: totalNetWorth,
+      hourlyPassiveIncome: effectivePassiveIncomePerHour,
+    );
     if (res.success) {
       playerCash += amount;
       _addActivity(
