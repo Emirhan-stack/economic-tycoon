@@ -57,6 +57,18 @@ jobs:
         run: |
           echo "=== assets/images içeriği ==="
           ls -lh assets/images || true
+          missing=0
+          for f in re_studio_flat.png re_street_shop.png re_city_residence.png re_detached_villa.png re_office_floor.png re_boutique_hotel.png re_shopping_mall.png re_coastal_resort.png re_skyscraper.png; do
+            if [ ! -s "assets/images/$f" ]; then
+              echo "EKSIK ASSET: assets/images/$f bulunamadı!"
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            echo "=== Repoda re_*.png araması ==="
+            find . -maxdepth 4 -name "re_*.png" || true
+            exit 1
+          fi
           mkdir -p ~/.gradle/init.d
           cat << 'EOF' > ~/.gradle/init.d/maven-mirror.gradle
           import org.gradle.api.artifacts.repositories.MavenArtifactRepository
@@ -88,6 +100,10 @@ jobs:
           GRADLE_OPTS: "-Dorg.gradle.workers.max=2 -Dorg.gradle.daemon=false"
         run: |
           flutter build apk --release || { echo "Tekrar deneniyor (15s)..."; sleep 15; flutter build apk --release; } || { echo "Son deneme (25s)..."; sleep 25; flutter build apk --release; }
+
+      - name: APK İçindeki Görselleri Doğrula
+        run: |
+          python3 -c "import zipfile; z=zipfile.ZipFile('build/app/outputs/flutter-apk/app-release.apk'); imgs=[n for n in z.namelist() if 'assets/images/' in n]; print('\n'.join(sorted(imgs))); assert any('re_studio_flat.png' in n for n in imgs), 'APK icinde re_studio_flat.png yok!'"
 
       - name: APK Dosyasını Yükle
         uses: actions/upload-artifact@v4
