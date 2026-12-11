@@ -2,6 +2,7 @@ import 'package:economic_tycoon/engines/economy_manager.dart';
 import 'package:economic_tycoon/models/asset_type.dart';
 import 'package:economic_tycoon/models/bank_loan_models.dart';
 import 'package:economic_tycoon/models/daily_quest_models.dart';
+import 'package:economic_tycoon/models/real_estate_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -128,5 +129,53 @@ void main() {
     manager.bankState.activeLoans.removeLast();
     manager.bankState.activeLoans.first.isDefaulted = true;
     expect(manager.borrowLoan(kobiTier, 20000.0).success, isFalse);
+  });
+
+  test('Real estate buying, renovation, construction synergy, tenant strategy and selling work', () {
+    final manager = EconomyManager();
+    addTearDown(manager.dispose);
+
+    // 1. Insufficient funds fails
+    expect(manager.buyRealEstate('re_studio_flat').success, isFalse);
+
+    // 2. Construction business provides purchase discount & buying updates net worth + rent
+    final constructionBiz = manager.clickerState.businesses
+        .firstWhere((b) => b.id == 'construction');
+    constructionBiz.level = 1;
+    expect(manager.realEstateConstructionDiscount, closeTo(0.08, 0.001));
+
+    manager.playerCash = 5000000.0;
+    final buyRes = manager.buyRealEstate('re_studio_flat');
+    expect(buyRes.success, isTrue);
+    final studio = manager.realEstateState.findById('re_studio_flat')!;
+    expect(studio.ownedUnits, 1);
+    expect(manager.totalRealEstateValue, greaterThan(0.0));
+    expect(manager.totalRealEstateHourlyRent, greaterThan(0.0));
+    expect(manager.effectivePassiveIncomePerHour,
+        greaterThanOrEqualTo(manager.totalRealEstateHourlyRent));
+
+    // 3. Renovation increases hourly rent and appraisal value
+    final rentBefore = manager.totalRealEstateHourlyRent;
+    final valBefore = studio.unitAppraisalValue;
+    expect(manager.renovateRealEstate('re_studio_flat').success, isTrue);
+    expect(studio.renovationLevel, 1);
+    expect(manager.totalRealEstateHourlyRent, greaterThan(rentBefore));
+    expect(studio.unitAppraisalValue, greaterThan(valBefore));
+
+    // 4. Short-term tenant strategy applies 1.35x multiplier
+    final rentCorporate = manager.totalRealEstateHourlyRent;
+    manager.setRealEstateTenantStrategy(
+        're_studio_flat', TenantStrategy.shortTerm);
+    expect(manager.totalRealEstateHourlyRent,
+        closeTo(rentCorporate * 1.35, 1.0));
+
+    // 5. Selling refunds appraisal value and resets renovation when last unit sold
+    final cashBeforeSell = manager.playerCash;
+    final expectedProceeds = studio.unitAppraisalValue;
+    final sellRes = manager.sellRealEstate('re_studio_flat');
+    expect(sellRes.success, isTrue);
+    expect(studio.ownedUnits, 0);
+    expect(studio.renovationLevel, 0);
+    expect(manager.playerCash, closeTo(cashBeforeSell + expectedProceeds, 0.01));
   });
 }

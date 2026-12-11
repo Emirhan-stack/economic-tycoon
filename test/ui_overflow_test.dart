@@ -4,6 +4,7 @@ import 'package:economic_tycoon/models/asset_type.dart';
 import 'package:economic_tycoon/models/wealth_level.dart';
 import 'package:economic_tycoon/screens/bank_loan_modal.dart';
 import 'package:economic_tycoon/screens/home_screen.dart';
+import 'package:economic_tycoon/screens/real_estate_sheet.dart';
 import 'package:economic_tycoon/screens/splash_onboarding_screens.dart';
 import 'package:economic_tycoon/theme/app_theme.dart';
 import 'package:economic_tycoon/widgets/asset_row_card.dart';
@@ -125,6 +126,39 @@ void main() {
       await tester.pump();
       expect(tester.takeException(), isNull);
       expect(find.text('Merkez Bankası & Kredi Masası'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+    } finally {
+      manager.dispose();
+    }
+  });
+
+  testWidgets('RealEstateSheet renders cleanly in Light and Dark on narrow screen',
+      (tester) async {
+    final manager = EconomyManager();
+    manager.playerCash = 10000000.0;
+    manager.buyRealEstate('re_studio_flat');
+    try {
+      for (final theme in [AppTheme.light(), AppTheme.dark()]) {
+        await tester.pumpWidget(
+          ChangeNotifierProvider<EconomyManager>.value(
+            value: manager,
+            child: MaterialApp(
+              theme: theme,
+              home: MediaQuery(
+                data: const MediaQueryData(
+                  size: Size(320, 720),
+                  textScaler: TextScaler.linear(1.35),
+                ),
+                child: const Scaffold(body: RealEstateSheet()),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+        expect(find.text('Gayrimenkul Portföyü'), findsOneWidget);
+      }
 
       await tester.pumpWidget(const SizedBox.shrink());
     } finally {

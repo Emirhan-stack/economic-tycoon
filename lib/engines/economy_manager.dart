@@ -18,6 +18,7 @@ import '../models/luxury_prestige_models.dart';
 import '../models/market_news_event.dart';
 import '../models/market_order_models.dart';
 import '../models/market_trend.dart';
+import '../models/real_estate_models.dart';
 import '../models/showroom_models.dart';
 import '../models/wealth_level.dart';
 import '../services/home_widget_service.dart';
@@ -152,6 +153,7 @@ class EconomyManager extends ChangeNotifier {
   ExecutivePool executivePool = ExecutivePool();
   AchievementManager achievementManager = AchievementManager();
   LuxuryPrestigeState luxuryState = LuxuryPrestigeState();
+  RealEstateState realEstateState = RealEstateState();
   DailyStreakState streakState = DailyStreakState();
 
   EconomyManager() {
@@ -386,6 +388,13 @@ class EconomyManager extends ChangeNotifier {
                 getBusinessPassiveIncomePerHour(b) * realHoursPassed;
           }
         }
+        final rentMult = realEstateRentBonusMultiplier;
+        for (final prop in realEstateState.properties) {
+          if (prop.isOwned) {
+            prop.totalRentCollected +=
+                prop.hourlyRent * rentMult * realHoursPassed;
+          }
+        }
         postTransactionBadge(
           title: 'Saatlik Ciro',
           amount: hourlyGain,
@@ -448,6 +457,7 @@ class EconomyManager extends ChangeNotifier {
     }
 
     _evaluateLimitOrders();
+    realEstateState.tickMarket(activeTrend, _rng);
     updateNetWorth();
 
     if (_autoSaveCounter >= 10) {
@@ -604,10 +614,34 @@ class EconomyManager extends ChangeNotifier {
     return base;
   }
 
+  double get realEstateConstructionDiscount {
+    for (final b in clickerState.businesses) {
+      if (b.id == 'construction') {
+        return RealEstateState.constructionDiscountRate(b.level);
+      }
+    }
+    return 0.0;
+  }
+
+  double get realEstateRentBonusMultiplier {
+    double mult = ipoMultiplier;
+    final hasMansion = luxuryState.assets.any(
+      (a) => a.id == 'luxury_bosphorus_mansion' && a.isPurchased,
+    );
+    if (hasMansion) mult *= 1.15;
+    return mult;
+  }
+
+  double get totalRealEstateValue => realEstateState.totalPortfolioValue;
+
+  double get totalRealEstateHourlyRent =>
+      realEstateState.totalHourlyRent * realEstateRentBonusMultiplier;
+
   double get effectivePassiveIncomePerHour {
-    return clickerState.businesses
+    final businessIncome = clickerState.businesses
         .where((b) => b.id != 'auto_gallery' && b.level > 0)
         .fold(0.0, (s, b) => s + getBusinessPassiveIncomePerHour(b));
+    return businessIncome + totalRealEstateHourlyRent;
   }
 
   double getBusinessUpgradeCost(IdleBusiness business) {
@@ -1212,6 +1246,7 @@ class EconomyManager extends ChangeNotifier {
     bankState = BankSystemState();
     executivePool = ExecutivePool();
     luxuryState = LuxuryPrestigeState();
+    realEstateState = RealEstateState();
     limitOrders = [];
     lastBusinessHourlyPayoutDate = DateTime.now();
     _engine.resetToInitialPrices();
@@ -1235,6 +1270,100 @@ class EconomyManager extends ChangeNotifier {
       message:
           'Tebrikler! $holdingName Halka Arz #$ipoCount tamamlandı! Kalıcı gelir çarpanın: ${ipoMultiplier.toStringAsFixed(2)}x',
     );
+  }
+
+  // MARK: - Gayrimenkul
+  ({bool success, String message}) buyRealEstate(String propertyId) {
+    final res = realEstateState.buyUnit(
+      propertyId,
+      playerCash,
+      discountRate: realEstateConstructionDiscount,
+    );
+    if (!res.success || res.property == null) {
+      return (success: false, message: res.message);
+    }
+    playerCash -= res.cost;
+    _addActivity(
+      title: '${res.property!.name} Alındı',
+      subtitle: 'Gayrimenkul portföyü (${res.property!.ownedUnits}/${res.property!.maxUnits})',
+      amount: res.cost,
+      isPositive: false,
+      category: ActivityCategory.realEstate,
+    );
+    postTransactionBadge(
+      title: 'Mülk Alındı',
+      amount: res.cost,
+      isBuy: true,
+      icon: Icons.real_estate_agent_rounded,
+    );
+    hapticMedium();
+    updateNetWorth();
+    saveGame();
+    notifyListeners();
+    return (success: true, message: res.message);
+  }
+
+  ({bool success, String message}) sellRealEstate(String propertyId) {
+    final res = realEstateState.sellUnit(propertyId);
+    if (!res.success || res.property == null) {
+      return (success: false, message: res.message);
+    }
+    playerCash += res.proceeds;
+    _addActivity(
+      title: '${res.property!.name} Satıldı',
+      subtitle: 'Ekspertiz satış geliri',
+      amount: res.proceeds,
+      isPositive: true,
+      category: ActivityCategory.realEstate,
+    );
+    postTransactionBadge(
+      title: 'Mülk Satışı',
+      amount: res.proceeds,
+      isBuy: false,
+      icon: Icons.real_estate_agent_rounded,
+    );
+    hapticMedium();
+    updateNetWorth();
+    saveGame();
+    notifyListeners();
+    return (success: true, message: res.message);
+  }
+
+  ({bool success, String message}) renovateRealEstate(String propertyId) {
+    final res = realEstateState.upgradeRenovation(
+      propertyId,
+      playerCash,
+      discountRate: realEstateConstructionDiscount,
+    );
+    if (!res.success || res.property == null) {
+      return (success: false, message: res.message);
+    }
+    playerCash -= res.cost;
+    _addActivity(
+      title: '${res.property!.name} Tadilat',
+      subtitle: res.property!.renovationLabel,
+      amount: res.cost,
+      isPositive: false,
+      category: ActivityCategory.realEstate,
+    );
+    postTransactionBadge(
+      title: 'Tadilat Tamam',
+      amount: res.cost,
+      isBuy: true,
+      icon: Icons.construction_rounded,
+    );
+    hapticMedium();
+    updateNetWorth();
+    saveGame();
+    notifyListeners();
+    return (success: true, message: res.message);
+  }
+
+  void setRealEstateTenantStrategy(String propertyId, TenantStrategy strategy) {
+    if (!realEstateState.setTenantStrategy(propertyId, strategy)) return;
+    hapticSelection();
+    saveGame();
+    notifyListeners();
   }
 
   SlotSpinResult? playSlotSpin(double betAmount) {
@@ -1512,7 +1641,8 @@ class EconomyManager extends ChangeNotifier {
     totalNetWorth = playerCash +
         realFinancialPortfolioValue +
         clickerState.showroomState.totalShowroomValue +
-        luxuryState.totalLuxuryAssetValue;
+        luxuryState.totalLuxuryAssetValue +
+        totalRealEstateValue;
     wealthLevel = WealthLevel.current(totalNetWorth);
     cashNotifier.value = playerCash;
     netWorthNotifier.value = totalNetWorth;
@@ -1547,6 +1677,7 @@ class EconomyManager extends ChangeNotifier {
         'executivePool': executivePool.toJson(),
         'achievementManager': achievementManager.toJson(),
         'luxuryState': luxuryState.toJson(),
+        'realEstateState': realEstateState.toJson(),
         'playerName': playerName,
         'holdingName': holdingName,
         'ipoCount': ipoCount,
@@ -1623,6 +1754,11 @@ class EconomyManager extends ChangeNotifier {
             json['luxuryState'] as Map<String, dynamic>);
       }
 
+      if (json['realEstateState'] is Map<String, dynamic>) {
+        realEstateState = RealEstateState.fromJson(
+            json['realEstateState'] as Map<String, dynamic>);
+      }
+
       playerName = (json['playerName'] as String?)?.trim().isNotEmpty == true
           ? json['playerName'] as String
           : 'Patron';
@@ -1688,8 +1824,9 @@ class EconomyManager extends ChangeNotifier {
           final earned = hourly * cappedHours;
           if (elapsed >= 120 && earned >= 10) {
             final activeCount = clickerState.businesses
-                .where((b) => b.level > 0 && b.id != 'auto_gallery')
-                .length;
+                    .where((b) => b.level > 0 && b.id != 'auto_gallery')
+                    .length +
+                realEstateState.ownedPropertyTypeCount;
             pendingOfflineReport = OfflineEarningsReport(
               elapsedSeconds: elapsed,
               totalEarned: earned,
@@ -1716,6 +1853,7 @@ class EconomyManager extends ChangeNotifier {
     executivePool = ExecutivePool();
     achievementManager = AchievementManager();
     luxuryState = LuxuryPrestigeState();
+    realEstateState = RealEstateState();
     ipoCount = 0;
     totalTapsCount = 0;
     totalTapEarnings = 0.0;

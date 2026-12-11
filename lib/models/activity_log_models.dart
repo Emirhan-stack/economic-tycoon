@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 enum ActivityCategory {
   market('market'),
   business('business'),
+  realEstate('real_estate'),
   bank('bank'),
   showroom('showroom'),
   reward('reward'),
@@ -24,6 +25,8 @@ enum ActivityCategory {
         return Icons.candlestick_chart_rounded;
       case ActivityCategory.business:
         return Icons.apartment_rounded;
+      case ActivityCategory.realEstate:
+        return Icons.real_estate_agent_rounded;
       case ActivityCategory.bank:
         return Icons.account_balance_rounded;
       case ActivityCategory.showroom:

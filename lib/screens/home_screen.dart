@@ -17,6 +17,7 @@ import 'bank_loan_modal.dart';
 import 'business_detail_sheet.dart';
 import 'executive_board_modal.dart';
 import 'luxury_forbes_modals.dart';
+import 'real_estate_sheet.dart';
 
 enum _BusinessSortOption {
   defaultOrder('Varsayılan', Icons.format_list_numbered_rounded),
@@ -81,7 +82,7 @@ class _HomeScreenState extends State<HomeScreen> {
       case 0:
         return 'Piyasa';
       case 1:
-        return 'Oto Galeri';
+        return 'Galeri & Emlak';
       case 2:
         return '';
       case 3:
@@ -1190,6 +1191,59 @@ class _HomeScreenState extends State<HomeScreen> {
                       const SizedBox(height: 2),
                       Text(
                         'Vitrin: ${showroom.displayedCars.length} Araç • ${Formatters.formatShort(showroom.totalShowroomValue)}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                            fontSize: 11.5, color: cs.onSurfaceVariant),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+        GestureDetector(
+          onTap: () => _openSheet(const RealEstateSheet()),
+          child: Container(
+            padding: const EdgeInsets.all(13),
+            decoration: AppTheme.surfaceCard(
+              context,
+              radius: 16,
+              borderColor: app.positive.withValues(alpha: 0.35),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: app.positive.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(Icons.real_estate_agent_rounded,
+                      size: 22, color: app.positive),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Gayrimenkul Portföyü',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w700,
+                          color: cs.onSurface,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '${manager.realEstateState.totalOwnedUnits} Mülk • ${Formatters.formatShort(manager.totalRealEstateHourlyRent)}/sa Kira',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -3231,13 +3285,15 @@ class _HomeScreenState extends State<HomeScreen> {
     final cash = manager.playerCash;
     final stocks = manager.realFinancialPortfolioValue;
     final showroom = manager.clickerState.showroomState.totalShowroomValue;
+    final realEstate = manager.totalRealEstateValue;
     final luxury = manager.luxuryState.totalLuxuryAssetValue;
-    final total = math.max(1.0, cash + stocks + showroom + luxury);
+    final total = math.max(1.0, cash + stocks + showroom + realEstate + luxury);
 
     final items = [
       (label: 'Nakit', value: cash, color: app.positive),
       (label: 'Borsa', value: stocks, color: app.info),
       (label: 'Galeri', value: showroom, color: app.accentPurple),
+      (label: 'Emlak', value: realEstate, color: app.accentNavy),
       (label: 'Lüks', value: luxury, color: app.warning),
     ];
 
