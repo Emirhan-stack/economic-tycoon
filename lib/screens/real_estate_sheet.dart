@@ -551,6 +551,14 @@ class _PropertyDetailSheetState extends State<_PropertyDetailSheet> {
                       child: Image.asset(
                         prop.imageAsset,
                         fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Container(
+                          color: cs.surfaceContainerHighest,
+                          child: Icon(
+                            prop.category.icon,
+                            size: 48,
+                            color: cs.onSurfaceVariant,
+                          ),
+                        ),
                       ),
                     ),
                   ),
