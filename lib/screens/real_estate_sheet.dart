@@ -551,12 +551,29 @@ class _PropertyDetailSheetState extends State<_PropertyDetailSheet> {
                       child: Image.asset(
                         prop.imageAsset,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Container(
+                        errorBuilder: (_, err, ___) => Container(
                           color: cs.surfaceContainerHighest,
-                          child: Icon(
-                            prop.category.icon,
-                            size: 48,
-                            color: cs.onSurfaceVariant,
+                          padding: const EdgeInsets.all(12),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                prop.category.icon,
+                                size: 42,
+                                color: cs.onSurfaceVariant,
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                'Görsel yüklenemedi: ${prop.imageAsset}\n$err',
+                                maxLines: 3,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  color: cs.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
