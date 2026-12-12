@@ -100,6 +100,19 @@ def main() -> None:
 
     manifest_path = android_app / "AndroidManifest.xml"
     manifest = manifest_path.read_text(encoding="utf-8")
+    manifest_changed = False
+
+    if "android:appCategory=" not in manifest:
+        updated_manifest, count = re.subn(
+            r"<application\b",
+            '<application\n        android:appCategory="game"',
+            manifest,
+            count=1,
+        )
+        if count > 0:
+            manifest = updated_manifest
+            manifest_changed = True
+
     if "TycoonHomeWidgetProvider" not in manifest:
         receiver_xml = (
             '        <receiver\n'
@@ -115,6 +128,9 @@ def main() -> None:
             '        </receiver>\n'
         )
         manifest = manifest.replace("</application>", f"{receiver_xml}    </application>")
+        manifest_changed = True
+
+    if manifest_changed:
         manifest_path.write_text(manifest, encoding="utf-8")
 
     configure_proguard(root / "android" / "app")

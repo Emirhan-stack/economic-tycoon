@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'engines/economy_manager.dart';
 import 'screens/splash_onboarding_screens.dart';
@@ -9,6 +10,15 @@ void main() {
   runZonedGuarded(
     () {
       WidgetsFlutterBinding.ensureInitialized();
+      SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+      SystemChrome.setSystemUIChangeCallback((systemOverlaysAreVisible) async {
+        if (systemOverlaysAreVisible) {
+          await Future<void>.delayed(const Duration(seconds: 2));
+          await SystemChrome.setEnabledSystemUIMode(
+            SystemUiMode.immersiveSticky,
+          );
+        }
+      });
 
       FlutterError.onError = (details) {
         FlutterError.presentError(details);
@@ -53,8 +63,34 @@ void main() {
   );
 }
 
-class EconomicTycoonApp extends StatelessWidget {
+class EconomicTycoonApp extends StatefulWidget {
   const EconomicTycoonApp({super.key});
+
+  @override
+  State<EconomicTycoonApp> createState() => _EconomicTycoonAppState();
+}
+
+class _EconomicTycoonAppState extends State<EconomicTycoonApp>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

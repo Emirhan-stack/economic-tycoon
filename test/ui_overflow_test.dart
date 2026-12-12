@@ -158,6 +158,7 @@ void main() {
         await tester.pump();
         expect(tester.takeException(), isNull);
         expect(find.text('Gayrimenkul Portföyü'), findsOneWidget);
+        expect(find.text('Satın Al'), findsWidgets);
       }
 
       await tester.pumpWidget(const SizedBox.shrink());

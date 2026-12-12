@@ -113,7 +113,7 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  void _openSheet(Widget child) {
+  void _openSheet(Widget child, {double heightFactor = 0.90}) {
     final cs = context.colorScheme;
     showModalBottomSheet(
       context: context,
@@ -124,7 +124,8 @@ class _HomeScreenState extends State<HomeScreen> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (_) => FractionallySizedBox(heightFactor: 0.90, child: child),
+      builder: (_) =>
+          FractionallySizedBox(heightFactor: heightFactor, child: child),
     );
   }
 
@@ -1206,7 +1207,8 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         const SizedBox(height: 10),
         GestureDetector(
-          onTap: () => _openSheet(const RealEstateSheet()),
+          onTap: () =>
+              _openSheet(const RealEstateSheet(), heightFactor: 0.96),
           child: Container(
             padding: const EdgeInsets.all(13),
             decoration: AppTheme.surfaceCard(
@@ -2803,8 +2805,8 @@ class _HomeScreenState extends State<HomeScreen> {
             label: 'Piyasa',
           ),
           NavigationDestination(
-            icon: Icon(Icons.directions_car_outlined),
-            selectedIcon: Icon(Icons.directions_car_rounded),
+            icon: Icon(Icons.diamond_outlined),
+            selectedIcon: Icon(Icons.diamond_rounded),
             label: 'Galeri',
           ),
           NavigationDestination(

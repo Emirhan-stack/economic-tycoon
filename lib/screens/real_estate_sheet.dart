@@ -202,7 +202,7 @@ class _RealEstateSheetState extends State<RealEstateSheet> {
                       ),
                     )
                   : ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(18, 2, 18, 24),
+                      padding: const EdgeInsets.fromLTRB(18, 2, 18, 48),
                       itemCount: items.length,
                       separatorBuilder: (_, __) => const SizedBox(height: 10),
                       itemBuilder: (context, index) {
@@ -299,7 +299,7 @@ class _RealEstateSheetState extends State<RealEstateSheet> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (_) => FractionallySizedBox(
-        heightFactor: 0.86,
+        heightFactor: 0.95,
         child: _PropertyDetailSheet(
           propertyId: propertyId,
         ),
@@ -473,16 +473,19 @@ class _PropertyCard extends StatelessWidget {
                             : (canAfford ? onQuickBuy : null),
                         style: FilledButton.styleFrom(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 6),
+                              horizontal: 10, vertical: 6),
                           minimumSize: const Size(0, 32),
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
-                        child: Text(
-                          property.isOwned
-                              ? 'Yönet'
-                              : (property.canBuyMore ? 'Al' : 'Dolu'),
-                          style: const TextStyle(
-                              fontSize: 12, fontWeight: FontWeight.w700),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            property.isOwned
+                                ? 'Yönet'
+                                : (property.canBuyMore ? 'Satın Al' : 'Dolu'),
+                            style: const TextStyle(
+                                fontSize: 12, fontWeight: FontWeight.w700),
+                          ),
                         ),
                       ),
                     ],
@@ -659,7 +662,78 @@ class _PropertyDetailSheetState extends State<_PropertyDetailSheet> {
                 ),
               ),
 
-              const SizedBox(height: 14),
+              const SizedBox(height: 12),
+
+              if (_statusMessage != null) ...[
+                Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.only(bottom: 10),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                  decoration: BoxDecoration(
+                    color: (_statusPositive ? app.positive : cs.error)
+                        .withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: (_statusPositive ? app.positive : cs.error)
+                          .withValues(alpha: 0.4),
+                    ),
+                  ),
+                  child: Text(
+                    _statusMessage!,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: _statusPositive ? app.positive : cs.error,
+                    ),
+                  ),
+                ),
+              ],
+
+              // Satın Al / Sat Aksiyonları (Üst Konum)
+              Row(
+                children: [
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: canBuy
+                          ? () {
+                              final res = manager.buyRealEstate(prop.id);
+                              _setFeedback(res.message, res.success);
+                            }
+                          : null,
+                      icon: const Icon(Icons.add_business_rounded, size: 18),
+                      label: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          prop.canBuyMore
+                              ? 'Satın Al (${Formatters.formatShort(buyPrice)})'
+                              : 'Maks. Adet',
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (prop.isOwned) ...[
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () {
+                          final res = manager.sellRealEstate(prop.id);
+                          _setFeedback(res.message, res.success);
+                        },
+                        icon: const Icon(Icons.sell_rounded, size: 18),
+                        label: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            '1 Sat (${Formatters.formatShort(prop.unitAppraisalValue)})',
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+
+              const SizedBox(height: 16),
 
               // Kiracı Stratejisi
               Text(
@@ -795,77 +869,6 @@ class _PropertyDetailSheetState extends State<_PropertyDetailSheet> {
                     ],
                   ],
                 ),
-              ),
-
-              const SizedBox(height: 16),
-
-              if (_statusMessage != null) ...[
-                Container(
-                  width: double.infinity,
-                  margin: const EdgeInsets.only(bottom: 12),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-                  decoration: BoxDecoration(
-                    color: (_statusPositive ? app.positive : cs.error)
-                        .withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: (_statusPositive ? app.positive : cs.error)
-                          .withValues(alpha: 0.4),
-                    ),
-                  ),
-                  child: Text(
-                    _statusMessage!,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: _statusPositive ? app.positive : cs.error,
-                    ),
-                  ),
-                ),
-              ],
-
-              // Al / Sat Aksiyonları
-              Row(
-                children: [
-                  Expanded(
-                    child: FilledButton.icon(
-                      onPressed: canBuy
-                          ? () {
-                              final res = manager.buyRealEstate(prop.id);
-                              _setFeedback(res.message, res.success);
-                            }
-                          : null,
-                      icon: const Icon(Icons.add_business_rounded, size: 18),
-                      label: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          prop.canBuyMore
-                              ? 'Al (${Formatters.formatShort(buyPrice)})'
-                              : 'Maks. Adet',
-                        ),
-                      ),
-                    ),
-                  ),
-                  if (prop.isOwned) ...[
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () {
-                          final res = manager.sellRealEstate(prop.id);
-                          _setFeedback(res.message, res.success);
-                        },
-                        icon: const Icon(Icons.sell_rounded, size: 18),
-                        label: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            '1 Sat (${Formatters.formatShort(prop.unitAppraisalValue)})',
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ],
               ),
             ],
           ),
