@@ -94,13 +94,6 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  String get _tabSubtitle {
-    if (_selectedTab == 0) {
-      return 'Döviz, Hisse & Fonlar';
-    }
-    return '';
-  }
-
   void _switchTab(int index) {
     context.read<EconomyManager>().hapticSelection();
     setState(() => _selectedTab = index);
@@ -264,32 +257,16 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           if (_tabTitle.isNotEmpty)
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    _tabTitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 17.5,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -0.2,
-                      color: cs.onSurface,
-                    ),
-                  ),
-                  if (_tabSubtitle.isNotEmpty)
-                    Text(
-                      _tabSubtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w500,
-                        color: cs.onSurfaceVariant,
-                      ),
-                    ),
-                ],
+              child: Text(
+                _tabTitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 17.5,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.2,
+                  color: cs.onSurface,
+                ),
               ),
             )
           else
@@ -2798,7 +2775,7 @@ class _HomeScreenState extends State<HomeScreen> {
         selectedIndex: _selectedTab,
         onDestinationSelected: _switchTab,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-        height: 62,
+        height: 72,
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.trending_up_rounded),
