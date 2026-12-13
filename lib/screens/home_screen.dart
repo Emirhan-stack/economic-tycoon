@@ -615,156 +615,179 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildDailyQuestsCard(BuildContext context, EconomyManager manager) {
     final cs = context.colorScheme;
     final app = context.appColors;
-    final quests = manager.dailyQuestState.quests;
-    final claimable = manager.dailyQuestState.claimableCount;
 
-    return Container(
-      padding: const EdgeInsets.fromLTRB(11, 9, 11, 5),
-      decoration: AppTheme.surfaceCard(context, radius: 15),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+    return ValueListenableBuilder<int>(
+      valueListenable: manager.dailyQuestVersionNotifier,
+      builder: (context, _, __) {
+        final quests = manager.dailyQuestState.quests;
+        final claimable = manager.dailyQuestState.claimableCount;
+
+        return Container(
+          padding: const EdgeInsets.fromLTRB(11, 9, 11, 5),
+          decoration: AppTheme.surfaceCard(context, radius: 15),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.task_alt_rounded, size: 14, color: cs.primary),
-              const SizedBox(width: 5),
-              Expanded(
-                child: Text(
-                  'GÜNLÜK GÖREVLER',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.6,
-                    color: cs.onSurfaceVariant,
-                  ),
+              SizedBox(
+                height: 20,
+                child: Row(
+                  children: [
+                    Icon(Icons.task_alt_rounded, size: 14, color: cs.primary),
+                    const SizedBox(width: 5),
+                    Expanded(
+                      child: Text(
+                        'GÜNLÜK GÖREVLER',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.6,
+                          color: cs.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                    if (claimable > 0)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 6, vertical: 1.5),
+                        decoration: BoxDecoration(
+                          color: app.positive.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          '$claimable Hazır',
+                          style: TextStyle(
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.bold,
+                            color: app.positive,
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
-              if (claimable > 0)
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
-                  decoration: BoxDecoration(
-                    color: app.positive.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    '$claimable Hazır',
-                    style: TextStyle(
-                      fontSize: 9.5,
-                      fontWeight: FontWeight.bold,
-                      color: app.positive,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          ...quests.map((q) {
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 5),
-              child: Row(
-                children: [
-                  Container(
-                    width: 26,
-                    height: 26,
-                    decoration: BoxDecoration(
-                      color: q.isClaimed
-                          ? cs.surfaceContainerHigh
-                          : cs.primary.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Icon(
-                      q.isClaimed ? Icons.check_rounded : q.icon,
-                      size: 14,
-                      color: q.isClaimed ? cs.onSurfaceVariant : cs.primary,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
+              const SizedBox(height: 6),
+              ...quests.map((q) {
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 5),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 26,
+                        height: 26,
+                        decoration: BoxDecoration(
+                          color: q.isClaimed
+                              ? cs.surfaceContainerHigh
+                              : cs.primary.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Icon(
+                          q.isClaimed ? Icons.check_rounded : q.icon,
+                          size: 14,
+                          color: q.isClaimed ? cs.onSurfaceVariant : cs.primary,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Expanded(
-                              child: Text(
-                                q.title,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: cs.onSurface,
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    q.title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: cs.onSurface,
+                                    ),
+                                  ),
                                 ),
-                              ),
+                                const SizedBox(width: 6),
+                                ConstrainedBox(
+                                  constraints:
+                                      const BoxConstraints(minWidth: 38),
+                                  child: Text(
+                                    '${q.currentCount}/${q.targetCount}',
+                                    textAlign: TextAlign.end,
+                                    style: TextStyle(
+                                      fontSize: 9.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: cs.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
-                            Text(
-                              '${q.currentCount}/${q.targetCount}',
-                              style: TextStyle(
-                                fontSize: 9.5,
-                                fontWeight: FontWeight.w700,
-                                color: cs.onSurfaceVariant,
+                            const SizedBox(height: 3),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(4),
+                              child: LinearProgressIndicator(
+                                value: q.progress,
+                                minHeight: 3,
+                                backgroundColor: cs.surfaceContainerHighest,
+                                valueColor: AlwaysStoppedAnimation(
+                                  q.isCompleted ? app.positive : cs.primary,
+                                ),
                               ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 3),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(4),
-                          child: LinearProgressIndicator(
-                            value: q.progress,
-                            minHeight: 3,
-                            backgroundColor: cs.surfaceContainerHighest,
-                            valueColor: AlwaysStoppedAnimation(
-                              q.isCompleted ? app.positive : cs.primary,
-                            ),
-                          ),
+                      ),
+                      const SizedBox(width: 8),
+                      SizedBox(
+                        height: 26,
+                        child: Align(
+                          alignment: Alignment.centerRight,
+                          child: q.isClaimed
+                              ? Text(
+                                  'Alındı',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w700,
+                                    color: cs.onSurfaceVariant,
+                                  ),
+                                )
+                              : (q.isCompleted
+                                  ? ElevatedButton(
+                                      onPressed: () =>
+                                          manager.claimDailyQuest(q.id),
+                                      style: ElevatedButton.styleFrom(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 9, vertical: 0),
+                                        minimumSize: const Size(0, 26),
+                                        tapTargetSize:
+                                            MaterialTapTargetSize.shrinkWrap,
+                                      ),
+                                      child: Text(
+                                        '+${Formatters.formatShort(q.rewardCash)}',
+                                        style: const TextStyle(
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.bold),
+                                      ),
+                                    )
+                                  : Text(
+                                      '+${Formatters.formatShort(q.rewardCash)}',
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w700,
+                                        color: app.positive,
+                                      ),
+                                    )),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 8),
-                  if (q.isClaimed)
-                    Text(
-                      'Alındı',
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        color: cs.onSurfaceVariant,
-                      ),
-                    )
-                  else if (q.isCompleted)
-                    ElevatedButton(
-                      onPressed: () => manager.claimDailyQuest(q.id),
-                      style: ElevatedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 9, vertical: 4),
-                        minimumSize: const Size(0, 26),
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
-                      child: Text(
-                        '+${Formatters.formatShort(q.rewardCash)}',
-                        style: const TextStyle(
-                            fontSize: 10, fontWeight: FontWeight.bold),
-                      ),
-                    )
-                  else
-                    Text(
-                      '+${Formatters.formatShort(q.rewardCash)}',
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        color: app.positive,
-                      ),
-                    ),
-                ],
-              ),
-            );
-          }),
-        ],
-      ),
+                );
+              }),
+            ],
+          ),
+        );
+      },
     );
   }
 

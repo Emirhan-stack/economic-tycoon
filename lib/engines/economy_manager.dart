@@ -135,6 +135,7 @@ class EconomyManager extends ChangeNotifier {
   double playerCash = 0.0;
   final ValueNotifier<double> cashNotifier = ValueNotifier<double>(0.0);
   final ValueNotifier<double> netWorthNotifier = ValueNotifier<double>(0.0);
+  final ValueNotifier<int> dailyQuestVersionNotifier = ValueNotifier<int>(0);
   Map<AssetType, double> portfolio = {};
   Map<AssetType, double> portfolioCostBasis = {};
   double totalNetWorth = 0.0;
@@ -366,7 +367,9 @@ class EconomyManager extends ChangeNotifier {
     final res = gameTime.advance(minutes: advanceMinutes);
 
     checkAndCompleteUpgrades();
-    dailyQuestState.ensureCurrentDay(ipoMultiplier);
+    if (dailyQuestState.ensureCurrentDay(ipoMultiplier)) {
+      _notifyDailyQuestChanged();
+    }
     if (executivePool.checkAndRotateCandidates()) {
       saveGame();
     }
@@ -521,6 +524,10 @@ class EconomyManager extends ChangeNotifier {
     }
   }
 
+  void _notifyDailyQuestChanged() {
+    dailyQuestVersionNotifier.value += 1;
+  }
+
   // MARK: - Clicker
   TapResult tapToEarn() {
     final base = clickerState.cashPerClick;
@@ -533,11 +540,20 @@ class EconomyManager extends ChangeNotifier {
     playerCash += earned;
     totalTapsCount += 1;
     totalTapEarnings += earned;
-    dailyQuestState.ensureCurrentDay(ipoMultiplier);
+    final dayChanged = dailyQuestState.ensureCurrentDay(ipoMultiplier);
     final questProgressed =
         dailyQuestState.recordProgress(DailyQuestType.tapCount);
+    final justCompletedTapQuest = questProgressed &&
+        dailyQuestState.quests.any(
+          (q) => q.type == DailyQuestType.tapCount && q.isCompleted,
+        );
+    if (dayChanged || questProgressed) {
+      _notifyDailyQuestChanged();
+    }
     updateNetWorth();
-    if (wealthLevel.level != prevLevel || questProgressed) {
+    if (wealthLevel.level != prevLevel ||
+        dayChanged ||
+        justCompletedTapQuest) {
       notifyListeners();
     }
 
@@ -1218,6 +1234,7 @@ class EconomyManager extends ChangeNotifier {
       icon: Icons.task_alt_rounded,
     );
     hapticMedium();
+    _notifyDailyQuestChanged();
     updateNetWorth();
     saveGame();
     notifyListeners();
@@ -1254,6 +1271,7 @@ class EconomyManager extends ChangeNotifier {
     activeTrend = _engine.activeTrend;
 
     dailyQuestState = DailyQuestState(quests: DailyQuestState.defaultQuestsForToday(ipoMultiplier));
+    _notifyDailyQuestChanged();
     _addActivity(
       title: 'Halka Arz (IPO #$ipoCount)',
       subtitle: '${Formatters.formatShort(bonusWorth)} değerlemeyle borsaya açıldı • Çarpan: ${ipoMultiplier.toStringAsFixed(2)}x',
@@ -1778,6 +1796,7 @@ class EconomyManager extends ChangeNotifier {
             json['dailyQuestState'] as Map<String, dynamic>);
       }
       dailyQuestState.ensureCurrentDay(ipoMultiplier);
+      _notifyDailyQuestChanged();
 
       if (json['limitOrders'] is List) {
         limitOrders = (json['limitOrders'] as List)
@@ -1861,6 +1880,7 @@ class EconomyManager extends ChangeNotifier {
     totalTradeVolume = 0.0;
     biggestSingleProfit = 0.0;
     dailyQuestState = DailyQuestState();
+    _notifyDailyQuestChanged();
     limitOrders = [];
     activityLog = [];
     lastBusinessHourlyPayoutDate = DateTime.now();
@@ -1885,6 +1905,7 @@ class EconomyManager extends ChangeNotifier {
     _noticeTimers.clear();
     cashNotifier.dispose();
     netWorthNotifier.dispose();
+    dailyQuestVersionNotifier.dispose();
     super.dispose();
   }
 }

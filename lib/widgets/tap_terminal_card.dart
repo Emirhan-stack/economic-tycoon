@@ -350,7 +350,7 @@ class _TapTerminalCardState extends State<TapTerminalCard> {
                             color: _isPressed
                                 ? cs.primary.withValues(alpha: 0.6)
                                 : cs.outlineVariant,
-                            width: _isPressed ? 1.4 : 0.9,
+                            width: 1.1,
                           ),
                         ),
                         child: Stack(
@@ -374,7 +374,7 @@ class _TapTerminalCardState extends State<TapTerminalCard> {
                                         color: _isPressed
                                             ? cs.primary
                                             : cs.primary.withValues(alpha: 0.4),
-                                        width: _isPressed ? 1.8 : 1.1,
+                                        width: 1.4,
                                       ),
                                     ),
                                     child: Icon(
