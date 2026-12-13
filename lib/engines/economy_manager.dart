@@ -1388,16 +1388,63 @@ class EconomyManager extends ChangeNotifier {
     if (betAmount <= 0 || playerCash < betAmount) return null;
     final res = casinoEngine.spinSlot(betAmount);
     playerCash += res.netProfit;
+    final won = res.netProfit > 0;
+    _addActivity(
+      title: won ? 'Borsa Slot Kazancı' : 'Borsa Slot',
+      subtitle: res.isJackpot
+          ? 'Büyük İkramiye (x${res.payoutMultiplier.toStringAsFixed(0)})'
+          : (won
+              ? 'Çarpan: x${res.payoutMultiplier.toStringAsFixed(0)}'
+              : 'Risk Odası turu'),
+      amount: won ? res.netProfit : betAmount,
+      isPositive: won,
+      category: ActivityCategory.market,
+    );
+    if (res.isJackpot) {
+      hapticHeavy();
+      postTransactionBadge(
+        title: 'Büyük İkramiye!',
+        amount: res.netProfit,
+        isBuy: false,
+        icon: Icons.diamond_rounded,
+      );
+    } else if (won) {
+      hapticMedium();
+    } else {
+      hapticLight();
+    }
     updateNetWorth();
     saveGame();
     notifyListeners();
     return res;
   }
 
-  CoinFlipResult? playMarketCoinFlip(double betAmount, MarketBetSide choice) {
+  CoinFlipResult? playMarketCoinFlip(
+    double betAmount,
+    MarketBetSide choice, {
+    PredictionRisk risk = PredictionRisk.classic2x,
+  }) {
     if (betAmount <= 0 || playerCash < betAmount) return null;
-    final res = casinoEngine.playMarketFlip(betAmount, choice);
+    final res = casinoEngine.playMarketFlip(betAmount, choice, risk: risk);
     playerCash += res.netProfit;
+    _addActivity(
+      title: res.won ? 'Tahmin Kazancı (${risk.multiplier.toStringAsFixed(0)}x)' : 'Yön Tahmini',
+      subtitle: '${choice.label} • ${res.won ? 'İsabetli' : 'Ters yön'}',
+      amount: res.won ? res.netProfit : betAmount,
+      isPositive: res.won,
+      category: ActivityCategory.market,
+    );
+    if (res.won) {
+      hapticMedium();
+      postTransactionBadge(
+        title: '${risk.multiplier.toStringAsFixed(0)}x Tahmin!',
+        amount: res.netProfit,
+        isBuy: false,
+        icon: Icons.trending_up_rounded,
+      );
+    } else {
+      hapticLight();
+    }
     updateNetWorth();
     saveGame();
     notifyListeners();

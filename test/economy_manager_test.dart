@@ -1,3 +1,4 @@
+import 'package:economic_tycoon/engines/casino_engine.dart';
 import 'package:economic_tycoon/engines/economy_manager.dart';
 import 'package:economic_tycoon/models/asset_type.dart';
 import 'package:economic_tycoon/models/bank_loan_models.dart';
@@ -177,5 +178,28 @@ void main() {
     expect(studio.ownedUnits, 0);
     expect(studio.renovationLevel, 0);
     expect(manager.playerCash, closeTo(cashBeforeSell + expectedProceeds, 0.01));
+  });
+
+  test('Risk Odası slot and leveraged prediction log activity and update cash', () {
+    final manager = EconomyManager();
+    addTearDown(manager.dispose);
+
+    manager.playerCash = 500000.0;
+    final slotRes = manager.playSlotSpin(10000.0);
+    expect(slotRes, isNotNull);
+    expect(manager.activityLog.first.title, contains('Slot'));
+
+    final flipRes = manager.playMarketCoinFlip(
+      20000.0,
+      MarketBetSide.bull,
+      risk: PredictionRisk.leveraged3x,
+    );
+    expect(flipRes, isNotNull);
+    if (flipRes!.won) {
+      expect(flipRes.multiplier, closeTo(3.0, 0.001));
+      expect(flipRes.netProfit, closeTo(40000.0, 0.01));
+    } else {
+      expect(flipRes.netProfit, closeTo(-20000.0, 0.01));
+    }
   });
 }

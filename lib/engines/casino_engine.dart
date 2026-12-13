@@ -13,13 +13,43 @@ enum SlotSymbol {
       case SlotSymbol.diamond:
         return Icons.diamond_rounded;
       case SlotSymbol.seven:
-        return Icons.looks_one_rounded;
+        return Icons.auto_awesome_rounded;
       case SlotSymbol.moneyBag:
-        return Icons.payments_rounded;
+        return Icons.savings_rounded;
       case SlotSymbol.trendUp:
         return Icons.trending_up_rounded;
       case SlotSymbol.crash:
         return Icons.trending_down_rounded;
+    }
+  }
+
+  String get shortName {
+    switch (this) {
+      case SlotSymbol.diamond:
+        return 'ELMAS';
+      case SlotSymbol.seven:
+        return '777';
+      case SlotSymbol.moneyBag:
+        return 'KASA';
+      case SlotSymbol.trendUp:
+        return 'BOĞA';
+      case SlotSymbol.crash:
+        return 'AYI';
+    }
+  }
+
+  String get multiplierTag {
+    switch (this) {
+      case SlotSymbol.diamond:
+        return '50x';
+      case SlotSymbol.seven:
+        return '25x';
+      case SlotSymbol.moneyBag:
+        return '10x';
+      case SlotSymbol.trendUp:
+        return '5x';
+      case SlotSymbol.crash:
+        return '0x';
     }
   }
 
@@ -83,6 +113,17 @@ class SlotSpinResult {
     required this.message,
     required this.isJackpot,
   });
+}
+
+enum PredictionRisk {
+  classic2x('2x Klasik', 2.0, 48.0),
+  leveraged3x('3x Kaldıraç', 3.0, 31.0),
+  highRisk5x('5x Risk', 5.0, 18.0);
+
+  final String title;
+  final double multiplier;
+  final double winChancePercent;
+  const PredictionRisk(this.title, this.multiplier, this.winChancePercent);
 }
 
 enum MarketBetSide {
@@ -184,14 +225,27 @@ class CasinoEngine {
     );
   }
 
-  CoinFlipResult playMarketFlip(double betAmount, MarketBetSide choice) {
-    final won = _rng.nextDouble() * 100.0 < 48.0;
+  CoinFlipResult playMarketFlip(
+    double betAmount,
+    MarketBetSide choice, {
+    PredictionRisk risk = PredictionRisk.classic2x,
+  }) {
+    if (betAmount <= 0) {
+      return CoinFlipResult(
+        chosenSide: choice,
+        winningSide: choice,
+        won: false,
+        multiplier: 0.0,
+        netProfit: 0.0,
+      );
+    }
+    final won = _rng.nextDouble() * 100.0 < risk.winChancePercent;
     final winningSide = won
         ? choice
         : (choice == MarketBetSide.bull
             ? MarketBetSide.bear
             : MarketBetSide.bull);
-    final multiplier = won ? 2.0 : 0.0;
+    final multiplier = won ? risk.multiplier : 0.0;
     return CoinFlipResult(
       chosenSide: choice,
       winningSide: winningSide,

@@ -4,6 +4,7 @@ import 'package:economic_tycoon/models/asset_type.dart';
 import 'package:economic_tycoon/models/wealth_level.dart';
 import 'package:economic_tycoon/screens/bank_loan_modal.dart';
 import 'package:economic_tycoon/screens/home_screen.dart';
+import 'package:economic_tycoon/screens/luxury_forbes_modals.dart';
 import 'package:economic_tycoon/screens/real_estate_sheet.dart';
 import 'package:economic_tycoon/screens/splash_onboarding_screens.dart';
 import 'package:economic_tycoon/theme/app_theme.dart';
@@ -159,6 +160,39 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(find.text('Gayrimenkul Portföyü'), findsOneWidget);
         expect(find.text('Satın Al'), findsWidgets);
+      }
+
+      await tester.pumpWidget(const SizedBox.shrink());
+    } finally {
+      manager.dispose();
+    }
+  });
+
+  testWidgets('CasinoModal renders cleanly in Light and Dark on narrow screen',
+      (tester) async {
+    final manager = EconomyManager();
+    manager.playerCash = 250000.0;
+    try {
+      for (final theme in [AppTheme.light(), AppTheme.dark()]) {
+        await tester.pumpWidget(
+          ChangeNotifierProvider<EconomyManager>.value(
+            value: manager,
+            child: MaterialApp(
+              theme: theme,
+              home: MediaQuery(
+                data: const MediaQueryData(
+                  size: Size(320, 720),
+                  textScaler: TextScaler.linear(1.35),
+                ),
+                child: const Scaffold(body: CasinoModal()),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+        expect(find.text('Risk Odası'), findsOneWidget);
+        expect(find.text('BORSA SLOT TERMİNALİ'), findsOneWidget);
       }
 
       await tester.pumpWidget(const SizedBox.shrink());

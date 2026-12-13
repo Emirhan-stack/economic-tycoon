@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import '../engines/economy_manager.dart';
@@ -32,8 +33,37 @@ class _TapTerminalCardState extends State<TapTerminalCard> {
   final Random _rng = Random();
   int _nextParticleId = 0;
   bool _isPressed = false;
+  DateTime? _pressedAt;
+  Timer? _releaseTimer;
+
+  @override
+  void dispose() {
+    _releaseTimer?.cancel();
+    super.dispose();
+  }
+
+  void _handlePointerUpOrCancel() {
+    _releaseTimer?.cancel();
+    final pressedAt = _pressedAt;
+    if (pressedAt != null) {
+      final elapsedMs = DateTime.now().difference(pressedAt).inMilliseconds;
+      const minPulseMs = 75;
+      if (elapsedMs < minPulseMs) {
+        _releaseTimer = Timer(
+          Duration(milliseconds: minPulseMs - elapsedMs),
+          () {
+            if (mounted) setState(() => _isPressed = false);
+          },
+        );
+        return;
+      }
+    }
+    if (mounted) setState(() => _isPressed = false);
+  }
 
   void _handlePointerDown(Offset localPosition, double width) {
+    _releaseTimer?.cancel();
+    _pressedAt = DateTime.now();
     setState(() => _isPressed = true);
     final res = widget.manager.tapToEarn();
 
@@ -332,26 +362,34 @@ class _TapTerminalCardState extends State<TapTerminalCard> {
                     return Listener(
                       onPointerDown: (event) => _handlePointerDown(
                           event.localPosition, constraints.maxWidth),
-                      onPointerUp: (_) => setState(() => _isPressed = false),
-                      onPointerCancel: (_) =>
-                          setState(() => _isPressed = false),
+                      onPointerUp: (_) => _handlePointerUpOrCancel(),
+                      onPointerCancel: (_) => _handlePointerUpOrCancel(),
                       child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 90),
+                        duration: Duration(milliseconds: _isPressed ? 0 : 120),
                         constraints: const BoxConstraints(minHeight: 88),
                         width: double.infinity,
                         padding: const EdgeInsets.symmetric(
                             horizontal: 10, vertical: 10),
                         decoration: BoxDecoration(
                           color: _isPressed
-                              ? cs.primary.withValues(alpha: 0.12)
+                              ? app.positive.withValues(alpha: 0.24)
                               : cs.surfaceContainerLow,
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
                             color: _isPressed
-                                ? cs.primary.withValues(alpha: 0.6)
+                                ? app.positive
                                 : cs.outlineVariant,
                             width: 1.1,
                           ),
+                          boxShadow: _isPressed
+                              ? [
+                                  BoxShadow(
+                                    color:
+                                        app.positive.withValues(alpha: 0.24),
+                                    blurRadius: 12,
+                                  ),
+                                ]
+                              : null,
                         ),
                         child: Stack(
                           alignment: Alignment.center,
@@ -360,20 +398,22 @@ class _TapTerminalCardState extends State<TapTerminalCard> {
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 AnimatedScale(
-                                  scale: _isPressed ? 0.92 : 1.0,
-                                  duration: const Duration(milliseconds: 80),
+                                  scale: _isPressed ? 0.88 : 1.0,
+                                  duration: Duration(
+                                      milliseconds: _isPressed ? 0 : 100),
                                   child: Container(
                                     width: 44,
                                     height: 44,
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
                                       color: _isPressed
-                                          ? cs.primary
-                                          : cs.primary.withValues(alpha: 0.14),
+                                          ? app.positive
+                                          : app.positive.withValues(alpha: 0.14),
                                       border: Border.all(
                                         color: _isPressed
-                                            ? cs.primary
-                                            : cs.primary.withValues(alpha: 0.4),
+                                            ? app.positive
+                                            : app.positive
+                                                .withValues(alpha: 0.42),
                                         width: 1.4,
                                       ),
                                     ),
@@ -381,8 +421,8 @@ class _TapTerminalCardState extends State<TapTerminalCard> {
                                       Icons.payments_rounded,
                                       size: 21,
                                       color: _isPressed
-                                          ? cs.onPrimary
-                                          : cs.primary,
+                                          ? Colors.white
+                                          : app.positive,
                                     ),
                                   ),
                                 ),

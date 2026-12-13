@@ -796,7 +796,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final app = context.appColors;
 
     return GestureDetector(
-      onTap: () => _openSheet(const CasinoModal()),
+      onTap: () => _openSheet(const CasinoModal(), heightFactor: 0.94),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
         decoration: AppTheme.surfaceCard(
