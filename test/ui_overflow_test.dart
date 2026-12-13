@@ -192,6 +192,7 @@ void main() {
         await tester.pump();
         expect(tester.takeException(), isNull);
         expect(find.text('Risk Odası'), findsOneWidget);
+        expect(find.text('VIP ARENA'), findsOneWidget);
         expect(find.text('BORSA SLOT TERMİNALİ'), findsOneWidget);
       }
 

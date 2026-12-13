@@ -724,7 +724,90 @@ class _CasinoModalState extends State<CasinoModal> {
               ],
             ),
 
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
+
+            // Sinematik Arena Banner
+            ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: SizedBox(
+                height: 86,
+                width: double.infinity,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Image.asset(
+                      'assets/images/risk_room_banner.png',
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              cs.primaryContainer,
+                              cs.surfaceContainerHighest,
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.black.withValues(alpha: 0.10),
+                            Colors.black.withValues(alpha: 0.72),
+                          ],
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      left: 12,
+                      right: 12,
+                      bottom: 9,
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 7, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: app.warning.withValues(alpha: 0.24),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: app.warning.withValues(alpha: 0.7),
+                              ),
+                            ),
+                            child: Text(
+                              'VIP ARENA',
+                              style: TextStyle(
+                                fontSize: 9.5,
+                                fontWeight: FontWeight.w900,
+                                color: app.warning,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          const Expanded(
+                            child: Text(
+                              'Yüksek Çarpanlı Borsa Masası',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 10),
 
             // Bahis Seçici Kartı
             Container(
@@ -1120,7 +1203,7 @@ class _CasinoModalState extends State<CasinoModal> {
                   Row(
                     children: [
                       Expanded(
-                        child: FilledButton.icon(
+                        child: FilledButton(
                           onPressed: canBet
                               ? () =>
                                   _playPrediction(manager, MarketBetSide.bull)
@@ -1128,17 +1211,41 @@ class _CasinoModalState extends State<CasinoModal> {
                           style: FilledButton.styleFrom(
                             backgroundColor: app.positive,
                             foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 10),
                           ),
-                          icon: const Icon(Icons.trending_up_rounded, size: 18),
-                          label: FittedBox(
+                          child: FittedBox(
                             fit: BoxFit.scaleDown,
-                            child: Text('Boğa ($multLabel)'),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(6),
+                                  child: Image.asset(
+                                    SlotSymbol.trendUp.imageAsset,
+                                    width: 22,
+                                    height: 22,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, __, ___) => const Icon(
+                                      Icons.trending_up_rounded,
+                                      size: 18,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 7),
+                                Text(
+                                  'Boğa ($multLabel)',
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.w800),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
-                        child: FilledButton.icon(
+                        child: FilledButton(
                           onPressed: canBet
                               ? () =>
                                   _playPrediction(manager, MarketBetSide.bear)
@@ -1146,12 +1253,35 @@ class _CasinoModalState extends State<CasinoModal> {
                           style: FilledButton.styleFrom(
                             backgroundColor: app.negative,
                             foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 10),
                           ),
-                          icon:
-                              const Icon(Icons.trending_down_rounded, size: 18),
-                          label: FittedBox(
+                          child: FittedBox(
                             fit: BoxFit.scaleDown,
-                            child: Text('Ayı ($multLabel)'),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(6),
+                                  child: Image.asset(
+                                    SlotSymbol.crash.imageAsset,
+                                    width: 22,
+                                    height: 22,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, __, ___) => const Icon(
+                                      Icons.trending_down_rounded,
+                                      size: 18,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 7),
+                                Text(
+                                  'Ayı ($multLabel)',
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.w800),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -1174,22 +1304,47 @@ class _CasinoModalState extends State<CasinoModal> {
   }) {
     final cs = context.colorScheme;
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 120),
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
+      duration: const Duration(milliseconds: 140),
+      padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
         color: highlight
-            ? symColor.withValues(alpha: 0.16)
+            ? symColor.withValues(alpha: 0.18)
             : cs.surfaceContainer,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: highlight ? symColor : symColor.withValues(alpha: 0.35),
-          width: highlight ? 1.5 : 1.0,
+          color: highlight ? symColor : symColor.withValues(alpha: 0.38),
+          width: highlight ? 1.6 : 1.0,
         ),
+        boxShadow: highlight
+            ? [
+                BoxShadow(
+                  color: symColor.withValues(alpha: 0.22),
+                  blurRadius: 10,
+                ),
+              ]
+            : null,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(symbol.icon, size: 28, color: symColor),
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 80),
+            child: ClipRRect(
+              key: ValueKey(symbol.name),
+              borderRadius: BorderRadius.circular(10),
+              child: AspectRatio(
+                aspectRatio: 1.0,
+                child: Image.asset(
+                  symbol.imageAsset,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => Container(
+                    color: symColor.withValues(alpha: 0.14),
+                    child: Icon(symbol.icon, size: 28, color: symColor),
+                  ),
+                ),
+              ),
+            ),
+          ),
           const SizedBox(height: 5),
           Text(
             symbol.shortName,

@@ -53,6 +53,21 @@ enum SlotSymbol {
     }
   }
 
+  String get imageAsset {
+    switch (this) {
+      case SlotSymbol.diamond:
+        return 'assets/images/slot_diamond.png';
+      case SlotSymbol.seven:
+        return 'assets/images/slot_seven.png';
+      case SlotSymbol.moneyBag:
+        return 'assets/images/slot_vault.png';
+      case SlotSymbol.trendUp:
+        return 'assets/images/slot_bull.png';
+      case SlotSymbol.crash:
+        return 'assets/images/slot_bear.png';
+    }
+  }
+
   Color get color {
     switch (this) {
       case SlotSymbol.diamond:
