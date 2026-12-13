@@ -193,7 +193,24 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(find.text('Risk Odası'), findsOneWidget);
         expect(find.text('VIP ARENA'), findsOneWidget);
+
+        await tester.scrollUntilVisible(
+          find.text('BORSA SLOT TERMİNALİ'),
+          180.0,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pump();
+        expect(tester.takeException(), isNull);
         expect(find.text('BORSA SLOT TERMİNALİ'), findsOneWidget);
+
+        await tester.scrollUntilVisible(
+          find.text('BOĞA / AYI KALDIRAÇ DÜELLOSU'),
+          180.0,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+        expect(find.text('BOĞA / AYI KALDIRAÇ DÜELLOSU'), findsOneWidget);
       }
 
       await tester.pumpWidget(const SizedBox.shrink());
@@ -205,6 +222,7 @@ void main() {
   testWidgets('OnboardingScreen and all 5 HomeScreen tabs render without crash',
       (tester) async {
     final manager = EconomyManager();
+    await manager.streakState.checkStatus();
     manager.streakState.hasClaimedToday = true;
     try {
       await tester.pumpWidget(
@@ -219,6 +237,9 @@ void main() {
       );
       await tester.pump();
       expect(tester.takeException(), isNull);
+
+      await manager.streakState.checkStatus();
+      manager.streakState.hasClaimedToday = true;
 
       await tester.pumpWidget(
         ChangeNotifierProvider<EconomyManager>.value(
