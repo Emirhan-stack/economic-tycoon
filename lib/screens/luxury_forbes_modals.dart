@@ -726,18 +726,18 @@ class _CasinoModalState extends State<CasinoModal> {
 
             const SizedBox(height: 10),
 
-            // Sinematik Arena Banner
+            // Oyun Tarzı Jackpot Banner
             ClipRRect(
               borderRadius: BorderRadius.circular(16),
-              child: SizedBox(
-                height: 86,
-                width: double.infinity,
+              child: AspectRatio(
+                aspectRatio: 16 / 9,
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
                     Image.asset(
                       'assets/images/risk_room_banner.png',
                       fit: BoxFit.cover,
+                      alignment: Alignment.center,
                       errorBuilder: (_, __, ___) => Container(
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
@@ -755,9 +755,10 @@ class _CasinoModalState extends State<CasinoModal> {
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                           colors: [
-                            Colors.black.withValues(alpha: 0.10),
-                            Colors.black.withValues(alpha: 0.72),
+                            Colors.transparent,
+                            Colors.black.withValues(alpha: 0.65),
                           ],
+                          stops: const [0.55, 1.0],
                         ),
                       ),
                     ),
