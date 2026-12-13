@@ -145,6 +145,7 @@ void main() {
           ChangeNotifierProvider<EconomyManager>.value(
             value: manager,
             child: MaterialApp(
+              key: ValueKey(theme.brightness),
               theme: theme,
               home: MediaQuery(
                 data: const MediaQueryData(
@@ -178,6 +179,7 @@ void main() {
           ChangeNotifierProvider<EconomyManager>.value(
             value: manager,
             child: MaterialApp(
+              key: ValueKey(theme.brightness),
               theme: theme,
               home: MediaQuery(
                 data: const MediaQueryData(
