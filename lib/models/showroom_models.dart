@@ -2,29 +2,42 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 enum CarClass {
+  economy('economy'),
+  electric('electric'),
+  suv4x4('suv_4x4'),
   classicRetro('classic_retro'),
   jdmStreet('jdm_street'),
-  italianSuper('italian_super'),
+  ultraLuxury('ultra_luxury'),
+  superSport('super_sport'),
   hyperExotic('hyper_exotic');
 
   final String rawValue;
   const CarClass(this.rawValue);
 
   static CarClass fromRaw(String? raw) {
+    if (raw == 'italian_super') return CarClass.superSport;
     for (final c in CarClass.values) {
       if (c.rawValue == raw) return c;
     }
-    return CarClass.classicRetro;
+    return CarClass.economy;
   }
 
   String get title {
     switch (this) {
+      case CarClass.economy:
+        return 'Ekonomik & Şehir';
+      case CarClass.electric:
+        return 'Elektrikli & EV';
+      case CarClass.suv4x4:
+        return 'Jeep & 4x4 SUV';
       case CarClass.classicRetro:
         return 'Klasik Retro';
       case CarClass.jdmStreet:
         return 'JDM & Sokak';
-      case CarClass.italianSuper:
-        return 'İtalyan Süper Spor';
+      case CarClass.ultraLuxury:
+        return 'Ultra Lüks & Makam';
+      case CarClass.superSport:
+        return 'Süper Spor';
       case CarClass.hyperExotic:
         return 'Hiper Egzotik';
     }
@@ -32,24 +45,40 @@ enum CarClass {
 
   IconData get icon {
     switch (this) {
-      case CarClass.classicRetro:
+      case CarClass.economy:
         return Icons.directions_car_rounded;
+      case CarClass.electric:
+        return Icons.electric_car_rounded;
+      case CarClass.suv4x4:
+        return Icons.terrain_rounded;
+      case CarClass.classicRetro:
+        return Icons.directions_car_filled_rounded;
       case CarClass.jdmStreet:
         return Icons.speed_rounded;
-      case CarClass.italianSuper:
+      case CarClass.ultraLuxury:
+        return Icons.diamond_rounded;
+      case CarClass.superSport:
         return Icons.local_fire_department_rounded;
       case CarClass.hyperExotic:
-        return Icons.electric_car_rounded;
+        return Icons.bolt_rounded;
     }
   }
 
   Color get themeColor {
     switch (this) {
+      case CarClass.economy:
+        return const Color(0xFF0EA5E9);
+      case CarClass.electric:
+        return const Color(0xFF10B981);
+      case CarClass.suv4x4:
+        return const Color(0xFFD97706);
       case CarClass.classicRetro:
         return const Color(0xFFD18C47);
       case CarClass.jdmStreet:
         return const Color(0xFF3399F2);
-      case CarClass.italianSuper:
+      case CarClass.ultraLuxury:
+        return const Color(0xFF8B5CF6);
+      case CarClass.superSport:
         return const Color(0xFFEB4040);
       case CarClass.hyperExotic:
         return const Color(0xFFAD52F2);
@@ -58,11 +87,19 @@ enum CarClass {
 
   String get synergyDescription {
     switch (this) {
+      case CarClass.economy:
+        return '3 Ekonomik: Tüm Araç Satışlarına +%20 Hızlı Devir Primi';
+      case CarClass.electric:
+        return '3 Elektrikli: Çevre Teşviği ile Satışlara +%20 Ek Prim';
+      case CarClass.suv4x4:
+        return '3 SUV 4x4: Arazi Talebiyle Satış Değerine +%20 Ek Artış';
       case CarClass.classicRetro:
         return '3 Klasik: Araç Satış Fiyatlarına +%30 Koleksiyon Değeri';
       case CarClass.jdmStreet:
         return '3 JDM: +%100 Prestij Puanı ve Hızlı VIP Müşteri Akını';
-      case CarClass.italianSuper:
+      case CarClass.ultraLuxury:
+        return '3 Ultra Lüks: Makam Talebiyle +%35 VIP Satış Primi';
+      case CarClass.superSport:
         return '3 Süper Spor: Tüm Araç Satışlarında +%25 Net Kâr Primi';
       case CarClass.hyperExotic:
         return '3 Hiper Araç: VIP Müşteriler Vitrindeki Araçlara 2.5x Teklif Yapar!';
@@ -222,15 +259,38 @@ class ShowroomCar {
   static int _defaultYear(CarClass cls) {
     final r = Random();
     switch (cls) {
+      case CarClass.economy:
+        return 2020 + r.nextInt(5);
+      case CarClass.electric:
+        return 2022 + r.nextInt(4);
+      case CarClass.suv4x4:
+        return 2019 + r.nextInt(6);
       case CarClass.classicRetro:
         return 1964 + r.nextInt(25);
       case CarClass.jdmStreet:
         return 1993 + r.nextInt(10);
-      case CarClass.italianSuper:
-        return 2005 + r.nextInt(14);
+      case CarClass.ultraLuxury:
+        return 2021 + r.nextInt(5);
+      case CarClass.superSport:
+        return 2015 + r.nextInt(10);
       case CarClass.hyperExotic:
-        return 2019 + r.nextInt(6);
+        return 2021 + r.nextInt(5);
     }
+  }
+
+  /// Eski telifli asset yollarını yeni lisanssız stilize görsellere taşır.
+  static String? normalizeImageAsset(String? raw) {
+    if (raw == null || raw.isEmpty) return null;
+    const legacyMap = {
+      'assets/images/car_zmwx4.png': 'assets/images/car_jdm_kurogane.png',
+      'assets/images/car_fort_shelbi.png': 'assets/images/car_jdm_kurogane.png',
+      'assets/images/car_fortcapture.png': 'assets/images/car_suv_atlas.png',
+      'assets/images/car_fortrancirs.png': 'assets/images/car_suv_atlas.png',
+      'assets/images/car_alforamiofulia.png': 'assets/images/car_eko_hothatch.png',
+      'assets/images/car_morcedesemggt.png': 'assets/images/car_hyp_vermilion.png',
+      'assets/images/car_morcedessklas.png': 'assets/images/car_ev_anadolu.png',
+    };
+    return legacyMap[raw] ?? raw;
   }
 
   static double _defaultTramer(int avg) {
@@ -302,9 +362,13 @@ class ShowroomCar {
   double get restorationDurationSeconds {
     final avg = averageCondition;
     final classExtra = switch (carClass) {
-      CarClass.classicRetro => 0.0,
-      CarClass.jdmStreet => 30.0,
-      CarClass.italianSuper => 60.0,
+      CarClass.economy => 0.0,
+      CarClass.electric => 15.0,
+      CarClass.suv4x4 => 20.0,
+      CarClass.classicRetro => 25.0,
+      CarClass.jdmStreet => 35.0,
+      CarClass.ultraLuxury => 50.0,
+      CarClass.superSport => 75.0,
       CarClass.hyperExotic => 120.0,
     };
     if (avg >= 92) return 120.0 + classExtra;
@@ -361,7 +425,7 @@ class ShowroomCar {
             ? DateTime.tryParse(json['restoreFinishTimestamp'] as String)
             : null,
         prestigePoints: (json['prestigePoints'] as num?)?.toInt() ?? 50,
-        imageAsset: json['imageAsset'] as String?,
+        imageAsset: ShowroomCar.normalizeImageAsset(json['imageAsset'] as String?),
         hasPaidExpertise: json['hasPaidExpertise'] as bool? ?? false,
         plateNumber: json['plateNumber'] as String?,
         modelYear: (json['modelYear'] as num?)?.toInt(),
@@ -438,8 +502,10 @@ class ShowroomState {
   List<ShowroomCar> get displayedCars =>
       slots.where((s) => s.car != null).map((s) => s.car!).toList();
 
-  int get totalPrestigeScore =>
-      displayedCars.fold(0, (s, c) => s + c.prestigePoints);
+  int get totalPrestigeScore {
+    final base = displayedCars.fold(0, (s, c) => s + c.prestigePoints);
+    return activeSynergies.contains(CarClass.jdmStreet) ? base * 2 : base;
+  }
 
   double get totalShowroomValue =>
       displayedCars.fold(0.0, (s, c) => s + c.currentMarketValue);
@@ -457,8 +523,12 @@ class ShowroomState {
 
   double get synergySaleMultiplier {
     double mult = 1.0;
+    if (activeSynergies.contains(CarClass.economy)) mult += 0.20;
+    if (activeSynergies.contains(CarClass.electric)) mult += 0.20;
+    if (activeSynergies.contains(CarClass.suv4x4)) mult += 0.20;
     if (activeSynergies.contains(CarClass.classicRetro)) mult += 0.30;
-    if (activeSynergies.contains(CarClass.italianSuper)) mult += 0.25;
+    if (activeSynergies.contains(CarClass.ultraLuxury)) mult += 0.35;
+    if (activeSynergies.contains(CarClass.superSport)) mult += 0.25;
     return mult;
   }
 
@@ -504,42 +574,211 @@ class ShowroomState {
     return didComplete;
   }
 
+  static const List<(String, String, CarClass, double, int, String?)>
+      standardCatalog = [
+    // Ekonomik & Şehir (4)
+    (
+      'Kaze Eko-S Hatch',
+      'Kaze',
+      CarClass.economy,
+      385000.0,
+      28,
+      'assets/images/car_eko_hatch.png'
+    ),
+    (
+      'Solari Urban E',
+      'Solari',
+      CarClass.economy,
+      520000.0,
+      34,
+      'assets/images/car_eko_compact.png'
+    ),
+    (
+      'Bavaria Veloce RS',
+      'Bavaria',
+      CarClass.economy,
+      780000.0,
+      45,
+      'assets/images/car_eko_hothatch.png'
+    ),
+    ('Sora Sedan 1.6', 'Sora', CarClass.economy, 460000.0, 30, null),
+
+    // Elektrikli & Fütüristik (3)
+    (
+      'Anadolu T10X EV',
+      'Anadolu',
+      CarClass.electric,
+      1650000.0,
+      62,
+      'assets/images/car_ev_anadolu.png'
+    ),
+    ('Voltaic Ion-X', 'Voltaic', CarClass.electric, 2250000.0, 74, null),
+    ('Luminar Aero GT-E', 'Luminar', CarClass.electric, 3100000.0, 88, null),
+
+    // Jeep & 4x4 SUV (3)
+    (
+      'Tauron Atlas 4x4',
+      'Tauron',
+      CarClass.suv4x4,
+      1950000.0,
+      68,
+      'assets/images/car_suv_atlas.png'
+    ),
+    ('Nordic Fjord Patrol', 'Nordic', CarClass.suv4x4, 2450000.0, 76, null),
+    ('Kodiak Titan V8 4x4', 'Kodiak', CarClass.suv4x4, 3400000.0, 92, null),
+
+    // Klasik Retro (3)
+    (
+      'Valiant V8 Fastback',
+      'Valiant',
+      CarClass.classicRetro,
+      2900000.0,
+      78,
+      null
+    ),
+    ('Monza Berlinetta 68', 'Monza', CarClass.classicRetro, 3900000.0, 95, null),
+    (
+      'Sterling Silverwing 65',
+      'Sterling',
+      CarClass.classicRetro,
+      4800000.0,
+      110,
+      null
+    ),
+
+    // JDM & Sokak (3)
+    (
+      'Kurogane R9X Twin',
+      'Kurogane',
+      CarClass.jdmStreet,
+      3600000.0,
+      96,
+      'assets/images/car_jdm_kurogane.png'
+    ),
+    ('Akira Apex S15', 'Akira', CarClass.jdmStreet, 2850000.0, 82, null),
+    ('Shogun Rotary FD', 'Shogun', CarClass.jdmStreet, 4400000.0, 108, null),
+  ];
+
+  static const List<(String, String, CarClass, double, int, String?)>
+      luxuryCatalog = [
+    // Ultra Lüks & Makam (4)
+    (
+      'Monarch Sovereign V12',
+      'Monarch',
+      CarClass.ultraLuxury,
+      9500000.0,
+      135,
+      null
+    ),
+    (
+      'Imperial Landaulette',
+      'Aurelia',
+      CarClass.ultraLuxury,
+      14500000.0,
+      165,
+      null
+    ),
+    (
+      'Rheinland Executive',
+      'Rheinland',
+      CarClass.ultraLuxury,
+      11800000.0,
+      150,
+      null
+    ),
+    (
+      'Zenith Diamond GT',
+      'Zenith',
+      CarClass.ultraLuxury,
+      18500000.0,
+      185,
+      null
+    ),
+
+    // Süper Spor (4)
+    ('Rossi Stradale V10', 'Rossi', CarClass.superSport, 22000000.0, 195, null),
+    (
+      'Bavaria Weissach RS',
+      'Bavaria',
+      CarClass.superSport,
+      17500000.0,
+      170,
+      null
+    ),
+    (
+      'Torino Corsa Spider',
+      'Torino',
+      CarClass.superSport,
+      27500000.0,
+      220,
+      null
+    ),
+    (
+      'Vipera Competizione V12',
+      'Vipera',
+      CarClass.superSport,
+      36000000.0,
+      255,
+      null
+    ),
+
+    // Hiper Egzotik (4)
+    (
+      'Veloce Apex V12',
+      'Veloce',
+      CarClass.hyperExotic,
+      85000000.0,
+      360,
+      'assets/images/car_hyp_vermilion.png'
+    ),
+    (
+      'Kronos Boreas Carbon',
+      'Kronos',
+      CarClass.hyperExotic,
+      125000000.0,
+      430,
+      null
+    ),
+    (
+      'Aether Valkyrie Warp',
+      'Aether',
+      CarClass.hyperExotic,
+      150000000.0,
+      490,
+      null
+    ),
+    (
+      'Solaris Nebula Proto',
+      'Solaris',
+      CarClass.hyperExotic,
+      110000000.0,
+      400,
+      null
+    ),
+  ];
+
   static List<ShowroomCar> generateSampleAuctionCars({
     bool isLuxuryUnlocked = false,
   }) {
     final rng = Random();
-    const standard = [
-      ('DMW S4', 'DMW', CarClass.jdmStreet, 43740.0, 45, 'assets/images/car_zmwx4.png'),
-      ('Fort Shelbi GR500', 'Fort', CarClass.jdmStreet, 51016.0, 55, 'assets/images/car_fort_shelbi.png'),
-      ('Fort FF-150', 'Fort', CarClass.classicRetro, 35880.0, 35, 'assets/images/car_fortcapture.png'),
-      ('Fort Raptore', 'Fort', CarClass.classicRetro, 51193.0, 50, 'assets/images/car_fortrancirs.png'),
-      ('Alfo Romeus Julia', 'Alfo Romeus', CarClass.classicRetro, 16939.0, 40, 'assets/images/car_alforamiofulia.png'),
-      ('DMW M4 Competition', 'DMW', CarClass.jdmStreet, 95000.0, 70, null),
-      ('Teslo Model S Plaid', 'Teslo', CarClass.jdmStreet, 88000.0, 75, null),
-      ('Auddi A8', 'Auddi', CarClass.classicRetro, 124705.0, 65, null),
-      ('Nissun Silvia S15 Spec-R', 'Nissun', CarClass.jdmStreet, 1850000.0, 65, null),
-      ('Mazda RX-7 FD Spirit R', 'Mazda', CarClass.jdmStreet, 3400000.0, 55, null),
-      ('1967 Mustang Fastback', 'Ford', CarClass.classicRetro, 3400000.0, 60, null),
-      ('Skyline GT-R R34 V-Spec', 'Nissan', CarClass.jdmStreet, 5200000.0, 80, null),
-      ('Supra MK4 RZ Twin Turbo', 'Toyota', CarClass.jdmStreet, 4100000.0, 70, null),
-    ];
+    final pool = isLuxuryUnlocked
+        ? [...standardCatalog, ...luxuryCatalog]
+        : [...standardCatalog];
+    final withImages = pool.where((e) => e.$6 != null).toList()..shuffle(rng);
+    final remaining = pool.where((e) => e.$6 == null).toList()..shuffle(rng);
 
-    const luxury = [
-      ('Marcedes SMS OMG GT', 'Marcedes', CarClass.italianSuper, 158193.0, 110, 'assets/images/car_morcedesemggt.png'),
-      ('Marcedes-Benc S-Class', 'Marcedes-Benc', CarClass.italianSuper, 82723.0, 90, 'assets/images/car_morcedessklas.png'),
-      ('Lamborgini Huracano', 'Lamborgini', CarClass.italianSuper, 18500000.0, 160, null),
-      ('Ferraro Californio Spider', 'Ferraro', CarClass.italianSuper, 22000000.0, 175, null),
-      ('Porsch 911 GT3 RS', 'Porsch', CarClass.classicRetro, 16000000.0, 145, null),
-      ('Lamborgini Aventadore SVJ', 'Lamborgini', CarClass.italianSuper, 34000000.0, 240, null),
-      ('F40 LM Competizione', 'Ferrari', CarClass.italianSuper, 36000000.0, 220, null),
-      ('Chiron Pur Sport Edition', 'Bugatti', CarClass.hyperExotic, 120000000.0, 420, null),
-      ('Jesko Attack Carbon', 'Koenigsegg', CarClass.hyperExotic, 145000000.0, 480, null),
-      ('Huayra BC Roadster', 'Pagani', CarClass.hyperExotic, 105000000.0, 380, null),
+    // İlk pazarda en az 2 görselli araç garanti edilir; toplam 6 ilan sunulur.
+    final chosen = <(String, String, CarClass, double, int, String?)>[
+      ...withImages.take(3),
+      ...remaining.take(3),
     ];
-
-    final pool = isLuxuryUnlocked ? [...standard, ...luxury] : [...standard];
-    pool.shuffle(rng);
-    final chosen = pool.take(4).toList();
+    if (chosen.length < 6) {
+      for (final item in [...withImages.skip(3), ...remaining.skip(3)]) {
+        if (chosen.length >= 6) break;
+        chosen.add(item);
+      }
+    }
+    chosen.shuffle(rng);
 
     final profiles = [
       (92, 99, 90, 98, 0.70, false),

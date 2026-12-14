@@ -2,6 +2,7 @@ import 'package:economic_tycoon/engines/economy_engine.dart';
 import 'package:economic_tycoon/engines/economy_manager.dart';
 import 'package:economic_tycoon/models/asset_type.dart';
 import 'package:economic_tycoon/models/wealth_level.dart';
+import 'package:economic_tycoon/screens/auto_gallery_sheet.dart';
 import 'package:economic_tycoon/screens/bank_loan_modal.dart';
 import 'package:economic_tycoon/screens/home_screen.dart';
 import 'package:economic_tycoon/screens/luxury_forbes_modals.dart';
@@ -263,6 +264,49 @@ void main() {
       }
 
       await tester.pump(const Duration(milliseconds: 700));
+      await tester.pumpWidget(const SizedBox.shrink());
+    } finally {
+      manager.stopEngine();
+      manager.dispose();
+    }
+  });
+
+  testWidgets('AutoGallerySheet renders cleanly in Light and Dark on narrow screen',
+      (tester) async {
+    final manager = EconomyManager();
+    manager.playerCash = 5000000.0;
+    try {
+      for (final theme in [AppTheme.light(), AppTheme.dark()]) {
+        await tester.pumpWidget(
+          ChangeNotifierProvider<EconomyManager>.value(
+            value: manager,
+            child: MaterialApp(
+              key: ValueKey(theme.brightness),
+              theme: theme,
+              home: MediaQuery(
+                data: const MediaQueryData(
+                  size: Size(320, 720),
+                  textScaler: TextScaler.linear(1.35),
+                ),
+                child: const Scaffold(body: AutoGallerySheet()),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+        expect(find.text('Oto Galeri & Lüks Showroom'), findsOneWidget);
+
+        await tester.tap(find.textContaining('Pazar ('));
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(tester.takeException(), isNull);
+        expect(find.text('Katalog (28)'), findsOneWidget);
+
+        await tester.tap(find.textContaining('Garaj ('));
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(tester.takeException(), isNull);
+      }
+
       await tester.pumpWidget(const SizedBox.shrink());
     } finally {
       manager.stopEngine();

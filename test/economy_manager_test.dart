@@ -4,6 +4,7 @@ import 'package:economic_tycoon/models/asset_type.dart';
 import 'package:economic_tycoon/models/bank_loan_models.dart';
 import 'package:economic_tycoon/models/daily_quest_models.dart';
 import 'package:economic_tycoon/models/real_estate_models.dart';
+import 'package:economic_tycoon/models/showroom_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -201,5 +202,26 @@ void main() {
     } else {
       expect(flipRes.netProfit, closeTo(-20000.0, 0.01));
     }
+  });
+
+  test('Showroom 8 car classes, 28 fictional vehicles and legacy migration work', () {
+    expect(CarClass.values.length, 8);
+    expect(ShowroomState.standardCatalog.length, 16);
+    expect(ShowroomState.luxuryCatalog.length, 12);
+
+    // Eski italian_super sınıfı ve telifli dosya yolları geriye dönük uyumlu taşınmalı
+    expect(CarClass.fromRaw('italian_super'), CarClass.superSport);
+    expect(
+      ShowroomCar.normalizeImageAsset('assets/images/car_alforamiofulia.png'),
+      'assets/images/car_eko_hothatch.png',
+    );
+    expect(
+      ShowroomCar.normalizeImageAsset('assets/images/car_zmwx4.png'),
+      'assets/images/car_jdm_kurogane.png',
+    );
+
+    final cars = ShowroomState.generateSampleAuctionCars(isLuxuryUnlocked: true);
+    expect(cars.length, 6);
+    expect(cars.where((c) => c.imageAsset != null).length, greaterThanOrEqualTo(2));
   });
 }
