@@ -118,10 +118,26 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
               labelColor: cs.primary,
               unselectedLabelColor: cs.onSurfaceVariant,
               dividerColor: cs.outlineVariant,
+              labelPadding: const EdgeInsets.symmetric(horizontal: 6),
               tabs: [
-                Tab(text: 'Vitrin (${s.displayedCars.length})'),
-                Tab(text: 'Pazar (${s.marketAuctionCars.length})'),
-                Tab(text: 'Garaj (${s.inventoryCars.length})'),
+                Tab(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text('Vitrin (${s.displayedCars.length})'),
+                  ),
+                ),
+                Tab(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text('Pazar (${s.marketAuctionCars.length})'),
+                  ),
+                ),
+                Tab(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text('Garaj (${s.inventoryCars.length})'),
+                  ),
+                ),
               ],
             ),
             Expanded(
@@ -394,7 +410,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
         Wrap(
           alignment: WrapAlignment.spaceBetween,
           crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 8,
+          spacing: 6,
           runSpacing: 4,
           children: [
             Text(
@@ -402,28 +418,22 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
               style: TextStyle(
                   fontWeight: FontWeight.bold, color: cs.onSurfaceVariant),
             ),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextButton.icon(
-                  onPressed: () => _openCatalogDialog(context, s),
-                  icon: const Icon(Icons.auto_awesome_mosaic_rounded, size: 16),
-                  label: const Text('Katalog (28)'),
-                ),
-                TextButton.icon(
-                  onPressed: manager.refreshAuctionMarket,
-                  icon: const Icon(Icons.refresh_rounded, size: 16),
-                  label: const Text('Yenile'),
-                ),
-              ],
+            TextButton.icon(
+              onPressed: () => _openCatalogDialog(context, s),
+              icon: const Icon(Icons.auto_awesome_mosaic_rounded, size: 16),
+              label: const Text('Katalog (28)'),
+            ),
+            TextButton.icon(
+              onPressed: manager.refreshAuctionMarket,
+              icon: const Icon(Icons.refresh_rounded, size: 16),
+              label: const Text('Yenile'),
             ),
           ],
         ),
         const SizedBox(height: 8),
-        SizedBox(
-          height: 46,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
             children: [
               Padding(
                 padding: const EdgeInsets.only(right: 8),
@@ -547,52 +557,42 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                     ),
                   ),
                 const SizedBox(height: 10),
-                Row(
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 8,
                   children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                              'Alış: ${Formatters.formatShort(car.purchasePrice)}',
-                              style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  color: cs.onSurface),
-                            ),
-                          ),
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                              'Tavan Değer: ${Formatters.formatShort(car.baseMarketValue)}',
-                              style: TextStyle(
-                                  fontSize: 11, color: app.positive),
-                            ),
-                          ),
-                        ],
-                      ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Alış: ${Formatters.formatShort(car.purchasePrice)}',
+                          style: TextStyle(
+                              fontWeight: FontWeight.bold, color: cs.onSurface),
+                        ),
+                        Text(
+                          'Tavan Değer: ${Formatters.formatShort(car.baseMarketValue)}',
+                          style:
+                              TextStyle(fontSize: 11, color: app.positive),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Wrap(
-                        spacing: 6,
-                        runSpacing: 6,
-                        alignment: WrapAlignment.end,
-                        children: [
-                          TextButton(
-                            onPressed: () => _showExpertiseDialog(context, car),
-                            child: const Text('Ekspertiz'),
-                          ),
-                          ElevatedButton(
-                            onPressed:
-                                canBuy ? () => manager.buyAuctionCar(car) : null,
-                            child: const Text('Satın Al'),
-                          ),
-                        ],
-                      ),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        TextButton(
+                          onPressed: () => _showExpertiseDialog(context, car),
+                          child: const Text('Ekspertiz'),
+                        ),
+                        ElevatedButton(
+                          onPressed:
+                              canBuy ? () => manager.buyAuctionCar(car) : null,
+                          child: const Text('Satın Al'),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -1136,62 +1136,74 @@ class _CarStudioArtwork extends StatelessWidget {
             Positioned(
               top: 8,
               left: 8,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.62),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: accent.withValues(alpha: 0.55)),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(car.carClass.icon, size: 12, color: accent),
-                    const SizedBox(width: 4),
-                    Text(
-                      car.carClass.title,
-                      style: const TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
+              right: 8,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Flexible(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.62),
+                        borderRadius: BorderRadius.circular(20),
+                        border:
+                            Border.all(color: accent.withValues(alpha: 0.55)),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(car.carClass.icon, size: 12, color: accent),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              car.carClass.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  if (!compact) ...[
+                    const SizedBox(width: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.62),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.25),
+                        ),
+                      ),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.threed_rotation_rounded,
+                              size: 12, color: Colors.white),
+                          SizedBox(width: 4),
+                          Text(
+                            '3D',
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
-                ),
+                ],
               ),
             ),
-            if (!compact)
-              Positioned(
-                top: 8,
-                right: 8,
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.62),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.25),
-                    ),
-                  ),
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.threed_rotation_rounded,
-                          size: 12, color: Colors.white),
-                      SizedBox(width: 4),
-                      Text(
-                        '3D',
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
             Positioned(
               left: 10,
               right: 10,

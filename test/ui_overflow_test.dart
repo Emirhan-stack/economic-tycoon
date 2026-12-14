@@ -298,12 +298,12 @@ void main() {
         expect(find.text('Oto Galeri & Lüks Showroom'), findsOneWidget);
 
         await tester.tap(find.textContaining('Pazar ('));
-        await tester.pump(const Duration(milliseconds: 300));
+        await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
         expect(find.text('Katalog (28)'), findsOneWidget);
 
         await tester.tap(find.textContaining('Garaj ('));
-        await tester.pump(const Duration(milliseconds: 300));
+        await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
       }
 
