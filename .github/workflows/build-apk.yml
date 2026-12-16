@@ -58,7 +58,7 @@ jobs:
           echo "=== assets/images içeriği ==="
           ls -lh assets/images || true
           missing=0
-          for f in re_studio_flat.png re_street_shop.png re_city_residence.png re_detached_villa.png re_office_floor.png re_boutique_hotel.png re_shopping_mall.png re_coastal_resort.png re_skyscraper.png slot_diamond.png slot_seven.png slot_vault.png slot_bull.png slot_bear.png risk_room_banner.png car_eko_hatch.png car_eko_compact.png car_eko_hothatch.png car_ev_anadolu.png car_suv_atlas.png car_jdm_kurogane.png car_hyp_vermilion.png; do
+          for f in re_studio_flat.png re_street_shop.png re_city_residence.png re_detached_villa.png re_office_floor.png re_boutique_hotel.png re_shopping_mall.png re_coastal_resort.png re_skyscraper.png slot_diamond.png slot_seven.png slot_vault.png slot_bull.png slot_bear.png risk_room_banner.png car_eko_hatch.png car_eko_compact.png car_eko_hothatch.png car_ev_anadolu.png car_ev_ion.png car_suv_atlas.png car_classic_valiant.png car_jdm_kurogane.png car_hyp_vermilion.png; do
             if [ ! -s "assets/images/$f" ]; then
               echo "EKSIK ASSET: assets/images/$f bulunamadı!"
               missing=1
