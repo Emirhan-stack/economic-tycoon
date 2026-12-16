@@ -278,7 +278,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                           style: TextStyle(
                               fontWeight: FontWeight.bold,
                               color: cs.onSurface)),
-                      Text('Veloce, Kronos, Aether & Sovereign serilerini aç!',
+                      Text('Bugatto, Ferraro, Koenigzegg & Rolce-Royse serilerini aç!',
                           style: TextStyle(
                               fontSize: 11, color: cs.onSurfaceVariant)),
                     ],

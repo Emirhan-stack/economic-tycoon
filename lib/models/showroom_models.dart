@@ -578,68 +578,89 @@ class ShowroomState {
       standardCatalog = [
     // Ekonomik & Şehir (4)
     (
-      'Kaze Eko-S Hatch',
-      'Kaze',
+      'Hyundar i30-N Hatch',
+      'Hyundar',
       CarClass.economy,
       385000.0,
       28,
       'assets/images/car_eko_hatch.png'
     ),
     (
-      'Solari Urban E',
-      'Solari',
+      'Pujo 2008 Urban',
+      'Pujo',
       CarClass.economy,
       520000.0,
       34,
       'assets/images/car_eko_compact.png'
     ),
     (
-      'Bavaria Veloce RS',
-      'Bavaria',
+      'Renolt Klio RS',
+      'Renolt',
       CarClass.economy,
       780000.0,
       45,
       'assets/images/car_eko_hothatch.png'
     ),
-    ('Sora Sedan 1.6', 'Sora', CarClass.economy, 460000.0, 30, null),
+    ('Toyato Korola 1.6', 'Toyato', CarClass.economy, 460000.0, 30, null),
 
     // Elektrikli & Fütüristik (3)
     (
-      'Anadolu T10X EV',
-      'Anadolu',
+      'Toggo T10X EV',
+      'Toggo',
       CarClass.electric,
       1650000.0,
       62,
       'assets/images/car_ev_anadolu.png'
     ),
-    ('Voltaic Ion-X', 'Voltaic', CarClass.electric, 2250000.0, 74, null),
-    ('Luminar Aero GT-E', 'Luminar', CarClass.electric, 3100000.0, 88, null),
+    (
+      'Teslo Model S Plaid',
+      'Teslo',
+      CarClass.electric,
+      2250000.0,
+      74,
+      'assets/images/car_ev_ion.png'
+    ),
+    (
+      'Porsch Taykan Turbo-E',
+      'Porsch',
+      CarClass.electric,
+      3100000.0,
+      88,
+      null
+    ),
 
     // Jeep & 4x4 SUV (3)
     (
-      'Tauron Atlas 4x4',
-      'Tauron',
+      'Lend Defendor 4x4',
+      'Lend Rovr',
       CarClass.suv4x4,
       1950000.0,
       68,
       'assets/images/car_suv_atlas.png'
     ),
-    ('Nordic Fjord Patrol', 'Nordic', CarClass.suv4x4, 2450000.0, 76, null),
-    ('Kodiak Titan V8 4x4', 'Kodiak', CarClass.suv4x4, 3400000.0, 92, null),
+    ('Jeeb Wranglar Rubi', 'Jeeb', CarClass.suv4x4, 2450000.0, 76, null),
+    ('Marcedes G-Klas 63', 'Marcedes', CarClass.suv4x4, 3400000.0, 92, null),
 
     // Klasik Retro (3)
     (
-      'Valiant V8 Fastback',
-      'Valiant',
+      'Fort Mustank 69 Fastback',
+      'Fort',
       CarClass.classicRetro,
       2900000.0,
       78,
+      'assets/images/car_classic_valiant.png'
+    ),
+    (
+      'Chevro Kamaro SS 69',
+      'Chevro',
+      CarClass.classicRetro,
+      3900000.0,
+      95,
       null
     ),
-    ('Monza Berlinetta 68', 'Monza', CarClass.classicRetro, 3900000.0, 95, null),
     (
-      'Sterling Silverwing 65',
-      'Sterling',
+      'Marcedes 300SL Martı',
+      'Marcedes',
       CarClass.classicRetro,
       4800000.0,
       110,
@@ -648,74 +669,74 @@ class ShowroomState {
 
     // JDM & Sokak (3)
     (
-      'Kurogane R9X Twin',
-      'Kurogane',
+      'Nissun Skyliner R34',
+      'Nissun',
       CarClass.jdmStreet,
       3600000.0,
       96,
       'assets/images/car_jdm_kurogane.png'
     ),
-    ('Akira Apex S15', 'Akira', CarClass.jdmStreet, 2850000.0, 82, null),
-    ('Shogun Rotary FD', 'Shogun', CarClass.jdmStreet, 4400000.0, 108, null),
+    ('Toyato Supre MK4', 'Toyato', CarClass.jdmStreet, 2850000.0, 82, null),
+    ('Mazdo RX-7 Spirit', 'Mazdo', CarClass.jdmStreet, 4400000.0, 108, null),
   ];
 
   static const List<(String, String, CarClass, double, int, String?)>
       luxuryCatalog = [
     // Ultra Lüks & Makam (4)
     (
-      'Monarch Sovereign V12',
-      'Monarch',
+      'Rolce-Royse Phantom V12',
+      'Rolce-Royse',
       CarClass.ultraLuxury,
       9500000.0,
       135,
       null
     ),
     (
-      'Imperial Landaulette',
-      'Aurelia',
+      'Marcedes Maybak S680',
+      'Marcedes',
       CarClass.ultraLuxury,
       14500000.0,
       165,
       null
     ),
     (
-      'Rheinland Executive',
-      'Rheinland',
+      'Bently FlySpur W12',
+      'Bently',
       CarClass.ultraLuxury,
       11800000.0,
       150,
       null
     ),
-    (
-      'Zenith Diamond GT',
-      'Zenith',
-      CarClass.ultraLuxury,
-      18500000.0,
-      185,
-      null
-    ),
+    ('DMW M8 Competition', 'DMW', CarClass.ultraLuxury, 18500000.0, 185, null),
 
     // Süper Spor (4)
-    ('Rossi Stradale V10', 'Rossi', CarClass.superSport, 22000000.0, 195, null),
     (
-      'Bavaria Weissach RS',
-      'Bavaria',
+      'Lamborgini Huracano',
+      'Lamborgini',
+      CarClass.superSport,
+      22000000.0,
+      195,
+      null
+    ),
+    (
+      'Porsch 911 GT3 RS',
+      'Porsch',
       CarClass.superSport,
       17500000.0,
       170,
       null
     ),
     (
-      'Torino Corsa Spider',
-      'Torino',
+      'Ferraro Roma Spider',
+      'Ferraro',
       CarClass.superSport,
       27500000.0,
       220,
       null
     ),
     (
-      'Vipera Competizione V12',
-      'Vipera',
+      'Lamborgini Aventadore SVJ',
+      'Lamborgini',
       CarClass.superSport,
       36000000.0,
       255,
@@ -724,37 +745,30 @@ class ShowroomState {
 
     // Hiper Egzotik (4)
     (
-      'Veloce Apex V12',
-      'Veloce',
+      'Ferraro LaFerraro V12',
+      'Ferraro',
       CarClass.hyperExotic,
       85000000.0,
       360,
       'assets/images/car_hyp_vermilion.png'
     ),
     (
-      'Kronos Boreas Carbon',
-      'Kronos',
+      'Bugatto Chiron Sport',
+      'Bugatto',
       CarClass.hyperExotic,
       125000000.0,
       430,
       null
     ),
     (
-      'Aether Valkyrie Warp',
-      'Aether',
+      'Koenigzegg Jesko Carbon',
+      'Koenigzegg',
       CarClass.hyperExotic,
       150000000.0,
       490,
       null
     ),
-    (
-      'Solaris Nebula Proto',
-      'Solaris',
-      CarClass.hyperExotic,
-      110000000.0,
-      400,
-      null
-    ),
+    ('Paganii Huayra BC', 'Paganii', CarClass.hyperExotic, 110000000.0, 400, null),
   ];
 
   static List<ShowroomCar> generateSampleAuctionCars({
