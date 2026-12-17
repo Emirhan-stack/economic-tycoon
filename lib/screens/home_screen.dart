@@ -4111,21 +4111,10 @@ class SettingsSheet extends StatelessWidget {
                     ),
                     const SizedBox(height: 10),
                     Divider(color: cs.outlineVariant),
-                    SwitchListTile.adaptive(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(
-                        'Titreşim (Haptic)',
-                        style: TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w600,
-                          color: cs.onSurface,
-                        ),
-                      ),
-                      subtitle: Text(
-                        'Dokun & Kazan ve işlem geri bildirimleri',
-                        style: TextStyle(
-                            fontSize: 11.5, color: cs.onSurfaceVariant),
-                      ),
+                    _switchTile(
+                      context,
+                      title: 'Titreşim (Haptic)',
+                      subtitle: 'Dokun & Kazan ve işlem geri bildirimleri',
                       value: mgr.hapticEnabled,
                       onChanged: (val) => mgr.setHapticEnabled(val),
                     ),
@@ -4143,21 +4132,11 @@ class SettingsSheet extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SwitchListTile.adaptive(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(
-                        'Oyun Bildirimleri',
-                        style: TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w600,
-                          color: cs.onSurface,
-                        ),
-                      ),
-                      subtitle: Text(
-                        'İnşaat, restorasyon, kasa ve günlük seri hatırlatıcıları',
-                        style: TextStyle(
-                            fontSize: 11.5, color: cs.onSurfaceVariant),
-                      ),
+                    _switchTile(
+                      context,
+                      title: 'Oyun Bildirimleri',
+                      subtitle:
+                          'İnşaat, restorasyon, kasa ve günlük seri hatırlatıcıları',
                       value: mgr.notificationsEnabled,
                       onChanged: (val) => mgr.setNotificationsEnabled(val),
                     ),
@@ -4392,6 +4371,36 @@ class SettingsSheet extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+
+  Widget _switchTile(
+    BuildContext context, {
+    required String title,
+    required String subtitle,
+    required bool value,
+    required ValueChanged<bool> onChanged,
+  }) {
+    final cs = context.colorScheme;
+    return Material(
+      type: MaterialType.transparency,
+      child: SwitchListTile.adaptive(
+        contentPadding: EdgeInsets.zero,
+        title: Text(
+          title,
+          style: TextStyle(
+            fontSize: 13.5,
+            fontWeight: FontWeight.w600,
+            color: cs.onSurface,
+          ),
+        ),
+        subtitle: Text(
+          subtitle,
+          style: TextStyle(fontSize: 11.5, color: cs.onSurfaceVariant),
+        ),
+        value: value,
+        onChanged: onChanged,
+      ),
     );
   }
 
