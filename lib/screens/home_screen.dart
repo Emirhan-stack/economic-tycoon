@@ -746,8 +746,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 Expanded(
                                   child: Text(
                                     q.title,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
+                                    maxLines: 2,
                                     style: TextStyle(
                                       fontSize: 11.5,
                                       fontWeight: FontWeight.w700,
@@ -1057,8 +1056,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             children: [
                               Text(
                                 'Oto Galeri & Showroom',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                                maxLines: 2,
                                 style: TextStyle(
                                   fontSize: 14.5,
                                   fontWeight: FontWeight.w700,
@@ -1068,8 +1066,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               const SizedBox(height: 2),
                               Text(
                                 'Vitrin: ${showroom.displayedCars.length} • Garaj: ${showroom.inventoryCars.length} • ${Formatters.formatShort(showroom.totalShowroomValue)}',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                                maxLines: 2,
                                 style: TextStyle(
                                     fontSize: 11.5, color: cs.onSurfaceVariant),
                               ),
@@ -1111,8 +1108,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             children: [
                               Text(
                                 'Lüks Patron Varlıkları',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                                maxLines: 2,
                                 style: TextStyle(
                                   fontSize: 14.5,
                                   fontWeight: FontWeight.w700,
@@ -1122,8 +1118,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               const SizedBox(height: 2),
                               Text(
                                 'Jet, Yat, Ada • ${manager.luxuryState.purchasedCount}/6 (${manager.luxuryState.totalPrestigeScore} Puan)',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                                maxLines: 2,
                                 style: TextStyle(
                                     fontSize: 11.5, color: cs.onSurfaceVariant),
                               ),
@@ -1168,8 +1163,7 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 Text(
                   title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  maxLines: 2,
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
@@ -1178,8 +1172,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 Text(
                   subtitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  maxLines: 2,
                   style: TextStyle(
                     fontSize: 10.5,
                     color: cs.onSurfaceVariant,
@@ -1247,8 +1240,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 Expanded(
                   child: Text(
                     'İpucu: Galeri ⇄ Emlak Kısayolu',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    maxLines: 2,
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
@@ -1382,8 +1374,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       children: [
                         Text(
                           'Holding & Şubeler ($activeCount/16)',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                          maxLines: 2,
                           style: TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w800,
@@ -1392,7 +1383,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                         Text(
                           'Günlük: ₺${Formatters.formatIncome(hourlyTotal * 12)} • 12s Çevrimdışı',
-                          maxLines: 1,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                               fontSize: 10, color: cs.onSurfaceVariant),
@@ -1676,8 +1667,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 8),
                 Text(
                   b.name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                  maxLines: 3,
                   style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w800,
@@ -1754,8 +1744,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       Expanded(
                         child: Text(
                           b.selectedLocation.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                          maxLines: 2,
                           style: TextStyle(
                               fontSize: 9.5, color: cs.onSurfaceVariant),
                         ),
@@ -1880,8 +1869,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 children: [
                   Text(
                     '${post.authorName}: ${post.content}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    maxLines: 3,
                     style: TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w700,
@@ -1891,8 +1879,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: 2),
                   Text(
                     post.impactSummary,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    maxLines: 2,
                     style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.w700,
@@ -1967,8 +1954,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       Expanded(
                         child: Text(
                           manager.activeTrend.displayName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                          maxLines: 2,
                           style: TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w700,
@@ -2366,8 +2352,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           Flexible(
                             child: Text(
                               '${manager.playerName} • ${manager.holdingName}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                              maxLines: 2,
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w800,
@@ -2439,8 +2424,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 alignment: Alignment.centerLeft,
                 child: Text(
                   'Sv. ${manager.wealthLevel.level} • ${manager.wealthLevel.title}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  maxLines: 2,
                   style: TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
@@ -2874,7 +2858,12 @@ class _HomeScreenState extends State<HomeScreen> {
                               height: 30,
                               decoration: BoxDecoration(
                                 color: selected
-                                    ? cs.secondaryContainer
+                                    ? cs.primary.withValues(
+                                        alpha: Theme.of(context).brightness ==
+                                                Brightness.dark
+                                            ? 0.18
+                                            : 0.14,
+                                      )
                                     : Colors.transparent,
                                 borderRadius: BorderRadius.circular(15),
                               ),
@@ -2882,7 +2871,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 selected ? item.selectedIcon : item.icon,
                                 size: 22,
                                 color: selected
-                                    ? cs.onSecondaryContainer
+                                    ? cs.primary
                                     : cs.onSurfaceVariant,
                               ),
                             ),
@@ -2924,7 +2913,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                     ? FontWeight.w700
                                     : FontWeight.w500,
                                 color: selected
-                                    ? cs.onSurface
+                                    ? cs.primary
                                     : cs.onSurfaceVariant,
                               ),
                             ),
@@ -3203,116 +3192,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _showSettingsDialog(EconomyManager manager) {
-    showDialog(
-      context: context,
-      builder: (_) => Consumer<EconomyManager>(
-        builder: (ctx, mgr, __) {
-          final cs = ctx.colorScheme;
-          final app = ctx.appColors;
-          return AlertDialog(
-            title: const Text('Ayarlar'),
-            content: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Görünüm & Tema',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      color: cs.onSurfaceVariant,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  SizedBox(
-                    width: double.infinity,
-                    child: SegmentedButton<ThemeMode>(
-                      showSelectedIcon: false,
-                      segments: const [
-                        ButtonSegment<ThemeMode>(
-                          value: ThemeMode.system,
-                          icon: Icon(Icons.brightness_auto_rounded, size: 16),
-                          label: Text('Sistem', overflow: TextOverflow.ellipsis),
-                        ),
-                        ButtonSegment<ThemeMode>(
-                          value: ThemeMode.light,
-                          icon: Icon(Icons.light_mode_rounded, size: 16),
-                          label: Text('Açık', overflow: TextOverflow.ellipsis),
-                        ),
-                        ButtonSegment<ThemeMode>(
-                          value: ThemeMode.dark,
-                          icon: Icon(Icons.dark_mode_rounded, size: 16),
-                          label: Text('Koyu', overflow: TextOverflow.ellipsis),
-                        ),
-                      ],
-                      selected: {mgr.themeMode},
-                      onSelectionChanged: (selection) {
-                        if (selection.isNotEmpty) {
-                          mgr.setThemeMode(selection.first);
-                        }
-                      },
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  SwitchListTile.adaptive(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(
-                      'Titreşim (Haptic)',
-                      style: TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w600,
-                        color: cs.onSurface,
-                      ),
-                    ),
-                    subtitle: Text(
-                      'Dokunuş ve işlem geri bildirimleri',
-                      style: TextStyle(
-                          fontSize: 11.5, color: cs.onSurfaceVariant),
-                    ),
-                    value: mgr.hapticEnabled,
-                    onChanged: (val) => mgr.setHapticEnabled(val),
-                  ),
-                  const SizedBox(height: 6),
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton.icon(
-                      onPressed: () {
-                        mgr.resetGallerySwitchTutorial();
-                        Navigator.pop(ctx);
-                      },
-                      icon: const Icon(Icons.swap_horiz_rounded, size: 17),
-                      label: const Text('Galeri ⇄ Emlak İpucunu Göster'),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Oyun verileri otomatik olarak kaydedilir. İstersen tüm ilerlemeyi sıfırlayabilirsin.',
-                    style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
-                  ),
-                ],
-              ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: const Text('Kapat'),
-              ),
-              TextButton(
-                onPressed: () {
-                  mgr.resetGame();
-                  Navigator.pop(ctx);
-                },
-                child: Text(
-                  'Oyunu Sıfırla',
-                  style: TextStyle(color: app.negative),
-                ),
-              ),
-            ],
-          );
-        },
-      ),
-    );
+    _openSheet(const SettingsSheet(), heightFactor: 0.90);
   }
 
   Widget _buildIpoCard(BuildContext context, EconomyManager manager) {
@@ -4001,6 +3881,435 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class SettingsSheet extends StatelessWidget {
+  const SettingsSheet({super.key});
+
+  String _formatSavedTime(DateTime? dt) {
+    if (dt == null) return 'Otomatik kayıt aktif';
+    final h = dt.hour.toString().padLeft(2, '0');
+    final m = dt.minute.toString().padLeft(2, '0');
+    final s = dt.second.toString().padLeft(2, '0');
+    return 'Son kayıt: $h:$m:$s';
+  }
+
+  void _showSnack(BuildContext context, String msg, {bool isError = false}) {
+    final cs = context.colorScheme;
+    final app = context.appColors;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: isError ? cs.error : app.positive,
+          content: Text(
+            msg,
+            style: TextStyle(
+              color: isError ? cs.onError : Colors.white,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      );
+  }
+
+  void _openImportDialog(BuildContext context, EconomyManager mgr) {
+    final ctrl = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (dlgCtx) {
+        final cs = dlgCtx.colorScheme;
+        return AlertDialog(
+          title: const Text('Kayıt Yedeği Yükle'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Daha önce kopyaladığın JSON kayıt kodunu aşağıya yapıştır.',
+                style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: ctrl,
+                maxLines: 4,
+                minLines: 3,
+                decoration: InputDecoration(
+                  hintText: '{"playerCash": ...}',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dlgCtx),
+              child: const Text('Vazgeç'),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                final res = await mgr.importSaveJson(ctrl.text);
+                if (!dlgCtx.mounted) return;
+                Navigator.pop(dlgCtx);
+                if (context.mounted) {
+                  _showSnack(context, res.message, isError: !res.success);
+                }
+              },
+              child: const Text('Yükle'),
+            ),
+          ],
+        );
+      },
+    ).whenComplete(ctrl.dispose);
+  }
+
+  void _confirmResetDialog(BuildContext context, EconomyManager mgr) {
+    final cs = context.colorScheme;
+    final app = context.appColors;
+    showDialog(
+      context: context,
+      builder: (dlgCtx) => AlertDialog(
+        title: const Text('Tüm İlerleme Silinsin mi?'),
+        content: Text(
+          'Nakit bakiye, işletmeler, araçlar, gayrimenkuller ve IPO çarpanın sıfırlanacak. Bu işlem geri alınamaz.',
+          style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dlgCtx),
+            child: const Text('Vazgeç'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: app.negative,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () {
+              mgr.resetGame();
+              Navigator.pop(dlgCtx);
+              Navigator.pop(context);
+            },
+            child: const Text('Evet, Sıfırla'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = context.colorScheme;
+    final app = context.appColors;
+
+    return Consumer<EconomyManager>(
+      builder: (context, mgr, _) {
+        return SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Üst Başlık
+              Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: cs.primary.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(Icons.settings_rounded,
+                        color: cs.primary, size: 22),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Ayarlar & Sistem',
+                          style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.bold,
+                            color: cs.onSurface,
+                          ),
+                        ),
+                        Text(
+                          _formatSavedTime(mgr.lastSavedAt),
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            color: cs.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  FilledButton.tonalIcon(
+                    onPressed: () async {
+                      await mgr.saveGame();
+                      if (context.mounted) {
+                        _showSnack(context, 'Oyun kaydedildi.');
+                      }
+                    },
+                    icon: const Icon(Icons.save_rounded, size: 16),
+                    label: const Text('Kaydet'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+
+              // 1. Görünüm & Deneyim
+              _sectionTitle(context, 'GÖRÜNÜM & DENEYİM'),
+              const SizedBox(height: 6),
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: AppTheme.surfaceCard(context, radius: 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Tema Modu',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: cs.onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      width: double.infinity,
+                      child: SegmentedButton<ThemeMode>(
+                        showSelectedIcon: false,
+                        segments: const [
+                          ButtonSegment<ThemeMode>(
+                            value: ThemeMode.system,
+                            icon: Icon(Icons.brightness_auto_rounded, size: 16),
+                            label: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text('Sistem'),
+                            ),
+                          ),
+                          ButtonSegment<ThemeMode>(
+                            value: ThemeMode.light,
+                            icon: Icon(Icons.light_mode_rounded, size: 16),
+                            label: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text('Açık'),
+                            ),
+                          ),
+                          ButtonSegment<ThemeMode>(
+                            value: ThemeMode.dark,
+                            icon: Icon(Icons.dark_mode_rounded, size: 16),
+                            label: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text('Koyu'),
+                            ),
+                          ),
+                        ],
+                        selected: {mgr.themeMode},
+                        onSelectionChanged: (sel) {
+                          if (sel.isNotEmpty) mgr.setThemeMode(sel.first);
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Divider(color: cs.outlineVariant),
+                    SwitchListTile.adaptive(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        'Titreşim (Haptic)',
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w600,
+                          color: cs.onSurface,
+                        ),
+                      ),
+                      subtitle: Text(
+                        'Dokun & Kazan ve işlem geri bildirimleri',
+                        style: TextStyle(
+                            fontSize: 11.5, color: cs.onSurfaceVariant),
+                      ),
+                      value: mgr.hapticEnabled,
+                      onChanged: (val) => mgr.setHapticEnabled(val),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+
+              // 2. Navigasyon & Rehber
+              _sectionTitle(context, 'NAVİGASYON & KISAYOL'),
+              const SizedBox(height: 6),
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: AppTheme.surfaceCard(context, radius: 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '2. Alt Sekme Aktif Görünümü',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: cs.onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      width: double.infinity,
+                      child: SegmentedButton<bool>(
+                        showSelectedIcon: false,
+                        segments: const [
+                          ButtonSegment<bool>(
+                            value: false,
+                            icon: Icon(Icons.diamond_rounded, size: 16),
+                            label: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text('Galeri'),
+                            ),
+                          ),
+                          ButtonSegment<bool>(
+                            value: true,
+                            icon:
+                                Icon(Icons.real_estate_agent_rounded, size: 16),
+                            label: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text('Emlak'),
+                            ),
+                          ),
+                        ],
+                        selected: {mgr.isRealEstateNavMode},
+                        onSelectionChanged: (sel) {
+                          if (sel.isNotEmpty) {
+                            mgr.setRealEstateNavMode(sel.first);
+                          }
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: () {
+                          mgr.resetGallerySwitchTutorial();
+                          Navigator.pop(context);
+                        },
+                        icon: const Icon(Icons.swap_horiz_rounded, size: 17),
+                        label: const Text('Galeri ⇄ Emlak İpucunu Göster'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+
+              // 3. Profil & Kayıt Yedeği
+              _sectionTitle(context, 'PROFİL & KAYIT YEDEĞİ'),
+              const SizedBox(height: 6),
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: AppTheme.surfaceCard(context, radius: 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${mgr.playerName} • ${mgr.holdingName}',
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.bold,
+                        color: cs.onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Halka Arz Çarpanı: x${mgr.ipoMultiplier.toStringAsFixed(2)} • ${mgr.clickerState.businesses.where((b) => b.isUnlocked).length} Aktif İşletme • ${mgr.realEstateState.totalOwnedUnits} Mülk',
+                      style:
+                          TextStyle(fontSize: 11.5, color: cs.onSurfaceVariant),
+                    ),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        OutlinedButton.icon(
+                          onPressed: () async {
+                            final jsonStr = mgr.exportSaveJson();
+                            await Clipboard.setData(
+                                ClipboardData(text: jsonStr));
+                            if (context.mounted) {
+                              _showSnack(
+                                  context, 'Kayıt yedeği panoya kopyalandı.');
+                            }
+                          },
+                          icon: const Icon(Icons.copy_all_rounded, size: 16),
+                          label: const Text('Yedeği Kopyala'),
+                        ),
+                        OutlinedButton.icon(
+                          onPressed: () => _openImportDialog(context, mgr),
+                          icon: const Icon(Icons.download_rounded, size: 16),
+                          label: const Text('Yedek Yükle'),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+
+              // 4. Tehlikeli Bölge
+              _sectionTitle(context, 'TEHLİKELİ BÖLGE'),
+              const SizedBox(height: 6),
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: AppTheme.surfaceCard(
+                  context,
+                  radius: 16,
+                  backgroundColor: app.negative.withValues(alpha: 0.06),
+                  borderColor: app.negative.withValues(alpha: 0.35),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      'Tüm oyun ilerlemesini temizleyip sıfırdan başlamak için aşağıdaki butonu kullanabilirsin.',
+                      style:
+                          TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
+                    ),
+                    const SizedBox(height: 10),
+                    OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: app.negative,
+                        side: BorderSide(
+                            color: app.negative.withValues(alpha: 0.55)),
+                      ),
+                      onPressed: () => _confirmResetDialog(context, mgr),
+                      icon: const Icon(Icons.delete_forever_rounded, size: 18),
+                      label: const Text('Oyunu Sıfırla'),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _sectionTitle(BuildContext context, String label) {
+    return Text(
+      label,
+      style: TextStyle(
+        fontSize: 11,
+        fontWeight: FontWeight.w800,
+        letterSpacing: 0.7,
+        color: context.colorScheme.onSurfaceVariant,
       ),
     );
   }

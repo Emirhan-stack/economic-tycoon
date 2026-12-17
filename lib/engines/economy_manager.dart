@@ -160,6 +160,7 @@ class EconomyManager extends ChangeNotifier {
   OfflineEarningsReport? pendingOfflineReport;
 
   DateTime lastBusinessHourlyPayoutDate = DateTime.now();
+  DateTime? lastSavedAt;
 
   BankSystemState bankState = BankSystemState();
   ExecutivePool executivePool = ExecutivePool();
@@ -1785,10 +1786,7 @@ class EconomyManager extends ChangeNotifier {
     }
   }
 
-  Future<void> saveGame() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final data = {
+  Map<String, dynamic> _buildSavePayload() => {
         'playerCash': playerCash,
         'portfolio': portfolio.map((k, v) => MapEntry(k.rawValue, v)),
         'portfolioCostBasis':
@@ -1817,7 +1815,14 @@ class EconomyManager extends ChangeNotifier {
         'limitOrders': limitOrders.map((o) => o.toJson()).toList(),
         'activityLog': activityLog.map((e) => e.toJson()).toList(),
       };
-      await prefs.setString(_storageKey, jsonEncode(data));
+
+  String exportSaveJson() => jsonEncode(_buildSavePayload());
+
+  Future<void> saveGame() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_storageKey, jsonEncode(_buildSavePayload()));
+      lastSavedAt = DateTime.now();
       syncHomeWidget();
     } catch (_) {}
   }
@@ -1828,145 +1833,180 @@ class EconomyManager extends ChangeNotifier {
       final raw = prefs.getString(_storageKey);
       if (raw == null || raw.isEmpty) return;
 
-      final json = jsonDecode(raw) as Map<String, dynamic>;
-      playerCash = (json['playerCash'] as num?)?.toDouble() ?? 0.0;
-
-      final savedPortfolio = json['portfolio'] as Map<String, dynamic>?;
-      if (savedPortfolio != null) {
-        for (final entry in savedPortfolio.entries) {
-          final asset = AssetType.fromRaw(entry.key);
-          if (asset != null) {
-            portfolio[asset] = (entry.value as num).toDouble();
-          }
-        }
-      }
-
-      final savedBasis = json['portfolioCostBasis'] as Map<String, dynamic>?;
-      if (savedBasis != null) {
-        for (final entry in savedBasis.entries) {
-          final asset = AssetType.fromRaw(entry.key);
-          if (asset != null) {
-            portfolioCostBasis[asset] = (entry.value as num).toDouble();
-          }
-        }
-      }
-
-      if (json['clickerState'] is Map<String, dynamic>) {
-        clickerState =
-            IdleClickerState.fromJson(json['clickerState'] as Map<String, dynamic>);
-      }
-
-      if (json['gameTime'] is Map<String, dynamic>) {
-        gameTime =
-            GameTimeState.fromJson(json['gameTime'] as Map<String, dynamic>);
-      }
-
-      if (json['bankState'] is Map<String, dynamic>) {
-        bankState =
-            BankSystemState.fromJson(json['bankState'] as Map<String, dynamic>);
-      }
-
-      if (json['executivePool'] is Map<String, dynamic>) {
-        executivePool =
-            ExecutivePool.fromJson(json['executivePool'] as Map<String, dynamic>);
-      }
-
-      if (json['achievementManager'] is Map<String, dynamic>) {
-        achievementManager = AchievementManager.fromJson(
-            json['achievementManager'] as Map<String, dynamic>);
-      }
-
-      if (json['luxuryState'] is Map<String, dynamic>) {
-        luxuryState = LuxuryPrestigeState.fromJson(
-            json['luxuryState'] as Map<String, dynamic>);
-      }
-
-      if (json['realEstateState'] is Map<String, dynamic>) {
-        realEstateState = RealEstateState.fromJson(
-            json['realEstateState'] as Map<String, dynamic>);
-      }
-
-      playerName = (json['playerName'] as String?)?.trim().isNotEmpty == true
-          ? json['playerName'] as String
-          : 'Patron';
-      holdingName = (json['holdingName'] as String?)?.trim().isNotEmpty == true
-          ? json['holdingName'] as String
-          : 'Anadolu Holding';
-      ipoCount = (json['ipoCount'] as num?)?.toInt() ?? 0;
-      totalTapsCount = (json['totalTapsCount'] as num?)?.toInt() ?? 0;
-      totalTapEarnings = (json['totalTapEarnings'] as num?)?.toDouble() ?? 0.0;
-      totalTradesCount = (json['totalTradesCount'] as num?)?.toInt() ?? 0;
-      totalTradeVolume = (json['totalTradeVolume'] as num?)?.toDouble() ?? 0.0;
-      biggestSingleProfit =
-          (json['biggestSingleProfit'] as num?)?.toDouble() ?? 0.0;
-
-      if (json['dailyQuestState'] is Map<String, dynamic>) {
-        dailyQuestState = DailyQuestState.fromJson(
-            json['dailyQuestState'] as Map<String, dynamic>);
-      }
-      dailyQuestState.ensureCurrentDay(ipoMultiplier);
-      _notifyDailyQuestChanged();
-
-      if (json['limitOrders'] is List) {
-        limitOrders = (json['limitOrders'] as List)
-            .whereType<Map<String, dynamic>>()
-            .map(LimitOrder.fromJson)
-            .toList();
-      }
-
-      if (json['activityLog'] is List) {
-        activityLog = (json['activityLog'] as List)
-            .whereType<Map<String, dynamic>>()
-            .map(ActivityLogEntry.fromJson)
-            .toList();
-      }
-
-      if (json['lastBusinessHourlyPayoutDate'] is String) {
-        lastBusinessHourlyPayoutDate =
-            DateTime.tryParse(json['lastBusinessHourlyPayoutDate'] as String) ??
-                DateTime.now();
-      }
-
-      final savedPrices = json['savedPrices'] as Map<String, dynamic>?;
-      if (savedPrices != null) {
-        final Map<AssetType, double> parsed = {};
-        for (final entry in savedPrices.entries) {
-          final asset = AssetType.fromRaw(entry.key);
-          if (asset != null) {
-            parsed[asset] = (entry.value as num).toDouble();
-          }
-        }
-        _engine.loadSavedPrices(parsed);
-        assetStates = _engine.currentStates;
-      }
-
-      // Çevrimdışı gelir kontrolü
-      if (json['lastActiveTimestamp'] is String) {
-        final lastActive =
-            DateTime.tryParse(json['lastActiveTimestamp'] as String);
-        if (lastActive != null) {
-          final elapsed =
-              DateTime.now().difference(lastActive).inSeconds.toDouble();
-          final cappedHours = min(elapsed / 3600.0, 12.0);
-          final hourly = effectivePassiveIncomePerHour;
-          final earned = hourly * cappedHours;
-          if (elapsed >= 120 && earned >= 10) {
-            final activeCount = clickerState.businesses
-                    .where((b) => b.level > 0 && b.id != 'auto_gallery')
-                    .length +
-                realEstateState.ownedPropertyTypeCount;
-            pendingOfflineReport = OfflineEarningsReport(
-              elapsedSeconds: elapsed,
-              totalEarned: earned,
-              activeBusinessesCount: activeCount,
-            );
-          }
-        }
-      }
-
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map<String, dynamic>) return;
+      _applySaveJson(decoded, checkOfflineEarnings: true);
       updateNetWorth();
       notifyListeners();
     } catch (_) {}
+  }
+
+  Future<({bool success, String message})> importSaveJson(String raw) async {
+    try {
+      final trimmed = raw.trim();
+      if (trimmed.isEmpty) {
+        return (success: false, message: 'Yedek kodu boş olamaz.');
+      }
+      final decoded = jsonDecode(trimmed);
+      if (decoded is! Map<String, dynamic> ||
+          (!decoded.containsKey('playerCash') &&
+              !decoded.containsKey('clickerState'))) {
+        return (success: false, message: 'Geçersiz kayıt yedek formatı.');
+      }
+      _applySaveJson(decoded, checkOfflineEarnings: false);
+      pendingOfflineReport = null;
+      updateNetWorth();
+      await saveGame();
+      notifyListeners();
+      return (success: true, message: 'Kayıt yedeği başarıyla yüklendi!');
+    } catch (_) {
+      return (success: false, message: 'JSON okunamadı. Kodu kontrol et.');
+    }
+  }
+
+  void _applySaveJson(
+    Map<String, dynamic> json, {
+    required bool checkOfflineEarnings,
+  }) {
+    playerCash = (json['playerCash'] as num?)?.toDouble() ?? 0.0;
+
+    final savedPortfolio = json['portfolio'] as Map<String, dynamic>?;
+    if (savedPortfolio != null) {
+      for (final asset in AssetType.values) {
+        portfolio[asset] = 0.0;
+      }
+      for (final entry in savedPortfolio.entries) {
+        final asset = AssetType.fromRaw(entry.key);
+        if (asset != null) {
+          portfolio[asset] = (entry.value as num).toDouble();
+        }
+      }
+    }
+
+    final savedBasis = json['portfolioCostBasis'] as Map<String, dynamic>?;
+    if (savedBasis != null) {
+      for (final asset in AssetType.values) {
+        portfolioCostBasis[asset] = 0.0;
+      }
+      for (final entry in savedBasis.entries) {
+        final asset = AssetType.fromRaw(entry.key);
+        if (asset != null) {
+          portfolioCostBasis[asset] = (entry.value as num).toDouble();
+        }
+      }
+    }
+
+    if (json['clickerState'] is Map<String, dynamic>) {
+      clickerState =
+          IdleClickerState.fromJson(json['clickerState'] as Map<String, dynamic>);
+    }
+
+    if (json['gameTime'] is Map<String, dynamic>) {
+      gameTime = GameTimeState.fromJson(json['gameTime'] as Map<String, dynamic>);
+    }
+
+    if (json['bankState'] is Map<String, dynamic>) {
+      bankState =
+          BankSystemState.fromJson(json['bankState'] as Map<String, dynamic>);
+    }
+
+    if (json['executivePool'] is Map<String, dynamic>) {
+      executivePool =
+          ExecutivePool.fromJson(json['executivePool'] as Map<String, dynamic>);
+    }
+
+    if (json['achievementManager'] is Map<String, dynamic>) {
+      achievementManager = AchievementManager.fromJson(
+          json['achievementManager'] as Map<String, dynamic>);
+    }
+
+    if (json['luxuryState'] is Map<String, dynamic>) {
+      luxuryState =
+          LuxuryPrestigeState.fromJson(json['luxuryState'] as Map<String, dynamic>);
+    }
+
+    if (json['realEstateState'] is Map<String, dynamic>) {
+      realEstateState =
+          RealEstateState.fromJson(json['realEstateState'] as Map<String, dynamic>);
+    }
+
+    playerName = (json['playerName'] as String?)?.trim().isNotEmpty == true
+        ? json['playerName'] as String
+        : 'Patron';
+    holdingName = (json['holdingName'] as String?)?.trim().isNotEmpty == true
+        ? json['holdingName'] as String
+        : 'Anadolu Holding';
+    ipoCount = (json['ipoCount'] as num?)?.toInt() ?? 0;
+    totalTapsCount = (json['totalTapsCount'] as num?)?.toInt() ?? 0;
+    totalTapEarnings = (json['totalTapEarnings'] as num?)?.toDouble() ?? 0.0;
+    totalTradesCount = (json['totalTradesCount'] as num?)?.toInt() ?? 0;
+    totalTradeVolume = (json['totalTradeVolume'] as num?)?.toDouble() ?? 0.0;
+    biggestSingleProfit =
+        (json['biggestSingleProfit'] as num?)?.toDouble() ?? 0.0;
+
+    if (json['dailyQuestState'] is Map<String, dynamic>) {
+      dailyQuestState =
+          DailyQuestState.fromJson(json['dailyQuestState'] as Map<String, dynamic>);
+    }
+    dailyQuestState.ensureCurrentDay(ipoMultiplier);
+    _notifyDailyQuestChanged();
+
+    if (json['limitOrders'] is List) {
+      limitOrders = (json['limitOrders'] as List)
+          .whereType<Map<String, dynamic>>()
+          .map(LimitOrder.fromJson)
+          .toList();
+    }
+
+    if (json['activityLog'] is List) {
+      activityLog = (json['activityLog'] as List)
+          .whereType<Map<String, dynamic>>()
+          .map(ActivityLogEntry.fromJson)
+          .toList();
+    }
+
+    if (json['lastBusinessHourlyPayoutDate'] is String) {
+      lastBusinessHourlyPayoutDate =
+          DateTime.tryParse(json['lastBusinessHourlyPayoutDate'] as String) ??
+              DateTime.now();
+    }
+
+    final savedPrices = json['savedPrices'] as Map<String, dynamic>?;
+    if (savedPrices != null) {
+      final Map<AssetType, double> parsed = {};
+      for (final entry in savedPrices.entries) {
+        final asset = AssetType.fromRaw(entry.key);
+        if (asset != null) {
+          parsed[asset] = (entry.value as num).toDouble();
+        }
+      }
+      _engine.loadSavedPrices(parsed);
+      assetStates = _engine.currentStates;
+    }
+
+    // Çevrimdışı gelir kontrolü
+    if (checkOfflineEarnings && json['lastActiveTimestamp'] is String) {
+      final lastActive =
+          DateTime.tryParse(json['lastActiveTimestamp'] as String);
+      if (lastActive != null) {
+        final elapsed =
+            DateTime.now().difference(lastActive).inSeconds.toDouble();
+        final cappedHours = min(elapsed / 3600.0, 12.0);
+        final hourly = effectivePassiveIncomePerHour;
+        final earned = hourly * cappedHours;
+        if (elapsed >= 120 && earned >= 10) {
+          final activeCount = clickerState.businesses
+                  .where((b) => b.level > 0 && b.id != 'auto_gallery')
+                  .length +
+              realEstateState.ownedPropertyTypeCount;
+          pendingOfflineReport = OfflineEarningsReport(
+            elapsedSeconds: elapsed,
+            totalEarned: earned,
+            activeBusinessesCount: activeCount,
+          );
+        }
+      }
+    }
   }
 
   Future<void> resetGame() async {

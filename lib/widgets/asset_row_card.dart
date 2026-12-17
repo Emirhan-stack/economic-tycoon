@@ -111,8 +111,7 @@ class AssetRowCard extends StatelessWidget {
                     children: [
                       Text(
                         asset.displayName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        maxLines: 2,
                         style: TextStyle(
                           fontSize: 14.5,
                           fontWeight: FontWeight.bold,

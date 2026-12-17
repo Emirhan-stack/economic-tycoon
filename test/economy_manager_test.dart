@@ -246,4 +246,26 @@ void main() {
     await manager.resetGallerySwitchTutorial();
     expect(manager.hasSeenGallerySwitchTutorial, isFalse);
   });
+
+  test('Save export and import restore player state safely', () async {
+    final source = EconomyManager();
+    addTearDown(source.dispose);
+    source.playerCash = 777500.0;
+    source.setProfileIdentity(
+      newPlayerName: 'Kaan',
+      newHoldingName: 'Kaan Ventures',
+    );
+    final raw = source.exportSaveJson();
+
+    final restored = EconomyManager();
+    addTearDown(restored.dispose);
+    final badRes = await restored.importSaveJson('bozuk veri');
+    expect(badRes.success, isFalse);
+
+    final okRes = await restored.importSaveJson(raw);
+    expect(okRes.success, isTrue);
+    expect(restored.playerCash, closeTo(777500.0, 0.01));
+    expect(restored.playerName, 'Kaan');
+    expect(restored.holdingName, 'Kaan Ventures');
+  });
 }

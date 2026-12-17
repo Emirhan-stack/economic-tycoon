@@ -328,4 +328,38 @@ void main() {
       manager.dispose();
     }
   });
+
+  testWidgets('SettingsSheet renders cleanly in Light and Dark on narrow screen',
+      (tester) async {
+    final manager = EconomyManager();
+    try {
+      for (final theme in [AppTheme.light(), AppTheme.dark()]) {
+        await tester.pumpWidget(
+          ChangeNotifierProvider<EconomyManager>.value(
+            value: manager,
+            child: MaterialApp(
+              key: ValueKey(theme.brightness),
+              theme: theme,
+              home: MediaQuery(
+                data: const MediaQueryData(
+                  size: Size(320, 720),
+                  textScaler: TextScaler.linear(1.35),
+                ),
+                child: const Scaffold(body: SettingsSheet()),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+        expect(find.text('Ayarlar & Sistem'), findsOneWidget);
+        expect(find.text('Yedeği Kopyala'), findsOneWidget);
+      }
+
+      await tester.pumpWidget(const SizedBox.shrink());
+    } finally {
+      manager.stopEngine();
+      manager.dispose();
+    }
+  });
 }
