@@ -224,4 +224,26 @@ void main() {
     expect(cars.length, 6);
     expect(cars.where((c) => c.imageAsset != null).length, greaterThanOrEqualTo(2));
   });
+
+  test('Gallery/RealEstate dual-mode navigation and tutorial state persist cleanly',
+      () async {
+    final manager = EconomyManager();
+    addTearDown(manager.dispose);
+
+    expect(manager.isRealEstateNavMode, isFalse);
+    expect(manager.hasSeenGallerySwitchTutorial, isFalse);
+
+    await manager.toggleGalleryRealEstateMode();
+    expect(manager.isRealEstateNavMode, isTrue);
+
+    await manager.markGallerySwitchTutorialSeen();
+    expect(manager.hasSeenGallerySwitchTutorial, isTrue);
+
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getBool('economic_tycoon_nav_re_mode'), isTrue);
+    expect(prefs.getBool('economic_tycoon_seen_gallery_switch_tutorial'), isTrue);
+
+    await manager.resetGallerySwitchTutorial();
+    expect(manager.hasSeenGallerySwitchTutorial, isFalse);
+  });
 }

@@ -79,12 +79,21 @@ class EconomyManager extends ChangeNotifier {
   static const String _storageKey = 'economic_tycoon_save_v2';
   static const String _themeModeKey = 'economic_tycoon_theme_mode';
   static const String _hapticKey = 'economic_tycoon_haptic_enabled';
+  static const String _navRealEstateKey = 'economic_tycoon_nav_re_mode';
+  static const String _galleryTutorialKey =
+      'economic_tycoon_seen_gallery_switch_tutorial';
 
   ThemeMode _themeMode = ThemeMode.system;
   ThemeMode get themeMode => _themeMode;
 
   bool _hapticEnabled = true;
   bool get hapticEnabled => _hapticEnabled;
+
+  bool _isRealEstateNavMode = false;
+  bool get isRealEstateNavMode => _isRealEstateNavMode;
+
+  bool _hasSeenGallerySwitchTutorial = false;
+  bool get hasSeenGallerySwitchTutorial => _hasSeenGallerySwitchTutorial;
 
   String playerName = 'Patron';
   String holdingName = 'Anadolu Holding';
@@ -115,6 +124,8 @@ class EconomyManager extends ChangeNotifier {
   bool _isDisposed = false;
   bool _hasUserChangedTheme = false;
   bool _hasUserChangedHaptic = false;
+  bool _hasUserChangedNavMode = false;
+  bool _hasUserChangedTutorial = false;
   int _ticksSinceLastNews = 0;
   int _autoSaveCounter = 0;
 
@@ -202,6 +213,8 @@ class EconomyManager extends ChangeNotifier {
         _ => ThemeMode.system,
       };
       final savedHaptic = prefs.getBool(_hapticKey) ?? true;
+      final savedNavRealEstate = prefs.getBool(_navRealEstateKey) ?? false;
+      final savedTutorialSeen = prefs.getBool(_galleryTutorialKey) ?? false;
       bool changed = false;
       if (!_hasUserChangedTheme && parsed != _themeMode) {
         _themeMode = parsed;
@@ -211,7 +224,56 @@ class EconomyManager extends ChangeNotifier {
         _hapticEnabled = savedHaptic;
         changed = true;
       }
+      if (!_hasUserChangedNavMode &&
+          savedNavRealEstate != _isRealEstateNavMode) {
+        _isRealEstateNavMode = savedNavRealEstate;
+        changed = true;
+      }
+      if (!_hasUserChangedTutorial &&
+          savedTutorialSeen != _hasSeenGallerySwitchTutorial) {
+        _hasSeenGallerySwitchTutorial = savedTutorialSeen;
+        changed = true;
+      }
       if (changed) notifyListeners();
+    } catch (_) {}
+  }
+
+  Future<void> setRealEstateNavMode(bool isRealEstate) async {
+    _hasUserChangedNavMode = true;
+    if (_isRealEstateNavMode != isRealEstate) {
+      _isRealEstateNavMode = isRealEstate;
+      notifyListeners();
+    }
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_navRealEstateKey, isRealEstate);
+    } catch (_) {}
+  }
+
+  Future<void> toggleGalleryRealEstateMode() async {
+    hapticMedium();
+    await setRealEstateNavMode(!_isRealEstateNavMode);
+  }
+
+  Future<void> markGallerySwitchTutorialSeen() async {
+    _hasUserChangedTutorial = true;
+    if (!_hasSeenGallerySwitchTutorial) {
+      _hasSeenGallerySwitchTutorial = true;
+      notifyListeners();
+    }
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_galleryTutorialKey, true);
+    } catch (_) {}
+  }
+
+  Future<void> resetGallerySwitchTutorial() async {
+    _hasUserChangedTutorial = true;
+    _hasSeenGallerySwitchTutorial = false;
+    notifyListeners();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_galleryTutorialKey, false);
     } catch (_) {}
   }
 

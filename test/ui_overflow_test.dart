@@ -263,6 +263,21 @@ void main() {
         expect(tester.takeException(), isNull);
       }
 
+      // Tutorial "Şimdi Dene" ve uzun basmalı Galeri ⇄ Emlak geçişi
+      expect(find.text('İpucu: Galeri ⇄ Emlak Kısayolu'), findsOneWidget);
+      await tester.tap(find.text('Şimdi Dene (Emlak)'));
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(tester.takeException(), isNull);
+      expect(find.text('Gayrimenkul Portföyü'), findsOneWidget);
+      expect(manager.isRealEstateNavMode, isTrue);
+      expect(manager.hasSeenGallerySwitchTutorial, isTrue);
+
+      await tester.longPress(find.text('Emlak').last);
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(tester.takeException(), isNull);
+      expect(find.text('Oto Vitrin & Koleksiyon'), findsOneWidget);
+      expect(manager.isRealEstateNavMode, isFalse);
+
       await tester.pump(const Duration(milliseconds: 700));
       await tester.pumpWidget(const SizedBox.shrink());
     } finally {

@@ -8,7 +8,9 @@ import '../utils/formatters.dart';
 enum _PropertyFilter { all, owned, residential, commercial, tourism, mega }
 
 class RealEstateSheet extends StatefulWidget {
-  const RealEstateSheet({super.key});
+  final bool embedded;
+
+  const RealEstateSheet({super.key, this.embedded = false});
 
   @override
   State<RealEstateSheet> createState() => _RealEstateSheetState();
@@ -68,6 +70,116 @@ class _RealEstateSheetState extends State<RealEstateSheet> {
         final discount = manager.realEstateConstructionDiscount;
         final rentMult = manager.realEstateRentBonusMultiplier;
         final items = _filtered(re);
+        final horizontalPad = widget.embedded ? 0.0 : 18.0;
+
+        final summaryStrip = Padding(
+          padding: EdgeInsets.symmetric(horizontal: horizontalPad),
+          child: Row(
+            children: [
+              _statPill(
+                context,
+                'PORTFÖY',
+                Formatters.formatShort(manager.totalRealEstateValue),
+                cs.onSurface,
+              ),
+              const SizedBox(width: 8),
+              _statPill(
+                context,
+                'KİRA / SAAT',
+                Formatters.formatShort(manager.totalRealEstateHourlyRent),
+                app.positive,
+              ),
+              const SizedBox(width: 8),
+              _statPill(
+                context,
+                'DOLULUK',
+                '%${(re.averageOccupancy * 100).round()}',
+                app.info,
+              ),
+            ],
+          ),
+        );
+
+        final filterBar = SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: EdgeInsets.symmetric(horizontal: horizontalPad),
+          child: Row(
+            children: [
+              _filterChip(context, _PropertyFilter.all,
+                  'Tümü (${re.properties.length})'),
+              _filterChip(context, _PropertyFilter.owned,
+                  'Mülklerim (${re.ownedPropertyTypeCount})'),
+              _filterChip(context, _PropertyFilter.residential, 'Konut'),
+              _filterChip(context, _PropertyFilter.commercial, 'Ticari'),
+              _filterChip(context, _PropertyFilter.tourism, 'Turizm'),
+              _filterChip(context, _PropertyFilter.mega, 'Mega'),
+            ],
+          ),
+        );
+
+        Widget buildCard(RealEstateProperty prop) => _PropertyCard(
+              property: prop,
+              playerCash: manager.playerCash,
+              discountRate: discount,
+              rentBonusMultiplier: rentMult,
+              onTapDetail: () => _openPropertyDetailModal(context, prop.id),
+              onQuickBuy: () {
+                final res = manager.buyRealEstate(prop.id);
+                _showFeedback(context, res.message, res.success);
+              },
+            );
+
+        if (widget.embedded) {
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (discount > 0) ...[
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: app.positive.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      'İnşaat İndirimi: -%${(discount * 100).round()}',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: app.positive,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
+              summaryStrip,
+              const SizedBox(height: 10),
+              filterBar,
+              const SizedBox(height: 10),
+              if (items.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Center(
+                    child: Text(
+                      'Bu filtrede henüz mülk bulunmuyor.',
+                      style: TextStyle(color: cs.onSurfaceVariant),
+                    ),
+                  ),
+                )
+              else
+                ...items.map(
+                  (prop) => Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: buildCard(prop),
+                  ),
+                ),
+            ],
+          );
+        }
 
         return Column(
           children: [
@@ -138,54 +250,12 @@ class _RealEstateSheetState extends State<RealEstateSheet> {
             ),
 
             // 3'lü Özet Hap Şeridi
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18),
-              child: Row(
-                children: [
-                  _statPill(
-                    context,
-                    'PORTFÖY',
-                    Formatters.formatShort(manager.totalRealEstateValue),
-                    cs.onSurface,
-                  ),
-                  const SizedBox(width: 8),
-                  _statPill(
-                    context,
-                    'KİRA / SAAT',
-                    Formatters.formatShort(manager.totalRealEstateHourlyRent),
-                    app.positive,
-                  ),
-                  const SizedBox(width: 8),
-                  _statPill(
-                    context,
-                    'DOLULUK',
-                    '%${(re.averageOccupancy * 100).round()}',
-                    app.info,
-                  ),
-                ],
-              ),
-            ),
+            summaryStrip,
 
             const SizedBox(height: 10),
 
             // Kategori Filtre Çipleri
-            SizedBox(
-              height: 36,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 18),
-                children: [
-                  _filterChip(context, _PropertyFilter.all,
-                      'Tümü (${re.properties.length})'),
-                  _filterChip(context, _PropertyFilter.owned,
-                      'Mülklerim (${re.ownedPropertyTypeCount})'),
-                  _filterChip(context, _PropertyFilter.residential, 'Konut'),
-                  _filterChip(context, _PropertyFilter.commercial, 'Ticari'),
-                  _filterChip(context, _PropertyFilter.tourism, 'Turizm'),
-                  _filterChip(context, _PropertyFilter.mega, 'Mega'),
-                ],
-              ),
-            ),
+            filterBar,
 
             const SizedBox(height: 10),
 
@@ -205,21 +275,7 @@ class _RealEstateSheetState extends State<RealEstateSheet> {
                       padding: const EdgeInsets.fromLTRB(18, 2, 18, 48),
                       itemCount: items.length,
                       separatorBuilder: (_, __) => const SizedBox(height: 10),
-                      itemBuilder: (context, index) {
-                        final prop = items[index];
-                        return _PropertyCard(
-                          property: prop,
-                          playerCash: manager.playerCash,
-                          discountRate: discount,
-                          rentBonusMultiplier: rentMult,
-                          onTapDetail: () =>
-                              _openPropertyDetailModal(context, prop.id),
-                          onQuickBuy: () {
-                            final res = manager.buyRealEstate(prop.id);
-                            _showFeedback(context, res.message, res.success);
-                          },
-                        );
-                      },
+                      itemBuilder: (context, index) => buildCard(items[index]),
                     ),
             ),
           ],

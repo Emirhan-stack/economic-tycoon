@@ -77,12 +77,12 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
-  String get _tabTitle {
+  String _tabTitleFor(EconomyManager manager) {
     switch (_selectedTab) {
       case 0:
         return 'Piyasa';
       case 1:
-        return 'Galeri & Emlak';
+        return manager.isRealEstateNavMode ? 'Emlak' : 'Galeri';
       case 2:
         return '';
       case 3:
@@ -91,6 +91,46 @@ class _HomeScreenState extends State<HomeScreen> {
         return 'Profil';
       default:
         return 'Ekonomi';
+    }
+  }
+
+  Future<void> _toggleGalleryRealEstateMode(
+    EconomyManager manager, {
+    bool switchToTabIfNeeded = false,
+    bool showHintBanner = true,
+  }) async {
+    final firstTime = !manager.hasSeenGallerySwitchTutorial;
+    await manager.toggleGalleryRealEstateMode();
+    if (!mounted) return;
+    if (switchToTabIfNeeded && _selectedTab != 1) {
+      setState(() => _selectedTab = 1);
+    }
+    if (_scrollController.hasClients) {
+      _scrollController.animateTo(
+        0,
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOut,
+      );
+    }
+    if (firstTime) {
+      await manager.markGallerySwitchTutorialSeen();
+    }
+    if (!mounted) return;
+    if (showHintBanner && firstTime) {
+      final isRe = manager.isRealEstateNavMode;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 3),
+            content: Text(
+              isRe
+                  ? 'Emlak görünümüne geçildi • Galeriye dönmek için ikona basılı tut.'
+                  : 'Galeri görünümüne geçildi • Emlak için ikona basılı tut.',
+            ),
+          ),
+        );
     }
   }
 
@@ -139,7 +179,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
         return Scaffold(
           backgroundColor: cs.surface,
-          bottomNavigationBar: _buildMaterialBottomBar(context),
+          bottomNavigationBar: _buildMaterialBottomBar(context, manager),
           body: SafeArea(
             bottom: false,
             child: Stack(
@@ -238,6 +278,13 @@ class _HomeScreenState extends State<HomeScreen> {
                       app.info,
                     ),
                   ),
+                if (!manager.hasSeenGallerySwitchTutorial)
+                  Positioned(
+                    left: 12,
+                    right: 12,
+                    bottom: 8,
+                    child: _buildGallerySwitchTutorialCard(context, manager),
+                  ),
               ],
             ),
           ),
@@ -250,15 +297,16 @@ class _HomeScreenState extends State<HomeScreen> {
     final cs = context.colorScheme;
     final app = context.appColors;
     final running = manager.isRunning;
+    final title = _tabTitleFor(manager);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(14, 4, 14, 4),
       child: Row(
         children: [
-          if (_tabTitle.isNotEmpty)
+          if (title.isNotEmpty)
             Expanded(
               child: Text(
-                _tabTitle,
+                title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
@@ -855,169 +903,405 @@ class _HomeScreenState extends State<HomeScreen> {
     final cs = context.colorScheme;
     final app = context.appColors;
     final showroom = manager.clickerState.showroomState;
+    final isRealEstate = manager.isRealEstateNavMode;
 
-    return Column(
-      children: [
-        GestureDetector(
-          onTap: () => _openSheet(const AutoGallerySheet()),
-          child: Container(
-            padding: const EdgeInsets.all(13),
-            decoration: AppTheme.surfaceCard(
-              context,
-              radius: 16,
-              borderColor: app.info.withValues(alpha: 0.35),
-            ),
-            child: Row(
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 220),
+      switchInCurve: Curves.easeOut,
+      switchOutCurve: Curves.easeIn,
+      child: isRealEstate
+          ? Column(
+              key: const ValueKey('tab_emlak_mode'),
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: app.info.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(Icons.directions_car_filled_rounded,
-                      size: 22, color: app.info),
+                _buildGalleryModeSwitchBanner(
+                  context,
+                  manager,
+                  icon: Icons.real_estate_agent_rounded,
+                  accent: app.positive,
+                  title: 'Gayrimenkul Portföyü',
+                  subtitle: 'Basılı tut veya dokun: Oto Galeriye dön',
+                  switchLabel: 'Galeri',
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Oto Galeri & Showroom',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w700,
-                          color: cs.onSurface,
+                const SizedBox(height: 10),
+                const RealEstateSheet(embedded: true),
+              ],
+            )
+          : Column(
+              key: const ValueKey('tab_galeri_mode'),
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _buildGalleryModeSwitchBanner(
+                  context,
+                  manager,
+                  icon: Icons.directions_car_filled_rounded,
+                  accent: app.info,
+                  title: 'Oto Vitrin & Koleksiyon',
+                  subtitle: 'Basılı tut veya dokun: Gayrimenkule geç',
+                  switchLabel: 'Emlak',
+                ),
+                const SizedBox(height: 10),
+                if (showroom.displayedCars.isNotEmpty) ...[
+                  SizedBox(
+                    height: 118,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: showroom.displayedCars.length,
+                      separatorBuilder: (_, __) => const SizedBox(width: 10),
+                      itemBuilder: (ctx, i) {
+                        final car = showroom.displayedCars[i];
+                        return GestureDetector(
+                          onTap: () => _openSheet(const AutoGallerySheet()),
+                          child: Container(
+                            width: 164,
+                            decoration: AppTheme.surfaceCard(
+                              ctx,
+                              radius: 14,
+                              borderColor: app.info.withValues(alpha: 0.35),
+                            ),
+                            clipBehavior: Clip.antiAlias,
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                if (car.imageAsset != null)
+                                  Image.asset(
+                                    car.imageAsset!,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, __, ___) => Center(
+                                      child: Icon(car.carClass.icon,
+                                          color: app.info, size: 30),
+                                    ),
+                                  )
+                                else
+                                  Center(
+                                    child: Icon(car.carClass.icon,
+                                        color: app.info, size: 30),
+                                  ),
+                                DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                      colors: [
+                                        Colors.transparent,
+                                        Colors.black.withValues(alpha: 0.72),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                Positioned(
+                                  left: 8,
+                                  right: 8,
+                                  bottom: 6,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        car.name,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                      Text(
+                                        Formatters.formatShort(
+                                            car.currentMarketValue),
+                                        style: const TextStyle(
+                                          color: Colors.white70,
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                ],
+                GestureDetector(
+                  onTap: () => _openSheet(const AutoGallerySheet()),
+                  child: Container(
+                    padding: const EdgeInsets.all(13),
+                    decoration: AppTheme.surfaceCard(
+                      context,
+                      radius: 16,
+                      borderColor: app.info.withValues(alpha: 0.35),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: app.info.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Icon(Icons.directions_car_filled_rounded,
+                              size: 22, color: app.info),
                         ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'Vitrin: ${showroom.displayedCars.length} Araç • ${Formatters.formatShort(showroom.totalShowroomValue)}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                            fontSize: 11.5, color: cs.onSurfaceVariant),
-                      ),
-                    ],
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Oto Galeri & Showroom',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 14.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: cs.onSurface,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'Vitrin: ${showroom.displayedCars.length} • Garaj: ${showroom.inventoryCars.length} • ${Formatters.formatShort(showroom.totalShowroomValue)}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                    fontSize: 11.5, color: cs.onSurfaceVariant),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Icon(Icons.chevron_right_rounded,
+                            color: cs.onSurfaceVariant),
+                      ],
+                    ),
                   ),
                 ),
-                Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
+                const SizedBox(height: 10),
+                GestureDetector(
+                  onTap: () => _openSheet(const LuxuryCatalogModal()),
+                  child: Container(
+                    padding: const EdgeInsets.all(13),
+                    decoration: AppTheme.surfaceCard(
+                      context,
+                      radius: 16,
+                      borderColor: app.warning.withValues(alpha: 0.35),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: app.warning.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Icon(Icons.diamond_rounded,
+                              size: 22, color: app.warning),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Lüks Patron Varlıkları',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 14.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: cs.onSurface,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'Jet, Yat, Ada • ${manager.luxuryState.purchasedCount}/6 (${manager.luxuryState.totalPrestigeScore} Puan)',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                    fontSize: 11.5, color: cs.onSurfaceVariant),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Icon(Icons.chevron_right_rounded,
+                            color: cs.onSurfaceVariant),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+    );
+  }
+
+  Widget _buildGalleryModeSwitchBanner(
+    BuildContext context,
+    EconomyManager manager, {
+    required IconData icon,
+    required Color accent,
+    required String title,
+    required String subtitle,
+    required String switchLabel,
+  }) {
+    final cs = context.colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: AppTheme.surfaceCard(
+        context,
+        radius: 14,
+        borderColor: accent.withValues(alpha: 0.35),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, size: 18, color: accent),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: cs.onSurface,
+                  ),
+                ),
+                Text(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
               ],
             ),
           ),
-        ),
-        const SizedBox(height: 10),
-        GestureDetector(
-          onTap: () =>
-              _openSheet(const RealEstateSheet(), heightFactor: 0.96),
-          child: Container(
-            padding: const EdgeInsets.all(13),
-            decoration: AppTheme.surfaceCard(
-              context,
-              radius: 16,
-              borderColor: app.positive.withValues(alpha: 0.35),
+          const SizedBox(width: 8),
+          ActionChip(
+            avatar: Icon(Icons.swap_horiz_rounded, size: 15, color: accent),
+            label: Text(
+              switchLabel,
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+                color: cs.onSurface,
+              ),
             ),
-            child: Row(
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: app.positive.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(Icons.real_estate_agent_rounded,
-                      size: 22, color: app.positive),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Gayrimenkul Portföyü',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w700,
-                          color: cs.onSurface,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        '${manager.realEstateState.totalOwnedUnits} Mülk • ${Formatters.formatShort(manager.totalRealEstateHourlyRent)}/sa Kira',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                            fontSize: 11.5, color: cs.onSurfaceVariant),
-                      ),
-                    ],
-                  ),
-                ),
-                Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
-              ],
-            ),
+            visualDensity: VisualDensity.compact,
+            side: BorderSide(color: accent.withValues(alpha: 0.45)),
+            onPressed: () =>
+                _toggleGalleryRealEstateMode(manager, showHintBanner: false),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildGallerySwitchTutorialCard(
+      BuildContext context, EconomyManager manager) {
+    final cs = context.colorScheme;
+    final app = context.appColors;
+    final targetLabel = manager.isRealEstateNavMode ? 'Galeri' : 'Emlak';
+
+    return Material(
+      elevation: 6,
+      color: cs.surfaceContainerHigh,
+      borderRadius: BorderRadius.circular(18),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: cs.primary.withValues(alpha: 0.55),
+            width: 1.2,
           ),
         ),
-        const SizedBox(height: 10),
-        GestureDetector(
-          onTap: () => _openSheet(const LuxuryCatalogModal()),
-          child: Container(
-            padding: const EdgeInsets.all(13),
-            decoration: AppTheme.surfaceCard(
-              context,
-              radius: 16,
-              borderColor: app.warning.withValues(alpha: 0.35),
-            ),
-            child: Row(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
               children: [
                 Container(
-                  width: 40,
-                  height: 40,
+                  padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
-                    color: app.warning.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(12),
+                    color: cs.primary.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Icon(Icons.diamond_rounded,
-                      size: 22, color: app.warning),
+                  child: Icon(Icons.swap_horiz_rounded,
+                      size: 16, color: cs.primary),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 8),
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Lüks Patron Varlıkları',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w700,
-                          color: cs.onSurface,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'Jet, Yat, Ada • ${manager.luxuryState.purchasedCount}/6 (${manager.luxuryState.totalPrestigeScore} Puan)',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                            fontSize: 11.5, color: cs.onSurfaceVariant),
-                      ),
-                    ],
+                  child: Text(
+                    'İpucu: Galeri ⇄ Emlak Kısayolu',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                      color: cs.onSurface,
+                    ),
                   ),
                 ),
-                Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
+                IconButton(
+                  visualDensity: VisualDensity.compact,
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                  tooltip: 'Kapat',
+                  onPressed: () => manager.markGallerySwitchTutorialSeen(),
+                  icon: Icon(Icons.close_rounded,
+                      size: 18, color: cs.onSurfaceVariant),
+                ),
               ],
             ),
-          ),
+            const SizedBox(height: 4),
+            Text(
+              'Alt bardaki 2. sekmeye basılı tutarak Oto Vitrin ve Gayrimenkul arasında anında geçiş yapabilirsin.',
+              style: TextStyle(fontSize: 11.5, color: cs.onSurfaceVariant),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              alignment: WrapAlignment.end,
+              children: [
+                TextButton(
+                  onPressed: () => manager.markGallerySwitchTutorialSeen(),
+                  child: const Text('Anladım'),
+                ),
+                FilledButton.icon(
+                  onPressed: () => _toggleGalleryRealEstateMode(
+                    manager,
+                    switchToTabIfNeeded: true,
+                    showHintBanner: false,
+                  ),
+                  icon: Icon(Icons.touch_app_rounded,
+                      size: 15, color: cs.onPrimary),
+                  label: Text('Şimdi Dene ($targetLabel)'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: app.positive,
+                    foregroundColor: Colors.white,
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 
@@ -2506,8 +2790,45 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildMaterialBottomBar(BuildContext context) {
+  Widget _buildMaterialBottomBar(
+      BuildContext context, EconomyManager manager) {
     final cs = context.colorScheme;
+    final isRe = manager.isRealEstateNavMode;
+
+    final items = [
+      (
+        label: 'Piyasa',
+        icon: Icons.trending_up_rounded,
+        selectedIcon: Icons.trending_up_rounded,
+        hasSwapBadge: false,
+      ),
+      (
+        label: isRe ? 'Emlak' : 'Galeri',
+        icon: isRe ? Icons.real_estate_agent_outlined : Icons.diamond_outlined,
+        selectedIcon:
+            isRe ? Icons.real_estate_agent_rounded : Icons.diamond_rounded,
+        hasSwapBadge: true,
+      ),
+      (
+        label: 'Kazanç',
+        icon: Icons.touch_app_outlined,
+        selectedIcon: Icons.touch_app_rounded,
+        hasSwapBadge: false,
+      ),
+      (
+        label: 'İşletme',
+        icon: Icons.business_center_outlined,
+        selectedIcon: Icons.business_center_rounded,
+        hasSwapBadge: false,
+      ),
+      (
+        label: 'Profil',
+        icon: Icons.person_outline_rounded,
+        selectedIcon: Icons.person_rounded,
+        hasSwapBadge: false,
+      ),
+    ];
+
     return Container(
       decoration: BoxDecoration(
         color: cs.surfaceContainer,
@@ -2515,37 +2836,108 @@ class _HomeScreenState extends State<HomeScreen> {
           top: BorderSide(color: cs.outlineVariant, width: 0.8),
         ),
       ),
-      child: NavigationBar(
-        selectedIndex: _selectedTab,
-        onDestinationSelected: _switchTab,
-        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-        height: 72,
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.trending_up_rounded),
-            label: 'Piyasa',
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 72,
+          child: Row(
+            children: List.generate(items.length, (idx) {
+              final item = items[idx];
+              final selected = _selectedTab == idx;
+              return Expanded(
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: () {
+                      if (idx == 1 && _selectedTab == 1) {
+                        _toggleGalleryRealEstateMode(manager);
+                      } else {
+                        _switchTab(idx);
+                      }
+                    },
+                    onLongPress: idx == 1
+                        ? () => _toggleGalleryRealEstateMode(
+                              manager,
+                              switchToTabIfNeeded: true,
+                            )
+                        : null,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Stack(
+                          clipBehavior: Clip.none,
+                          alignment: Alignment.center,
+                          children: [
+                            AnimatedContainer(
+                              duration: const Duration(milliseconds: 180),
+                              width: 54,
+                              height: 30,
+                              decoration: BoxDecoration(
+                                color: selected
+                                    ? cs.secondaryContainer
+                                    : Colors.transparent,
+                                borderRadius: BorderRadius.circular(15),
+                              ),
+                              child: Icon(
+                                selected ? item.selectedIcon : item.icon,
+                                size: 22,
+                                color: selected
+                                    ? cs.onSecondaryContainer
+                                    : cs.onSurfaceVariant,
+                              ),
+                            ),
+                            if (item.hasSwapBadge)
+                              Positioned(
+                                top: -2,
+                                right: 2,
+                                child: Container(
+                                  width: 15,
+                                  height: 15,
+                                  decoration: BoxDecoration(
+                                    color: cs.primary,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: cs.surfaceContainer,
+                                      width: 1.2,
+                                    ),
+                                  ),
+                                  child: Icon(
+                                    Icons.swap_horiz_rounded,
+                                    size: 10,
+                                    color: cs.onPrimary,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 3),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 2),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              item.label,
+                              maxLines: 1,
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: selected
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                                color: selected
+                                    ? cs.onSurface
+                                    : cs.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            }),
           ),
-          NavigationDestination(
-            icon: Icon(Icons.diamond_outlined),
-            selectedIcon: Icon(Icons.diamond_rounded),
-            label: 'Galeri',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.touch_app_outlined),
-            selectedIcon: Icon(Icons.touch_app_rounded),
-            label: 'Kazanç',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.business_center_outlined),
-            selectedIcon: Icon(Icons.business_center_rounded),
-            label: 'İşletme',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline_rounded),
-            selectedIcon: Icon(Icons.person_rounded),
-            label: 'Profil',
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -2880,6 +3272,18 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     value: mgr.hapticEnabled,
                     onChanged: (val) => mgr.setHapticEnabled(val),
+                  ),
+                  const SizedBox(height: 6),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: () {
+                        mgr.resetGallerySwitchTutorial();
+                        Navigator.pop(ctx);
+                      },
+                      icon: const Icon(Icons.swap_horiz_rounded, size: 17),
+                      label: const Text('Galeri ⇄ Emlak İpucunu Göster'),
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Text(
