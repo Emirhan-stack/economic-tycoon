@@ -5,6 +5,7 @@ import 'package:economic_tycoon/models/bank_loan_models.dart';
 import 'package:economic_tycoon/models/daily_quest_models.dart';
 import 'package:economic_tycoon/models/real_estate_models.dart';
 import 'package:economic_tycoon/models/showroom_models.dart';
+import 'package:economic_tycoon/services/notification_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -267,5 +268,23 @@ void main() {
     expect(restored.playerCash, closeTo(777500.0, 0.01));
     expect(restored.playerName, 'Kaan');
     expect(restored.holdingName, 'Kaan Ventures');
+  });
+
+  test('Notification toggle and sound option persist across updates', () async {
+    final manager = EconomyManager();
+    addTearDown(manager.dispose);
+
+    expect(manager.notificationsEnabled, isTrue);
+    expect(manager.notificationSound, NotificationSoundOption.vaultChime);
+
+    await manager.setNotificationsEnabled(false);
+    await manager.setNotificationSound(NotificationSoundOption.vipBell);
+
+    expect(manager.notificationsEnabled, isFalse);
+    expect(manager.notificationSound, NotificationSoundOption.vipBell);
+
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getBool('economic_tycoon_notifications_enabled'), isFalse);
+    expect(prefs.getString('economic_tycoon_notification_sound'), 'vip_bell');
   });
 }

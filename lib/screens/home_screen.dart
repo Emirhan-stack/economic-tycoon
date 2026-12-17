@@ -7,6 +7,7 @@ import '../models/asset_type.dart';
 import '../models/business_models.dart';
 import '../models/market_news_event.dart';
 import '../models/wealth_level.dart';
+import '../services/notification_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
 import '../widgets/asset_row_card.dart';
@@ -4050,16 +4051,6 @@ class SettingsSheet extends StatelessWidget {
                       ],
                     ),
                   ),
-                  FilledButton.tonalIcon(
-                    onPressed: () async {
-                      await mgr.saveGame();
-                      if (context.mounted) {
-                        _showSnack(context, 'Oyun kaydedildi.');
-                      }
-                    },
-                    icon: const Icon(Icons.save_rounded, size: 16),
-                    label: const Text('Kaydet'),
-                  ),
                 ],
               ),
               const SizedBox(height: 16),
@@ -4137,6 +4128,108 @@ class SettingsSheet extends StatelessWidget {
                       ),
                       value: mgr.hapticEnabled,
                       onChanged: (val) => mgr.setHapticEnabled(val),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+
+              // 2. Bildirimler & Bildirim Sesi
+              _sectionTitle(context, 'BİLDİRİMLER & SES'),
+              const SizedBox(height: 6),
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: AppTheme.surfaceCard(context, radius: 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SwitchListTile.adaptive(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        'Oyun Bildirimleri',
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w600,
+                          color: cs.onSurface,
+                        ),
+                      ),
+                      subtitle: Text(
+                        'İnşaat, restorasyon, kasa ve günlük seri hatırlatıcıları',
+                        style: TextStyle(
+                            fontSize: 11.5, color: cs.onSurfaceVariant),
+                      ),
+                      value: mgr.notificationsEnabled,
+                      onChanged: (val) => mgr.setNotificationsEnabled(val),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Bildirim Sesi (Android & iOS)',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: cs.onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      width: double.infinity,
+                      child: SegmentedButton<NotificationSoundOption>(
+                        showSelectedIcon: false,
+                        segments: const [
+                          ButtonSegment<NotificationSoundOption>(
+                            value: NotificationSoundOption.vaultChime,
+                            icon: Icon(Icons.savings_rounded, size: 15),
+                            label: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text('Kasa Çanı'),
+                            ),
+                          ),
+                          ButtonSegment<NotificationSoundOption>(
+                            value: NotificationSoundOption.vipBell,
+                            icon: Icon(Icons.notifications_active_rounded,
+                                size: 15),
+                            label: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text('VIP Zil'),
+                            ),
+                          ),
+                          ButtonSegment<NotificationSoundOption>(
+                            value: NotificationSoundOption.systemDefault,
+                            icon: Icon(Icons.tune_rounded, size: 15),
+                            label: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text('Sistem'),
+                            ),
+                          ),
+                        ],
+                        selected: {mgr.notificationSound},
+                        onSelectionChanged: mgr.notificationsEnabled
+                            ? (sel) {
+                                if (sel.isNotEmpty) {
+                                  mgr.setNotificationSound(sel.first);
+                                }
+                              }
+                            : null,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: mgr.notificationsEnabled
+                            ? () async {
+                                await mgr.sendTestNotification();
+                                if (context.mounted) {
+                                  _showSnack(
+                                    context,
+                                    'Test bildirimi gönderildi (${mgr.notificationSound.label}).',
+                                  );
+                                }
+                              }
+                            : null,
+                        icon: const Icon(Icons.campaign_rounded, size: 17),
+                        label: const Text('Test Bildirimi Gönder'),
+                      ),
                     ),
                   ],
                 ),

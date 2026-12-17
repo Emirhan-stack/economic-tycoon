@@ -4,12 +4,14 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'engines/economy_manager.dart';
 import 'screens/splash_onboarding_screens.dart';
+import 'services/notification_service.dart';
 import 'theme/app_theme.dart';
 
 void main() {
   runZonedGuarded(
     () {
       WidgetsFlutterBinding.ensureInitialized();
+      unawaited(NotificationService.init());
       SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
       SystemChrome.setSystemUIChangeCallback((systemOverlaysAreVisible) async {
         if (systemOverlaysAreVisible) {

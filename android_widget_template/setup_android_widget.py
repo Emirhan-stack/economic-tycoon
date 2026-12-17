@@ -3,10 +3,12 @@ import re
 import shutil
 
 
-PROGUARD_RULES = """# Economic Tycoon & home_widget R8/ProGuard rules
+PROGUARD_RULES = """# Economic Tycoon, home_widget & flutter_local_notifications R8/ProGuard rules
 -dontwarn com.google.android.play.core.**
 -keep class es.antonborri.home_widget.** { *; }
 -dontwarn es.antonborri.home_widget.**
+-keep class com.dexterous.** { *; }
+-dontwarn com.dexterous.**
 -keep class androidx.work.** { *; }
 -dontwarn androidx.work.**
 -keep class com.economic.tycoon.** { *; }
@@ -50,7 +52,34 @@ def configure_proguard(android_app_dir: pathlib.Path) -> None:
                 text,
                 count=1,
             )
-            kts.write_text(text, encoding="utf-8")
+        if "isCoreLibraryDesugaringEnabled" not in text:
+            text = re.sub(
+                r"(compileOptions\s*\{)",
+                r"\1\n        isCoreLibraryDesugaringEnabled = true",
+                text,
+                count=1,
+            )
+        if "multiDexEnabled" not in text:
+            text = re.sub(
+                r"(defaultConfig\s*\{)",
+                r"\1\n        multiDexEnabled = true",
+                text,
+                count=1,
+            )
+        if "desugar_jdk_libs" not in text:
+            if re.search(r"\bdependencies\s*\{", text):
+                text = re.sub(
+                    r"(dependencies\s*\{)",
+                    r'\1\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")',
+                    text,
+                    count=1,
+                )
+            else:
+                text = (
+                    text.rstrip()
+                    + '\n\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\n}\n'
+                )
+        kts.write_text(text, encoding="utf-8")
         return
 
     groovy = android_app_dir / "build.gradle"
@@ -63,7 +92,34 @@ def configure_proguard(android_app_dir: pathlib.Path) -> None:
                 text,
                 count=1,
             )
-            groovy.write_text(text, encoding="utf-8")
+        if "coreLibraryDesugaringEnabled" not in text:
+            text = re.sub(
+                r"(compileOptions\s*\{)",
+                r"\1\n        coreLibraryDesugaringEnabled true",
+                text,
+                count=1,
+            )
+        if "multiDexEnabled" not in text:
+            text = re.sub(
+                r"(defaultConfig\s*\{)",
+                r"\1\n        multiDexEnabled true",
+                text,
+                count=1,
+            )
+        if "desugar_jdk_libs" not in text:
+            if re.search(r"\bdependencies\s*\{", text):
+                text = re.sub(
+                    r"(dependencies\s*\{)",
+                    r"\1\n    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'",
+                    text,
+                    count=1,
+                )
+            else:
+                text = (
+                    text.rstrip()
+                    + "\n\ndependencies {\n    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'\n}\n"
+                )
+        groovy.write_text(text, encoding="utf-8")
 
 
 def main() -> None:
@@ -112,6 +168,21 @@ def main() -> None:
         if count > 0:
             manifest = updated_manifest
             manifest_changed = True
+
+    required_permissions = [
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.VIBRATE",
+    ]
+    missing_perms = [
+        f'    <uses-permission android:name="{perm}" />'
+        for perm in required_permissions
+        if perm not in manifest
+    ]
+    if missing_perms:
+        perm_block = "\n".join(missing_perms) + "\n    <application"
+        manifest = manifest.replace("<application", perm_block, 1)
+        manifest_changed = True
 
     if "TycoonHomeWidgetProvider" not in manifest:
         receiver_xml = (

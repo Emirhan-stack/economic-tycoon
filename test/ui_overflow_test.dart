@@ -353,6 +353,8 @@ void main() {
         await tester.pump();
         expect(tester.takeException(), isNull);
         expect(find.text('Ayarlar & Sistem'), findsOneWidget);
+        expect(find.text('BİLDİRİMLER & SES'), findsOneWidget);
+        expect(find.text('Test Bildirimi Gönder'), findsOneWidget);
         expect(find.text('Yedeği Kopyala'), findsOneWidget);
       }
 
