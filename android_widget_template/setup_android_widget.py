@@ -1,6 +1,68 @@
+import math
 import pathlib
 import re
 import shutil
+import struct
+import wave
+
+
+KEEP_NOTIFICATIONS_XML = """<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@raw/sfx_*" />
+"""
+
+
+def _write_chime_wav(path: pathlib.Path, notes: list[tuple[float, float]]) -> None:
+    sr = 22050
+    dur = sum(d for _, d in notes)
+    n_samples = int(sr * dur) + int(sr * 0.25)
+    buf = [0.0] * n_samples
+    t_offset = 0.0
+    for freq, d in notes:
+        start = int(t_offset * sr)
+        length = int((d + 0.22) * sr)
+        for i in range(length):
+            if start + i >= n_samples:
+                break
+            t = i / sr
+            env = min(1.0, t / 0.012) * math.exp(-t * 6.5)
+            val = (
+                math.sin(2 * math.pi * freq * t) * 0.72
+                + math.sin(4 * math.pi * freq * t) * 0.22
+            ) * env
+            buf[start + i] += val
+        t_offset += d
+    peak = max((abs(x) for x in buf), default=1.0)
+    scale = 26000.0 / max(1.0, peak)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with wave.open(str(path), "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(sr)
+        frames = b"".join(
+            struct.pack("<h", max(-32767, min(32767, int(x * scale)))) for x in buf
+        )
+        wf.writeframes(frames)
+
+
+def ensure_notification_resources(res_dst: pathlib.Path) -> None:
+    raw_dir = res_dst / "raw"
+    vault_wav = raw_dir / "sfx_vault_chime.wav"
+    vip_wav = raw_dir / "sfx_vip_bell.wav"
+    if not vault_wav.exists() or vault_wav.stat().st_size == 0:
+        _write_chime_wav(
+            vault_wav,
+            [(523.25, 0.11), (659.25, 0.11), (783.99, 0.18), (1046.50, 0.32)],
+        )
+    if not vip_wav.exists() or vip_wav.stat().st_size == 0:
+        _write_chime_wav(
+            vip_wav,
+            [(659.25, 0.14), (987.77, 0.20), (1318.51, 0.38)],
+        )
+    keep_xml = res_dst / "xml" / "keep_notifications.xml"
+    keep_xml.parent.mkdir(parents=True, exist_ok=True)
+    if not keep_xml.exists():
+        keep_xml.write_text(KEEP_NOTIFICATIONS_XML, encoding="utf-8")
 
 
 PROGUARD_RULES = """# Economic Tycoon, home_widget & flutter_local_notifications R8/ProGuard rules
@@ -153,6 +215,7 @@ def main() -> None:
             target = res_dst / rel
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(item, target)
+    ensure_notification_resources(res_dst)
 
     manifest_path = android_app / "AndroidManifest.xml"
     manifest = manifest_path.read_text(encoding="utf-8")
