@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../engines/economy_engine.dart';
 import '../engines/economy_manager.dart';
@@ -445,7 +446,6 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (_, liveWorth, __) {
         final lvl = manager.wealthLevel;
         final lvlColor = app.adaptiveAccent(lvl.themeAccentColor, brightness);
-        final prog = lvl.progress(liveWorth);
         final remaining = lvl.remaining(liveWorth);
 
         return Material(

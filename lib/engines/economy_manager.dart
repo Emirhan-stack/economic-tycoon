@@ -727,18 +727,6 @@ class EconomyManager extends ChangeNotifier {
     updateNetWorth();
     saveGame();
 
-    final remSecs = b.remainingUpgradeSeconds().round();
-    if (_notificationsEnabled && remSecs >= 5) {
-      unawaited(NotificationService.schedule(
-        id: NotificationService.idUpgradeComplete,
-        title: '${b.name} Tamamlandı!',
-        body: 'Sv.$nextLvl inşaatı bitti, saatlik gelirin arttı.',
-        delay: Duration(seconds: remSecs),
-        enabled: _notificationsEnabled,
-        sound: _notificationSound,
-      ));
-    }
-
     postTransactionBadge(
       title: 'Tıklama Gücü +$allowedCount',
       amount: cost,
@@ -765,18 +753,6 @@ class EconomyManager extends ChangeNotifier {
     clickerState.upgradeClick(count: allowedCount);
     updateNetWorth();
     saveGame();
-
-    final remSecs = b.remainingUpgradeSeconds().round();
-    if (_notificationsEnabled && remSecs >= 5) {
-      unawaited(NotificationService.schedule(
-        id: NotificationService.idUpgradeComplete,
-        title: '${b.name} Tamamlandı!',
-        body: 'Sv.$nextLvl inşaatı bitti, saatlik gelirin arttı.',
-        delay: Duration(seconds: remSecs),
-        enabled: _notificationsEnabled,
-        sound: _notificationSound,
-      ));
-    }
 
     postTransactionBadge(
       title: 'Maks Tıklama +$allowedCount',
@@ -932,16 +908,6 @@ class EconomyManager extends ChangeNotifier {
     clickerState.selectBranch(id, branchName);
     updateNetWorth();
     saveGame();
-    if (_notificationsEnabled) {
-      unawaited(NotificationService.schedule(
-        id: NotificationService.idDailyStreakReminder,
-        title: 'Günlük Giriş Ödülü Hazır!',
-        body: 'Serini bozmadan ${reward.day + 1}. gün bonusunu al.',
-        delay: const Duration(hours: 24),
-        enabled: _notificationsEnabled,
-        sound: _notificationSound,
-      ));
-    }
     notifyListeners();
   }
 
@@ -958,18 +924,6 @@ class EconomyManager extends ChangeNotifier {
     item.isPurchased = true;
     updateNetWorth();
     saveGame();
-
-    final remSecs = b.remainingUpgradeSeconds().round();
-    if (_notificationsEnabled && remSecs >= 5) {
-      unawaited(NotificationService.schedule(
-        id: NotificationService.idUpgradeComplete,
-        title: '${b.name} Tamamlandı!',
-        body: 'Sv.$nextLvl inşaatı bitti, saatlik gelirin arttı.',
-        delay: Duration(seconds: remSecs),
-        enabled: _notificationsEnabled,
-        sound: _notificationSound,
-      ));
-    }
 
     postTransactionBadge(
       title: item.name,
@@ -1007,17 +961,6 @@ class EconomyManager extends ChangeNotifier {
     if (didAny) {
       updateNetWorth();
       saveGame();
-      final remRestore = car.remainingRestoreSeconds().round();
-      if (_notificationsEnabled && remRestore >= 5) {
-        unawaited(NotificationService.schedule(
-          id: NotificationService.idRestorationComplete,
-          title: 'Restorasyon Hazır: ${car.name}',
-          body: 'Aracın kusursuz hale geldi! Vitrine koyup kârla satabilirsin.',
-          delay: Duration(seconds: remRestore),
-          enabled: _notificationsEnabled,
-          sound: _notificationSound,
-        ));
-      }
       notifyListeners();
     }
     return didAny;
@@ -1073,16 +1016,6 @@ class EconomyManager extends ChangeNotifier {
     clickerState.showroomState.activeVIPOffer = null;
     updateNetWorth();
     saveGame();
-    if (_notificationsEnabled) {
-      unawaited(NotificationService.schedule(
-        id: NotificationService.idDailyStreakReminder,
-        title: 'Günlük Giriş Ödülü Hazır!',
-        body: 'Serini bozmadan ${reward.day + 1}. gün bonusunu al.',
-        delay: const Duration(hours: 24),
-        enabled: _notificationsEnabled,
-        sound: _notificationSound,
-      ));
-    }
     notifyListeners();
   }
 
@@ -1182,16 +1115,6 @@ class EconomyManager extends ChangeNotifier {
     clickerState.showroomState.inventoryCars.add(car);
     updateNetWorth();
     saveGame();
-    if (_notificationsEnabled) {
-      unawaited(NotificationService.schedule(
-        id: NotificationService.idDailyStreakReminder,
-        title: 'Günlük Giriş Ödülü Hazır!',
-        body: 'Serini bozmadan ${reward.day + 1}. gün bonusunu al.',
-        delay: const Duration(hours: 24),
-        enabled: _notificationsEnabled,
-        sound: _notificationSound,
-      ));
-    }
     notifyListeners();
   }
 
@@ -1252,16 +1175,6 @@ class EconomyManager extends ChangeNotifier {
     slot.isUnlocked = true;
     updateNetWorth();
     saveGame();
-    if (_notificationsEnabled) {
-      unawaited(NotificationService.schedule(
-        id: NotificationService.idDailyStreakReminder,
-        title: 'Günlük Giriş Ödülü Hazır!',
-        body: 'Serini bozmadan ${reward.day + 1}. gün bonusunu al.',
-        delay: const Duration(hours: 24),
-        enabled: _notificationsEnabled,
-        sound: _notificationSound,
-      ));
-    }
     notifyListeners();
   }
 
@@ -1276,16 +1189,6 @@ class EconomyManager extends ChangeNotifier {
     refreshAuctionMarket();
     updateNetWorth();
     saveGame();
-    if (_notificationsEnabled) {
-      unawaited(NotificationService.schedule(
-        id: NotificationService.idDailyStreakReminder,
-        title: 'Günlük Giriş Ödülü Hazır!',
-        body: 'Serini bozmadan ${reward.day + 1}. gün bonusunu al.',
-        delay: const Duration(hours: 24),
-        enabled: _notificationsEnabled,
-        sound: _notificationSound,
-      ));
-    }
     notifyListeners();
   }
 
@@ -1406,17 +1309,6 @@ class EconomyManager extends ChangeNotifier {
       playerCash = res.updatedCash;
       updateNetWorth();
       saveGame();
-      final remRestore = car.remainingRestoreSeconds().round();
-      if (_notificationsEnabled && remRestore >= 5) {
-        unawaited(NotificationService.schedule(
-          id: NotificationService.idRestorationComplete,
-          title: 'Restorasyon Hazır: ${car.name}',
-          body: 'Aracın kusursuz hale geldi! Vitrine koyup kârla satabilirsin.',
-          delay: Duration(seconds: remRestore),
-          enabled: _notificationsEnabled,
-          sound: _notificationSound,
-        ));
-      }
       notifyListeners();
     }
     return (success: res.success, message: res.message);
@@ -1468,16 +1360,6 @@ class EconomyManager extends ChangeNotifier {
     playerCash = res.updatedCash;
     updateNetWorth();
     saveGame();
-    if (_notificationsEnabled) {
-      unawaited(NotificationService.schedule(
-        id: NotificationService.idDailyStreakReminder,
-        title: 'Günlük Giriş Ödülü Hazır!',
-        body: 'Serini bozmadan ${reward.day + 1}. gün bonusunu al.',
-        delay: const Duration(hours: 24),
-        enabled: _notificationsEnabled,
-        sound: _notificationSound,
-      ));
-    }
     notifyListeners();
     return true;
   }
@@ -1535,16 +1417,6 @@ class EconomyManager extends ChangeNotifier {
     _notifyDailyQuestChanged();
     updateNetWorth();
     saveGame();
-    if (_notificationsEnabled) {
-      unawaited(NotificationService.schedule(
-        id: NotificationService.idDailyStreakReminder,
-        title: 'Günlük Giriş Ödülü Hazır!',
-        body: 'Serini bozmadan ${reward.day + 1}. gün bonusunu al.',
-        delay: const Duration(hours: 24),
-        enabled: _notificationsEnabled,
-        sound: _notificationSound,
-      ));
-    }
     notifyListeners();
     return true;
   }
@@ -1590,16 +1462,6 @@ class EconomyManager extends ChangeNotifier {
     hapticHeavy();
     updateNetWorth();
     saveGame();
-    if (_notificationsEnabled) {
-      unawaited(NotificationService.schedule(
-        id: NotificationService.idDailyStreakReminder,
-        title: 'Günlük Giriş Ödülü Hazır!',
-        body: 'Serini bozmadan ${reward.day + 1}. gün bonusunu al.',
-        delay: const Duration(hours: 24),
-        enabled: _notificationsEnabled,
-        sound: _notificationSound,
-      ));
-    }
     notifyListeners();
     return (
       success: true,
@@ -1635,16 +1497,6 @@ class EconomyManager extends ChangeNotifier {
     hapticMedium();
     updateNetWorth();
     saveGame();
-    if (_notificationsEnabled) {
-      unawaited(NotificationService.schedule(
-        id: NotificationService.idDailyStreakReminder,
-        title: 'Günlük Giriş Ödülü Hazır!',
-        body: 'Serini bozmadan ${reward.day + 1}. gün bonusunu al.',
-        delay: const Duration(hours: 24),
-        enabled: _notificationsEnabled,
-        sound: _notificationSound,
-      ));
-    }
     notifyListeners();
     return (success: true, message: res.message);
   }
@@ -1671,16 +1523,6 @@ class EconomyManager extends ChangeNotifier {
     hapticMedium();
     updateNetWorth();
     saveGame();
-    if (_notificationsEnabled) {
-      unawaited(NotificationService.schedule(
-        id: NotificationService.idDailyStreakReminder,
-        title: 'Günlük Giriş Ödülü Hazır!',
-        body: 'Serini bozmadan ${reward.day + 1}. gün bonusunu al.',
-        delay: const Duration(hours: 24),
-        enabled: _notificationsEnabled,
-        sound: _notificationSound,
-      ));
-    }
     notifyListeners();
     return (success: true, message: res.message);
   }
@@ -1711,16 +1553,6 @@ class EconomyManager extends ChangeNotifier {
     hapticMedium();
     updateNetWorth();
     saveGame();
-    if (_notificationsEnabled) {
-      unawaited(NotificationService.schedule(
-        id: NotificationService.idDailyStreakReminder,
-        title: 'Günlük Giriş Ödülü Hazır!',
-        body: 'Serini bozmadan ${reward.day + 1}. gün bonusunu al.',
-        delay: const Duration(hours: 24),
-        enabled: _notificationsEnabled,
-        sound: _notificationSound,
-      ));
-    }
     notifyListeners();
     return (success: true, message: res.message);
   }
@@ -1763,16 +1595,6 @@ class EconomyManager extends ChangeNotifier {
     }
     updateNetWorth();
     saveGame();
-    if (_notificationsEnabled) {
-      unawaited(NotificationService.schedule(
-        id: NotificationService.idDailyStreakReminder,
-        title: 'Günlük Giriş Ödülü Hazır!',
-        body: 'Serini bozmadan ${reward.day + 1}. gün bonusunu al.',
-        delay: const Duration(hours: 24),
-        enabled: _notificationsEnabled,
-        sound: _notificationSound,
-      ));
-    }
     notifyListeners();
     return res;
   }
@@ -1805,16 +1627,6 @@ class EconomyManager extends ChangeNotifier {
     }
     updateNetWorth();
     saveGame();
-    if (_notificationsEnabled) {
-      unawaited(NotificationService.schedule(
-        id: NotificationService.idDailyStreakReminder,
-        title: 'Günlük Giriş Ödülü Hazır!',
-        body: 'Serini bozmadan ${reward.day + 1}. gün bonusunu al.',
-        delay: const Duration(hours: 24),
-        enabled: _notificationsEnabled,
-        sound: _notificationSound,
-      ));
-    }
     notifyListeners();
     return res;
   }
@@ -1827,16 +1639,6 @@ class EconomyManager extends ChangeNotifier {
     pendingOfflineReport = null;
     updateNetWorth();
     saveGame();
-    if (_notificationsEnabled) {
-      unawaited(NotificationService.schedule(
-        id: NotificationService.idDailyStreakReminder,
-        title: 'Günlük Giriş Ödülü Hazır!',
-        body: 'Serini bozmadan ${reward.day + 1}. gün bonusunu al.',
-        delay: const Duration(hours: 24),
-        enabled: _notificationsEnabled,
-        sound: _notificationSound,
-      ));
-    }
     notifyListeners();
   }
 
