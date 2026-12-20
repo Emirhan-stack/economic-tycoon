@@ -65,6 +65,40 @@ def ensure_notification_resources(res_dst: pathlib.Path) -> None:
         keep_xml.write_text(KEEP_NOTIFICATIONS_XML, encoding="utf-8")
 
 
+def ensure_launcher_icons(root: pathlib.Path, res_dst: pathlib.Path) -> None:
+    # Remove any default adaptive XML wrapper that could override mipmap PNGs
+    anydpi_dir = res_dst / "mipmap-anydpi-v26"
+    for xml_name in ("ic_launcher.xml", "ic_launcher_round.xml"):
+        p = anydpi_dir / xml_name
+        if p.exists():
+            p.unlink()
+
+    logo_path = root / "assets" / "images" / "logo.png"
+    sizes = {
+        "mipmap-mdpi": 48,
+        "mipmap-hdpi": 72,
+        "mipmap-xhdpi": 96,
+        "mipmap-xxhdpi": 144,
+        "mipmap-xxxhdpi": 192,
+    }
+    missing = [
+        (folder, px)
+        for folder, px in sizes.items()
+        if not (res_dst / folder / "ic_launcher.png").exists()
+    ]
+    if missing and logo_path.exists():
+        try:
+            from PIL import Image  # type: ignore
+
+            img = Image.open(logo_path).convert("RGBA")
+            for folder, px in missing:
+                out_dir = res_dst / folder
+                out_dir.mkdir(parents=True, exist_ok=True)
+                img.resize((px, px), Image.LANCZOS).save(out_dir / "ic_launcher.png")
+        except Exception:
+            pass
+
+
 PROGUARD_RULES = """# Economic Tycoon, home_widget & flutter_local_notifications R8/ProGuard rules
 -dontwarn com.google.android.play.core.**
 -keep class es.antonborri.home_widget.** { *; }
@@ -216,6 +250,7 @@ def main() -> None:
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(item, target)
     ensure_notification_resources(res_dst)
+    ensure_launcher_icons(root, res_dst)
 
     manifest_path = android_app / "AndroidManifest.xml"
     manifest = manifest_path.read_text(encoding="utf-8")
@@ -225,6 +260,17 @@ def main() -> None:
         updated_manifest, count = re.subn(
             r"<application\b",
             '<application\n        android:appCategory="game"',
+            manifest,
+            count=1,
+        )
+        if count > 0:
+            manifest = updated_manifest
+            manifest_changed = True
+
+    if "android:roundIcon=" not in manifest:
+        updated_manifest, count = re.subn(
+            r"<application\b",
+            '<application\n        android:roundIcon="@mipmap/ic_launcher"',
             manifest,
             count=1,
         )

@@ -601,7 +601,14 @@ class ShowroomState {
       45,
       'assets/images/car_eko_hothatch.png'
     ),
-    ('Toyato Korola 1.6', 'Toyato', CarClass.economy, 460000.0, 30, null),
+    (
+      'Toyato Korola 1.6',
+      'Toyato',
+      CarClass.economy,
+      460000.0,
+      30,
+      'assets/images/car_eko_sedan.png'
+    ),
 
     // Elektrikli & Fütüristik (3)
     (
@@ -639,7 +646,14 @@ class ShowroomState {
       'assets/images/car_suv_atlas.png'
     ),
     ('Jeeb Wranglar Rubi', 'Jeeb', CarClass.suv4x4, 2450000.0, 76, null),
-    ('Marcedes G-Klas 63', 'Marcedes', CarClass.suv4x4, 3400000.0, 92, null),
+    (
+      'Marcedes G-Klas 63',
+      'Marcedes',
+      CarClass.suv4x4,
+      3400000.0,
+      92,
+      'assets/images/car_suv_gklas.png'
+    ),
 
     // Klasik Retro (3)
     (
@@ -676,7 +690,14 @@ class ShowroomState {
       96,
       'assets/images/car_jdm_kurogane.png'
     ),
-    ('Toyato Supre MK4', 'Toyato', CarClass.jdmStreet, 2850000.0, 82, null),
+    (
+      'Toyato Supre MK4',
+      'Toyato',
+      CarClass.jdmStreet,
+      2850000.0,
+      82,
+      'assets/images/car_jdm_supre.png'
+    ),
     ('Mazdo RX-7 Spirit', 'Mazdo', CarClass.jdmStreet, 4400000.0, 108, null),
   ];
 
@@ -689,7 +710,7 @@ class ShowroomState {
       CarClass.ultraLuxury,
       9500000.0,
       135,
-      null
+      'assets/images/car_lux_phantom.png'
     ),
     (
       'Marcedes Maybak S680',
