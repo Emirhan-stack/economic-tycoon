@@ -137,8 +137,12 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _switchTab(int index) {
-    context.read<EconomyManager>().hapticSelection();
+    final mgr = context.read<EconomyManager>();
+    mgr.hapticSelection();
     setState(() => _selectedTab = index);
+    if (index == 3 && mgr.starterTutorialStep == 3) {
+      mgr.completeStarterTutorialHoldingStep();
+    }
     if (_scrollController.hasClients) {
       _scrollController.animateTo(
         0,
@@ -280,12 +284,12 @@ class _HomeScreenState extends State<HomeScreen> {
                       app.info,
                     ),
                   ),
-                if (!manager.hasSeenGallerySwitchTutorial)
+                if (manager.isStarterTutorialActive)
                   Positioned(
                     left: 12,
                     right: 12,
                     bottom: 8,
-                    child: _buildGallerySwitchTutorialCard(context, manager),
+                    child: _buildStarterTutorialCard(context, manager),
                   ),
               ],
             ),
@@ -1080,58 +1084,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 10),
-                GestureDetector(
-                  onTap: () => _openSheet(const LuxuryCatalogModal()),
-                  child: Container(
-                    padding: const EdgeInsets.all(13),
-                    decoration: AppTheme.surfaceCard(
-                      context,
-                      radius: 16,
-                      borderColor: app.warning.withValues(alpha: 0.35),
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: app.warning.withValues(alpha: 0.14),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Icon(Icons.diamond_rounded,
-                              size: 22, color: app.warning),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Lüks Patron Varlıkları',
-                                maxLines: 2,
-                                style: TextStyle(
-                                  fontSize: 14.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: cs.onSurface,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                'Jet, Yat, Ada • ${manager.luxuryState.purchasedCount}/6 (${manager.luxuryState.totalPrestigeScore} Puan)',
-                                maxLines: 2,
-                                style: TextStyle(
-                                    fontSize: 11.5, color: cs.onSurfaceVariant),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Icon(Icons.chevron_right_rounded,
-                            color: cs.onSurfaceVariant),
-                      ],
-                    ),
-                  ),
-                ),
               ],
             ),
     );
@@ -1203,20 +1155,69 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildGallerySwitchTutorialCard(
+  Widget _buildStarterTutorialCard(
       BuildContext context, EconomyManager manager) {
     final cs = context.colorScheme;
     final app = context.appColors;
+    final step = manager.starterTutorialStep;
     final targetLabel = manager.isRealEstateNavMode ? 'Galeri' : 'Emlak';
+
+    late final IconData icon;
+    late final String title;
+    late final String desc;
+    late final String rewardTag;
+    late final String actionLabel;
+    late final VoidCallback onAction;
+
+    switch (step) {
+      case 0:
+        icon = Icons.touch_app_rounded;
+        title =
+            'Rehber 1/4: Kazanç (${manager.starterTutorialTapProgress}/5)';
+        desc = 'Dokun & Kazan terminaline 5 kez dokun, ilk sermayeni kap.';
+        rewardTag = '+₺500';
+        actionLabel = "Kazanç'a Git";
+        onAction = () => _switchTab(2);
+        break;
+      case 1:
+        icon = Icons.trending_up_rounded;
+        title = 'Rehber 2/4: Piyasa Yatırımı';
+        desc = 'Piyasa sekmesinden herhangi bir döviz, hisse veya fon al.';
+        rewardTag = '+₺1.000';
+        actionLabel = "Piyasa'ya Git";
+        onAction = () => _switchTab(0);
+        break;
+      case 2:
+        icon = Icons.swap_horiz_rounded;
+        title = 'Rehber 3/4: Galeri ⇄ Emlak';
+        desc =
+            'Alt bardaki 2. sekmeye uzun basarak Oto Vitrin ve Emlak arasında geç.';
+        rewardTag = 'Kısayol';
+        actionLabel = 'Şimdi Dene ($targetLabel)';
+        onAction = () => _toggleGalleryRealEstateMode(
+              manager,
+              switchToTabIfNeeded: true,
+              showHintBanner: false,
+            );
+        break;
+      default:
+        icon = Icons.business_center_rounded;
+        title = 'Rehber 4/4: Holding Kur';
+        desc = 'İşletme sekmesini açarak şirketlerini keşfet ve ödülünü al.';
+        rewardTag = '+₺10.000';
+        actionLabel = "İşletme'yi Aç";
+        onAction = () => _switchTab(3);
+        break;
+    }
 
     return Material(
       elevation: 6,
       color: cs.surfaceContainerHigh,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(16),
       child: Container(
-        padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+        padding: const EdgeInsets.fromLTRB(12, 9, 8, 9),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: cs.primary.withValues(alpha: 0.55),
             width: 1.2,
@@ -1229,67 +1230,96 @@ class _HomeScreenState extends State<HomeScreen> {
             Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.all(6),
+                  padding: const EdgeInsets.all(5),
                   decoration: BoxDecoration(
                     color: cs.primary.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(9),
                   ),
-                  child: Icon(Icons.swap_horiz_rounded,
-                      size: 16, color: cs.primary),
+                  child: Icon(icon, size: 15, color: cs.primary),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'İpucu: Galeri ⇄ Emlak Kısayolu',
+                    title,
                     maxLines: 2,
                     style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.bold,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w800,
                       color: cs.onSurface,
                     ),
                   ),
                 ),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: app.positive.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    rewardTag,
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w800,
+                      color: app.positive,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 2),
                 IconButton(
                   visualDensity: VisualDensity.compact,
                   padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
-                  tooltip: 'Kapat',
-                  onPressed: () => manager.markGallerySwitchTutorialSeen(),
+                  constraints:
+                      const BoxConstraints(minWidth: 26, minHeight: 26),
+                  tooltip: 'Rehberi Atla',
+                  onPressed: () => manager.skipStarterTutorial(),
                   icon: Icon(Icons.close_rounded,
-                      size: 18, color: cs.onSurfaceVariant),
+                      size: 16, color: cs.onSurfaceVariant),
                 ),
               ],
             ),
             const SizedBox(height: 4),
-            Text(
-              'Alt bardaki 2. sekmeye basılı tutarak Oto Vitrin ve Gayrimenkul arasında anında geçiş yapabilirsin.',
-              style: TextStyle(fontSize: 11.5, color: cs.onSurfaceVariant),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: LinearProgressIndicator(
+                value: ((step + 1) / 4.0).clamp(0.0, 1.0),
+                minHeight: 3,
+                backgroundColor: cs.outlineVariant.withValues(alpha: 0.4),
+                valueColor: AlwaysStoppedAnimation<Color>(cs.primary),
+              ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 5),
+            Text(
+              desc,
+              maxLines: 2,
+              style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant),
+            ),
+            const SizedBox(height: 6),
             Wrap(
-              spacing: 8,
-              runSpacing: 6,
+              spacing: 6,
+              runSpacing: 4,
               alignment: WrapAlignment.end,
               children: [
                 TextButton(
-                  onPressed: () => manager.markGallerySwitchTutorialSeen(),
-                  child: const Text('Anladım'),
-                ),
-                FilledButton.icon(
-                  onPressed: () => _toggleGalleryRealEstateMode(
-                    manager,
-                    switchToTabIfNeeded: true,
-                    showHintBanner: false,
-                  ),
-                  icon: Icon(Icons.touch_app_rounded,
-                      size: 15, color: cs.onPrimary),
-                  label: Text('Şimdi Dene ($targetLabel)'),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: app.positive,
-                    foregroundColor: Colors.white,
+                  style: TextButton.styleFrom(
                     visualDensity: VisualDensity.compact,
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
                   ),
+                  onPressed: () => manager.skipStarterTutorial(),
+                  child: const Text('Atla'),
                 ),
+                if (!(step == 0 && _selectedTab == 2))
+                  FilledButton.icon(
+                    onPressed: onAction,
+                    icon: Icon(Icons.arrow_forward_rounded,
+                        size: 14, color: cs.onPrimary),
+                    label: Text(actionLabel),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: app.positive,
+                      foregroundColor: Colors.white,
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ),
               ],
             ),
           ],
@@ -4118,6 +4148,15 @@ class SettingsSheet extends StatelessWidget {
                       value: mgr.hapticEnabled,
                       onChanged: (val) => mgr.setHapticEnabled(val),
                     ),
+                    Divider(color: cs.outlineVariant),
+                    _switchTile(
+                      context,
+                      title: 'Ses Efektleri (Kasa / Satış)',
+                      subtitle:
+                          'Dokunma, alım, satışta dolar/kasa sesi, seviye & slot sesleri',
+                      value: mgr.soundEnabled,
+                      onChanged: (val) => mgr.setSoundEnabled(val),
+                    ),
                   ],
                 ),
               ),
@@ -4269,11 +4308,11 @@ class SettingsSheet extends StatelessWidget {
                       width: double.infinity,
                       child: OutlinedButton.icon(
                         onPressed: () {
-                          mgr.resetGallerySwitchTutorial();
+                          mgr.resetStarterTutorial();
                           Navigator.pop(context);
                         },
-                        icon: const Icon(Icons.swap_horiz_rounded, size: 17),
-                        label: const Text('Galeri ⇄ Emlak İpucunu Göster'),
+                        icon: const Icon(Icons.school_rounded, size: 17),
+                        label: const Text('Başlangıç Rehberini Göster (4 Adım)'),
                       ),
                     ),
                   ],

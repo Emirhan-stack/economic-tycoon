@@ -287,4 +287,53 @@ void main() {
     expect(prefs.getBool('economic_tycoon_notifications_enabled'), isFalse);
     expect(prefs.getString('economic_tycoon_notification_sound'), 'vip_bell');
   });
+
+  test('Sound toggle and 4-step starter tutorial progress & rewards persist',
+      () async {
+    final manager = EconomyManager();
+    addTearDown(manager.dispose);
+
+    expect(manager.soundEnabled, isTrue);
+    await manager.setSoundEnabled(false);
+    expect(manager.soundEnabled, isFalse);
+
+    expect(manager.starterTutorialStep, 0);
+    expect(manager.isStarterTutorialActive, isTrue);
+
+    // Step 0 -> 5 taps -> +500 TL & step 1
+    final cashStart = manager.playerCash;
+    for (int i = 0; i < 5; i++) {
+      manager.tapToEarn();
+    }
+    await Future<void>.delayed(Duration.zero);
+    expect(manager.starterTutorialStep, 1);
+    expect(manager.playerCash, greaterThanOrEqualTo(cashStart + 500.0));
+
+    // Step 1 -> market buy -> +1000 TL & step 2
+    manager.playerCash = 50000.0;
+    manager.buyAsset(AssetType.currency, 1.0);
+    await Future<void>.delayed(Duration.zero);
+    expect(manager.starterTutorialStep, 2);
+
+    // Step 2 -> toggle Galeri <-> Emlak -> step 3
+    await manager.toggleGalleryRealEstateMode();
+    expect(manager.starterTutorialStep, 3);
+    expect(manager.hasSeenGallerySwitchTutorial, isTrue);
+
+    // Step 3 -> complete holding step -> +10000 TL & step 4 (done)
+    final cashBeforeGrad = manager.playerCash;
+    await manager.completeStarterTutorialHoldingStep();
+    expect(manager.starterTutorialStep, 4);
+    expect(manager.isStarterTutorialActive, isFalse);
+    expect(manager.playerCash, closeTo(cashBeforeGrad + 10000.0, 0.01));
+
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getBool('economic_tycoon_sound_enabled'), isFalse);
+    expect(prefs.getInt('economic_tycoon_starter_tutorial_step'), 4);
+
+    await manager.resetStarterTutorial();
+    expect(manager.starterTutorialStep, 0);
+    expect(manager.starterTutorialTapProgress, 0);
+    expect(manager.hasSeenGallerySwitchTutorial, isFalse);
+  });
 }

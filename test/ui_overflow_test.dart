@@ -263,20 +263,46 @@ void main() {
         expect(tester.takeException(), isNull);
       }
 
-      // Tutorial "Şimdi Dene" ve uzun basmalı Galeri ⇄ Emlak geçişi
-      expect(find.text('İpucu: Galeri ⇄ Emlak Kısayolu'), findsOneWidget);
+      // Galeri sekmesinde tekrar eden Lüks Patron Varlıkları kartı olmamalı
+      await tester.tap(find.text('Galeri'));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Lüks Patron Varlıkları'), findsNothing);
+      await tester.tap(find.text('Kazanç'));
+      await tester.pump(const Duration(milliseconds: 250));
+
+      // 4 adımlı başlangıç rehberi akışı & uzun basmalı Galeri ⇄ Emlak geçişi
+      expect(find.text('Rehber 1/4: Kazanç (0/5)'), findsOneWidget);
+      for (int i = 0; i < 5; i++) {
+        manager.tapToEarn();
+      }
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(manager.starterTutorialStep, 1);
+      expect(find.text('Rehber 2/4: Piyasa Yatırımı'), findsOneWidget);
+
+      manager.playerCash = 50000.0;
+      manager.buyAsset(AssetType.currency, 1.0);
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(manager.starterTutorialStep, 2);
+      expect(find.text('Rehber 3/4: Galeri ⇄ Emlak'), findsOneWidget);
+
       await tester.tap(find.text('Şimdi Dene (Emlak)'));
       await tester.pump(const Duration(milliseconds: 350));
       expect(tester.takeException(), isNull);
       expect(find.text('Gayrimenkul Portföyü'), findsOneWidget);
       expect(manager.isRealEstateNavMode, isTrue);
       expect(manager.hasSeenGallerySwitchTutorial, isTrue);
+      expect(manager.starterTutorialStep, 3);
 
       await tester.longPress(find.text('Emlak').last);
       await tester.pump(const Duration(milliseconds: 350));
       expect(tester.takeException(), isNull);
       expect(find.text('Oto Vitrin & Koleksiyon'), findsOneWidget);
       expect(manager.isRealEstateNavMode, isFalse);
+
+      await tester.tap(find.text('İşletme'));
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(manager.starterTutorialStep, 4);
+      expect(manager.isStarterTutorialActive, isFalse);
 
       await tester.pump(const Duration(milliseconds: 700));
       await tester.pumpWidget(const SizedBox.shrink());
@@ -353,8 +379,10 @@ void main() {
         await tester.pump();
         expect(tester.takeException(), isNull);
         expect(find.text('Ayarlar & Sistem'), findsOneWidget);
+        expect(find.text('Ses Efektleri (Kasa / Satış)'), findsOneWidget);
         expect(find.text('BİLDİRİMLER & SES'), findsOneWidget);
         expect(find.text('Test Bildirimi Gönder'), findsOneWidget);
+        expect(find.text('Başlangıç Rehberini Göster (4 Adım)'), findsOneWidget);
         expect(find.text('Yedeği Kopyala'), findsOneWidget);
       }
 

@@ -633,7 +633,7 @@ class ShowroomState {
       CarClass.electric,
       3100000.0,
       88,
-      null
+      'assets/images/car_ev_taykan.png'
     ),
 
     // Jeep & 4x4 SUV (3)
@@ -645,7 +645,14 @@ class ShowroomState {
       68,
       'assets/images/car_suv_atlas.png'
     ),
-    ('Jeeb Wranglar Rubi', 'Jeeb', CarClass.suv4x4, 2450000.0, 76, null),
+    (
+      'Jeeb Wranglar Rubi',
+      'Jeeb',
+      CarClass.suv4x4,
+      2450000.0,
+      76,
+      'assets/images/car_suv_wranglar.png'
+    ),
     (
       'Marcedes G-Klas 63',
       'Marcedes',
@@ -698,7 +705,14 @@ class ShowroomState {
       82,
       'assets/images/car_jdm_supre.png'
     ),
-    ('Mazdo RX-7 Spirit', 'Mazdo', CarClass.jdmStreet, 4400000.0, 108, null),
+    (
+      'Mazdo RX-7 Spirit',
+      'Mazdo',
+      CarClass.jdmStreet,
+      4400000.0,
+      108,
+      'assets/images/car_jdm_rx7.png'
+    ),
   ];
 
   static const List<(String, String, CarClass, double, int, String?)>
@@ -737,7 +751,7 @@ class ShowroomState {
       CarClass.superSport,
       22000000.0,
       195,
-      null
+      'assets/images/car_sup_huracano.png'
     ),
     (
       'Porsch 911 GT3 RS',
@@ -779,7 +793,7 @@ class ShowroomState {
       CarClass.hyperExotic,
       125000000.0,
       430,
-      null
+      'assets/images/car_hyp_chiron.png'
     ),
     (
       'Koenigzegg Jesko Carbon',

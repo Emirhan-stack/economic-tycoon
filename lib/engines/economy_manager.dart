@@ -23,6 +23,7 @@ import '../models/showroom_models.dart';
 import '../models/wealth_level.dart';
 import '../services/home_widget_service.dart';
 import '../services/notification_service.dart';
+import '../services/sound_service.dart';
 import '../utils/formatters.dart';
 import 'casino_engine.dart';
 import 'economy_engine.dart';
@@ -80,9 +81,14 @@ class EconomyManager extends ChangeNotifier {
   static const String _storageKey = 'economic_tycoon_save_v2';
   static const String _themeModeKey = 'economic_tycoon_theme_mode';
   static const String _hapticKey = 'economic_tycoon_haptic_enabled';
+  static const String _soundEnabledKey = 'economic_tycoon_sound_enabled';
   static const String _navRealEstateKey = 'economic_tycoon_nav_re_mode';
   static const String _galleryTutorialKey =
       'economic_tycoon_seen_gallery_switch_tutorial';
+  static const String _starterTutorialStepKey =
+      'economic_tycoon_starter_tutorial_step';
+  static const String _starterTutorialTapsKey =
+      'economic_tycoon_starter_tutorial_taps';
   static const String _notificationsEnabledKey =
       'economic_tycoon_notifications_enabled';
   static const String _notificationSoundKey =
@@ -94,11 +100,23 @@ class EconomyManager extends ChangeNotifier {
   bool _hapticEnabled = true;
   bool get hapticEnabled => _hapticEnabled;
 
+  bool _soundEnabled = true;
+  bool get soundEnabled => _soundEnabled;
+
   bool _isRealEstateNavMode = false;
   bool get isRealEstateNavMode => _isRealEstateNavMode;
 
   bool _hasSeenGallerySwitchTutorial = false;
   bool get hasSeenGallerySwitchTutorial => _hasSeenGallerySwitchTutorial;
+
+  /// 0: Kazanç (5 tık), 1: Piyasa (1 alım), 2: Galeri ⇄ Emlak, 3: İşletme, 4: Tamamlandı
+  int _starterTutorialStep = 0;
+  int get starterTutorialStep => _starterTutorialStep;
+
+  int _starterTutorialTapProgress = 0;
+  int get starterTutorialTapProgress => _starterTutorialTapProgress;
+
+  bool get isStarterTutorialActive => _starterTutorialStep < 4;
 
   bool _notificationsEnabled = true;
   bool get notificationsEnabled => _notificationsEnabled;
@@ -136,8 +154,10 @@ class EconomyManager extends ChangeNotifier {
   bool _isDisposed = false;
   bool _hasUserChangedTheme = false;
   bool _hasUserChangedHaptic = false;
+  bool _hasUserChangedSound = false;
   bool _hasUserChangedNavMode = false;
   bool _hasUserChangedTutorial = false;
+  bool _hasUserChangedStarterTutorial = false;
   bool _hasUserChangedNotifications = false;
   bool _hasUserChangedNotificationSound = false;
   int _ticksSinceLastNews = 0;
@@ -228,8 +248,15 @@ class EconomyManager extends ChangeNotifier {
         _ => ThemeMode.system,
       };
       final savedHaptic = prefs.getBool(_hapticKey) ?? true;
+      final savedSound = prefs.getBool(_soundEnabledKey) ?? true;
       final savedNavRealEstate = prefs.getBool(_navRealEstateKey) ?? false;
       final savedTutorialSeen = prefs.getBool(_galleryTutorialKey) ?? false;
+      final hasStepKey = prefs.containsKey(_starterTutorialStepKey);
+      final savedStarterStep = hasStepKey
+          ? (prefs.getInt(_starterTutorialStepKey) ?? 0).clamp(0, 4)
+          : (savedTutorialSeen ? 4 : 0);
+      final savedStarterTaps =
+          (prefs.getInt(_starterTutorialTapsKey) ?? 0).clamp(0, 5);
       final savedNotifEnabled = prefs.getBool(_notificationsEnabledKey) ?? true;
       final savedNotifSound =
           NotificationSoundOption.fromRaw(prefs.getString(_notificationSoundKey));
@@ -242,6 +269,13 @@ class EconomyManager extends ChangeNotifier {
         _hapticEnabled = savedHaptic;
         changed = true;
       }
+      if (!_hasUserChangedSound) {
+        SoundService.enabled = savedSound;
+        if (savedSound != _soundEnabled) {
+          _soundEnabled = savedSound;
+          changed = true;
+        }
+      }
       if (!_hasUserChangedNavMode &&
           savedNavRealEstate != _isRealEstateNavMode) {
         _isRealEstateNavMode = savedNavRealEstate;
@@ -250,6 +284,13 @@ class EconomyManager extends ChangeNotifier {
       if (!_hasUserChangedTutorial &&
           savedTutorialSeen != _hasSeenGallerySwitchTutorial) {
         _hasSeenGallerySwitchTutorial = savedTutorialSeen;
+        changed = true;
+      }
+      if (!_hasUserChangedStarterTutorial &&
+          (savedStarterStep != _starterTutorialStep ||
+              savedStarterTaps != _starterTutorialTapProgress)) {
+        _starterTutorialStep = savedStarterStep;
+        _starterTutorialTapProgress = savedStarterTaps;
         changed = true;
       }
       if (!_hasUserChangedNotifications &&
@@ -338,6 +379,130 @@ class EconomyManager extends ChangeNotifier {
   Future<void> toggleGalleryRealEstateMode() async {
     hapticMedium();
     await setRealEstateNavMode(!_isRealEstateNavMode);
+    if (_starterTutorialStep == 2) {
+      await _advanceStarterTutorialFromGallerySwitch();
+    }
+  }
+
+  Future<void> _persistStarterTutorial() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt(_starterTutorialStepKey, _starterTutorialStep);
+      await prefs.setInt(
+          _starterTutorialTapsKey, _starterTutorialTapProgress);
+      await prefs.setBool(_galleryTutorialKey, _hasSeenGallerySwitchTutorial);
+    } catch (_) {}
+  }
+
+  Future<void> _advanceStarterTutorialFromTap() async {
+    if (_starterTutorialStep != 0) return;
+    _hasUserChangedStarterTutorial = true;
+    _starterTutorialTapProgress = min(5, _starterTutorialTapProgress + 1);
+    if (_starterTutorialTapProgress >= 5) {
+      const reward = 500.0;
+      playerCash += reward;
+      _starterTutorialStep = 1;
+      unawaited(SoundService.playCashSell());
+      _addActivity(
+        title: 'Rehber Adım 1 Tamam',
+        subtitle: '5 dokunuş bonusu',
+        amount: reward,
+        isPositive: true,
+        category: ActivityCategory.reward,
+      );
+      postTransactionBadge(
+        title: 'Rehber Ödülü',
+        amount: reward,
+        isBuy: false,
+        icon: Icons.school_rounded,
+      );
+      updateNetWorth();
+    }
+    notifyListeners();
+    await _persistStarterTutorial();
+  }
+
+  Future<void> _advanceStarterTutorialFromMarketBuy() async {
+    if (_starterTutorialStep != 1) return;
+    _hasUserChangedStarterTutorial = true;
+    const reward = 1000.0;
+    playerCash += reward;
+    _starterTutorialStep = 2;
+    unawaited(SoundService.playCashSell());
+    _addActivity(
+      title: 'Rehber Adım 2 Tamam',
+      subtitle: 'İlk piyasa yatırımı bonusu',
+      amount: reward,
+      isPositive: true,
+      category: ActivityCategory.reward,
+    );
+    postTransactionBadge(
+      title: 'Yatırım Bonusu',
+      amount: reward,
+      isBuy: false,
+      icon: Icons.trending_up_rounded,
+    );
+    updateNetWorth();
+    notifyListeners();
+    await _persistStarterTutorial();
+  }
+
+  Future<void> _advanceStarterTutorialFromGallerySwitch() async {
+    if (_starterTutorialStep != 2) return;
+    _hasUserChangedStarterTutorial = true;
+    _hasUserChangedTutorial = true;
+    _hasSeenGallerySwitchTutorial = true;
+    _starterTutorialStep = 3;
+    notifyListeners();
+    await _persistStarterTutorial();
+  }
+
+  Future<void> completeStarterTutorialHoldingStep() async {
+    if (_starterTutorialStep != 3) return;
+    _hasUserChangedStarterTutorial = true;
+    _hasUserChangedTutorial = true;
+    _hasSeenGallerySwitchTutorial = true;
+    const reward = 10000.0;
+    playerCash += reward;
+    _starterTutorialStep = 4;
+    unawaited(SoundService.playLevelUp());
+    hapticHeavy();
+    _addActivity(
+      title: 'Başlangıç Rehberi Tamamlandı!',
+      subtitle: 'Holding kurulum sermayesi',
+      amount: reward,
+      isPositive: true,
+      category: ActivityCategory.reward,
+    );
+    postTransactionBadge(
+      title: 'Mezuniyet Ödülü!',
+      amount: reward,
+      isBuy: false,
+      icon: Icons.workspace_premium_rounded,
+    );
+    updateNetWorth();
+    saveGame();
+    notifyListeners();
+    await _persistStarterTutorial();
+  }
+
+  Future<void> skipStarterTutorial() async {
+    _hasUserChangedStarterTutorial = true;
+    _hasUserChangedTutorial = true;
+    _hasSeenGallerySwitchTutorial = true;
+    _starterTutorialStep = 4;
+    notifyListeners();
+    await _persistStarterTutorial();
+  }
+
+  Future<void> resetStarterTutorial() async {
+    _hasUserChangedStarterTutorial = true;
+    _hasUserChangedTutorial = true;
+    _hasSeenGallerySwitchTutorial = false;
+    _starterTutorialStep = 0;
+    _starterTutorialTapProgress = 0;
+    notifyListeners();
+    await _persistStarterTutorial();
   }
 
   Future<void> markGallerySwitchTutorialSeen() async {
@@ -346,19 +511,28 @@ class EconomyManager extends ChangeNotifier {
       _hasSeenGallerySwitchTutorial = true;
       notifyListeners();
     }
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool(_galleryTutorialKey, true);
-    } catch (_) {}
+    if (_starterTutorialStep == 2) {
+      _hasUserChangedStarterTutorial = true;
+      _starterTutorialStep = 3;
+      notifyListeners();
+    }
+    await _persistStarterTutorial();
   }
 
   Future<void> resetGallerySwitchTutorial() async {
-    _hasUserChangedTutorial = true;
-    _hasSeenGallerySwitchTutorial = false;
-    notifyListeners();
+    await resetStarterTutorial();
+  }
+
+  Future<void> setSoundEnabled(bool enabled) async {
+    _hasUserChangedSound = true;
+    SoundService.enabled = enabled;
+    if (_soundEnabled != enabled) {
+      _soundEnabled = enabled;
+      notifyListeners();
+    }
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool(_galleryTutorialKey, false);
+      await prefs.setBool(_soundEnabledKey, enabled);
     } catch (_) {}
   }
 
@@ -698,7 +872,10 @@ class EconomyManager extends ChangeNotifier {
       _notifyDailyQuestChanged();
     }
     updateNetWorth();
-    if (wealthLevel.level != prevLevel ||
+    unawaited(SoundService.playTap());
+    if (_starterTutorialStep == 0) {
+      unawaited(_advanceStarterTutorialFromTap());
+    } else if (wealthLevel.level != prevLevel ||
         dayChanged ||
         justCompletedTapQuest) {
       notifyListeners();
@@ -733,6 +910,7 @@ class EconomyManager extends ChangeNotifier {
       isBuy: true,
       icon: Icons.touch_app_rounded,
     );
+    unawaited(SoundService.playBuy());
     hapticHeavy();
     notifyListeners();
   }
@@ -760,6 +938,7 @@ class EconomyManager extends ChangeNotifier {
       isBuy: true,
       icon: Icons.touch_app_rounded,
     );
+    unawaited(SoundService.playBuy());
     hapticHeavy();
     notifyListeners();
   }
@@ -870,7 +1049,11 @@ class EconomyManager extends ChangeNotifier {
       isBuy: true,
       icon: b.icon,
     );
+    unawaited(SoundService.playBuy());
     hapticMedium();
+    if (_starterTutorialStep == 3) {
+      unawaited(completeStarterTutorialHoldingStep());
+    }
     notifyListeners();
   }
 
@@ -931,6 +1114,7 @@ class EconomyManager extends ChangeNotifier {
       isBuy: true,
       icon: item.icon,
     );
+    unawaited(SoundService.playBuy());
     notifyListeners();
   }
 
@@ -1009,6 +1193,7 @@ class EconomyManager extends ChangeNotifier {
             isBuy: false,
             icon: Icons.workspace_premium_rounded,
           );
+          unawaited(SoundService.playCashSell());
           break;
         }
       }
@@ -1047,6 +1232,7 @@ class EconomyManager extends ChangeNotifier {
       isBuy: true,
       icon: Icons.directions_car_rounded,
     );
+    unawaited(SoundService.playBuy());
     notifyListeners();
   }
 
@@ -1138,6 +1324,7 @@ class EconomyManager extends ChangeNotifier {
         isBuy: false,
         icon: Icons.directions_car_rounded,
       );
+      unawaited(SoundService.playCashSell());
       notifyListeners();
       return;
     }
@@ -1159,6 +1346,7 @@ class EconomyManager extends ChangeNotifier {
           isBuy: false,
           icon: Icons.directions_car_rounded,
         );
+        unawaited(SoundService.playCashSell());
         notifyListeners();
         return;
       }
@@ -1241,7 +1429,10 @@ class EconomyManager extends ChangeNotifier {
       updateNetWorth();
       saveGame();
       checkAchievements();
+      unawaited(SoundService.playCashSell());
       notifyListeners();
+    } else {
+      unawaited(SoundService.playError());
     }
     return (success: res.success, message: res.message);
   }
@@ -1261,7 +1452,10 @@ class EconomyManager extends ChangeNotifier {
       updateNetWorth();
       saveGame();
       checkAchievements();
+      unawaited(SoundService.playBuy());
       notifyListeners();
+    } else {
+      unawaited(SoundService.playError());
     }
     return (success: res.success, message: res.message);
   }
@@ -1274,6 +1468,7 @@ class EconomyManager extends ChangeNotifier {
       updateNetWorth();
       saveGame();
       checkAchievements();
+      unawaited(SoundService.playBuy());
       notifyListeners();
     }
     return (success: res.success, message: res.message);
@@ -1339,6 +1534,7 @@ class EconomyManager extends ChangeNotifier {
     if (newlyUnlocked.isNotEmpty) {
       final first = newlyUnlocked.first;
       freshAchievementNotice = first;
+      unawaited(SoundService.playLevelUp());
       _scheduleNoticeTimer(const Duration(seconds: 4), () {
         if (freshAchievementNotice?.id == first.id) {
           freshAchievementNotice = null;
@@ -1360,6 +1556,7 @@ class EconomyManager extends ChangeNotifier {
     playerCash = res.updatedCash;
     updateNetWorth();
     saveGame();
+    unawaited(SoundService.playBuy());
     notifyListeners();
     return true;
   }
@@ -1377,6 +1574,7 @@ class EconomyManager extends ChangeNotifier {
     );
     updateNetWorth();
     saveGame();
+    unawaited(SoundService.playCashSell());
     if (_notificationsEnabled) {
       unawaited(NotificationService.schedule(
         id: NotificationService.idDailyStreakReminder,
@@ -1413,6 +1611,7 @@ class EconomyManager extends ChangeNotifier {
       isBuy: false,
       icon: Icons.task_alt_rounded,
     );
+    unawaited(SoundService.playCashSell());
     hapticMedium();
     _notifyDailyQuestChanged();
     updateNetWorth();
@@ -1423,6 +1622,7 @@ class EconomyManager extends ChangeNotifier {
 
   ({bool success, String message}) performIpo() {
     if (!canPerformIpo) {
+      unawaited(SoundService.playError());
       return (
         success: false,
         message:
@@ -1459,6 +1659,7 @@ class EconomyManager extends ChangeNotifier {
       isPositive: true,
       category: ActivityCategory.ipo,
     );
+    unawaited(SoundService.playLevelUp());
     hapticHeavy();
     updateNetWorth();
     saveGame();
@@ -1478,6 +1679,7 @@ class EconomyManager extends ChangeNotifier {
       discountRate: realEstateConstructionDiscount,
     );
     if (!res.success || res.property == null) {
+      unawaited(SoundService.playError());
       return (success: false, message: res.message);
     }
     playerCash -= res.cost;
@@ -1494,6 +1696,7 @@ class EconomyManager extends ChangeNotifier {
       isBuy: true,
       icon: Icons.real_estate_agent_rounded,
     );
+    unawaited(SoundService.playBuy());
     hapticMedium();
     updateNetWorth();
     saveGame();
@@ -1504,6 +1707,7 @@ class EconomyManager extends ChangeNotifier {
   ({bool success, String message}) sellRealEstate(String propertyId) {
     final res = realEstateState.sellUnit(propertyId);
     if (!res.success || res.property == null) {
+      unawaited(SoundService.playError());
       return (success: false, message: res.message);
     }
     playerCash += res.proceeds;
@@ -1520,6 +1724,7 @@ class EconomyManager extends ChangeNotifier {
       isBuy: false,
       icon: Icons.real_estate_agent_rounded,
     );
+    unawaited(SoundService.playCashSell());
     hapticMedium();
     updateNetWorth();
     saveGame();
@@ -1534,6 +1739,7 @@ class EconomyManager extends ChangeNotifier {
       discountRate: realEstateConstructionDiscount,
     );
     if (!res.success || res.property == null) {
+      unawaited(SoundService.playError());
       return (success: false, message: res.message);
     }
     playerCash -= res.cost;
@@ -1550,6 +1756,7 @@ class EconomyManager extends ChangeNotifier {
       isBuy: true,
       icon: Icons.construction_rounded,
     );
+    unawaited(SoundService.playBuy());
     hapticMedium();
     updateNetWorth();
     saveGame();
@@ -1581,6 +1788,7 @@ class EconomyManager extends ChangeNotifier {
       category: ActivityCategory.market,
     );
     if (res.isJackpot) {
+      unawaited(SoundService.playLevelUp());
       hapticHeavy();
       postTransactionBadge(
         title: 'Büyük İkramiye!',
@@ -1589,8 +1797,10 @@ class EconomyManager extends ChangeNotifier {
         icon: Icons.diamond_rounded,
       );
     } else if (won) {
+      unawaited(SoundService.playCashSell());
       hapticMedium();
     } else {
+      unawaited(SoundService.playSlotSpin());
       hapticLight();
     }
     updateNetWorth();
@@ -1615,6 +1825,7 @@ class EconomyManager extends ChangeNotifier {
       category: ActivityCategory.market,
     );
     if (res.won) {
+      unawaited(SoundService.playCashSell());
       hapticMedium();
       postTransactionBadge(
         title: '${risk.multiplier.toStringAsFixed(0)}x Tahmin!',
@@ -1623,6 +1834,7 @@ class EconomyManager extends ChangeNotifier {
         icon: Icons.trending_up_rounded,
       );
     } else {
+      unawaited(SoundService.playSlotSpin());
       hapticLight();
     }
     updateNetWorth();
@@ -1637,6 +1849,7 @@ class EconomyManager extends ChangeNotifier {
     playerCash += report.totalEarned;
     lastBusinessHourlyPayoutDate = DateTime.now();
     pendingOfflineReport = null;
+    unawaited(SoundService.playCashSell());
     updateNetWorth();
     saveGame();
     notifyListeners();
@@ -1656,12 +1869,15 @@ class EconomyManager extends ChangeNotifier {
     required double quantity,
   }) {
     if (targetPrice <= 0 || quantity <= 0) {
+      unawaited(SoundService.playError());
       return (success: false, message: 'Geçersiz hedef fiyat veya miktar.');
     }
     if (isBuy && playerCash < targetPrice * quantity) {
+      unawaited(SoundService.playError());
       return (success: false, message: 'Bu limit emir için nakit yetersiz.');
     }
     if (!isBuy && (portfolio[asset] ?? 0.0) < quantity) {
+      unawaited(SoundService.playError());
       return (success: false, message: 'Satış emri için varlık miktarı yetersiz.');
     }
     limitOrders.insert(
@@ -1763,6 +1979,7 @@ class EconomyManager extends ChangeNotifier {
     updateNetWorth();
     saveGame();
 
+    unawaited(SoundService.playBuy());
     hapticMedium();
     postTransactionBadge(
       title: '${asset.displayName.split(' ').first} Alındı',
@@ -1770,6 +1987,9 @@ class EconomyManager extends ChangeNotifier {
       isBuy: true,
       icon: asset.icon,
     );
+    if (_starterTutorialStep == 1) {
+      unawaited(_advanceStarterTutorialFromMarketBuy());
+    }
     notifyListeners();
   }
 
@@ -1815,6 +2035,7 @@ class EconomyManager extends ChangeNotifier {
     updateNetWorth();
     saveGame();
 
+    unawaited(SoundService.playCashSell());
     hapticLight();
     postTransactionBadge(
       title: '${asset.displayName.split(' ').first} Satıldı',
@@ -1894,6 +2115,7 @@ class EconomyManager extends ChangeNotifier {
 
     if (wealthLevel.level > prevLevel) {
       levelUpCelebration = wealthLevel;
+      unawaited(SoundService.playLevelUp());
       _scheduleNoticeTimer(const Duration(seconds: 4), () {
         if (levelUpCelebration?.level == wealthLevel.level) {
           levelUpCelebration = null;
