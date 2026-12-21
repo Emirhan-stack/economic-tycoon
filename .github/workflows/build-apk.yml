@@ -58,9 +58,15 @@ jobs:
           echo "=== assets/images içeriği ==="
           ls -lh assets/images || true
           missing=0
-          for f in logo.png re_studio_flat.png re_street_shop.png re_city_residence.png re_detached_villa.png re_office_floor.png re_boutique_hotel.png re_shopping_mall.png re_coastal_resort.png re_skyscraper.png slot_diamond.png slot_seven.png slot_vault.png slot_bull.png slot_bear.png risk_room_banner.png car_eko_hatch.png car_eko_compact.png car_eko_hothatch.png car_eko_sedan.png car_ev_anadolu.png car_ev_ion.png car_suv_atlas.png car_suv_gklas.png car_classic_valiant.png car_jdm_kurogane.png car_jdm_supre.png car_lux_phantom.png car_hyp_vermilion.png; do
+          for f in logo.png re_studio_flat.png re_street_shop.png re_city_residence.png re_detached_villa.png re_office_floor.png re_boutique_hotel.png re_shopping_mall.png re_coastal_resort.png re_skyscraper.png slot_diamond.png slot_seven.png slot_vault.png slot_bull.png slot_bear.png risk_room_banner.png car_eko_hatch.png car_eko_compact.png car_eko_hothatch.png car_eko_sedan.png car_ev_anadolu.png car_ev_ion.png car_ev_taykan.png car_suv_atlas.png car_suv_gklas.png car_suv_wranglar.png car_classic_valiant.png car_jdm_kurogane.png car_jdm_supre.png car_jdm_rx7.png car_lux_phantom.png car_sup_huracano.png car_hyp_vermilion.png car_hyp_chiron.png; do
             if [ ! -s "assets/images/$f" ]; then
               echo "EKSIK ASSET: assets/images/$f bulunamadı!"
+              missing=1
+            fi
+          done
+          for s in sfx_tap.wav sfx_cash_register.wav sfx_buy.wav sfx_level_up.wav sfx_slot_spin.wav sfx_error.wav; do
+            if [ ! -s "assets/audio/$s" ]; then
+              echo "EKSIK SES: assets/audio/$s bulunamadı!"
               missing=1
             fi
           done
@@ -103,7 +109,7 @@ jobs:
 
       - name: APK İçindeki Görselleri Doğrula
         run: |
-          python3 -c "import zipfile; z=zipfile.ZipFile('build/app/outputs/flutter-apk/app-release.apk'); names=z.namelist(); imgs=[n for n in names if 'assets/images/' in n]; wavs=[n for n in names if n.endswith('.wav')]; print('\n'.join(sorted(imgs + wavs))); assert any('re_studio_flat.png' in n for n in imgs), 'APK icinde re_studio_flat.png yok!'; assert any('slot_diamond.png' in n for n in imgs), 'APK icinde slot_diamond.png yok!'; assert any('car_jdm_kurogane.png' in n for n in imgs), 'APK icinde car_jdm_kurogane.png yok!'; assert len(wavs) >= 2, f'APK icinde 2 bildirim .wav sesi yok: {wavs}'"
+          python3 -c "import zipfile; z=zipfile.ZipFile('build/app/outputs/flutter-apk/app-release.apk'); names=z.namelist(); imgs=[n for n in names if 'assets/images/' in n]; audio=[n for n in names if 'assets/audio/' in n]; wavs=[n for n in names if n.endswith('.wav')]; print('\n'.join(sorted(imgs + audio))); assert any('re_studio_flat.png' in n for n in imgs), 'APK icinde re_studio_flat.png yok!'; assert any('slot_diamond.png' in n for n in imgs), 'APK icinde slot_diamond.png yok!'; assert any('car_jdm_kurogane.png' in n for n in imgs), 'APK icinde car_jdm_kurogane.png yok!'; assert any('car_hyp_chiron.png' in n for n in imgs), 'APK icinde car_hyp_chiron.png yok!'; assert any('sfx_cash_register.wav' in n for n in audio), 'APK icinde assets/audio/sfx_cash_register.wav yok!'; assert len(wavs) >= 8, f'APK icinde en az 8 .wav sesi bekleniyor (6 SFX + 2 bildirim): {len(wavs)}'"
 
       - name: APK Dosyasını Yükle
         uses: actions/upload-artifact@v4
