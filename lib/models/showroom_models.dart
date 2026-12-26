@@ -174,6 +174,7 @@ class ShowroomCar {
   DateTime? restoreFinishTimestamp;
   final int prestigePoints;
   final String? imageAsset;
+  final bool isRareCollector;
   bool hasPaidExpertise;
   final String plateNumber;
   final int modelYear;
@@ -199,6 +200,7 @@ class ShowroomCar {
     this.restoreFinishTimestamp,
     required this.prestigePoints,
     this.imageAsset,
+    bool? isRareCollector,
     this.hasPaidExpertise = false,
     String? plateNumber,
     int? modelYear,
@@ -210,6 +212,8 @@ class ShowroomCar {
     int? expertiseStars,
     List<CarPartDetail>? bodyParts,
   })  : id = id ?? '${DateTime.now().microsecondsSinceEpoch}_${name.hashCode}',
+        isRareCollector = isRareCollector ??
+            ShowroomState.rareCollectorCatalog.any((e) => e.$1 == name),
         plateNumber = plateNumber ?? '34 AGY ${100 + Random().nextInt(900)}',
         modelYear = modelYear ?? _defaultYear(carClass),
         mileageKm = mileageKm ?? (25000 + Random().nextInt(110000)),
@@ -398,6 +402,7 @@ class ShowroomCar {
         'restoreFinishTimestamp': restoreFinishTimestamp?.toIso8601String(),
         'prestigePoints': prestigePoints,
         'imageAsset': imageAsset,
+        'isRareCollector': isRareCollector,
         'hasPaidExpertise': hasPaidExpertise,
         'plateNumber': plateNumber,
         'modelYear': modelYear,
@@ -426,6 +431,7 @@ class ShowroomCar {
             : null,
         prestigePoints: (json['prestigePoints'] as num?)?.toInt() ?? 50,
         imageAsset: ShowroomCar.normalizeImageAsset(json['imageAsset'] as String?),
+        isRareCollector: json['isRareCollector'] as bool?,
         hasPaidExpertise: json['hasPaidExpertise'] as bool? ?? false,
         plateNumber: json['plateNumber'] as String?,
         modelYear: (json['modelYear'] as num?)?.toInt(),
@@ -468,7 +474,68 @@ class ShowroomSlot {
       );
 }
 
+class ShowroomLicenseInfo {
+  final int tier;
+  final String title;
+  final String subtitle;
+  final double cost;
+  final Duration duration;
+
+  const ShowroomLicenseInfo({
+    required this.tier,
+    required this.title,
+    required this.subtitle,
+    required this.cost,
+    required this.duration,
+  });
+
+  String get durationLabel {
+    if (duration.inMinutes >= 60) {
+      final h = duration.inHours;
+      final m = duration.inMinutes % 60;
+      return m > 0 ? '$h sa $m dk' : '$h saat';
+    }
+    return '${duration.inMinutes} dk';
+  }
+}
+
 class ShowroomState {
+  static const List<ShowroomLicenseInfo> licenseTiers = [
+    ShowroomLicenseInfo(
+      tier: 1,
+      title: 'Ekonomik Galeri Ruhsatı',
+      subtitle: 'Hyundar, Pujo, Renolt, Toyato segmenti',
+      cost: 0.0,
+      duration: Duration.zero,
+    ),
+    ShowroomLicenseInfo(
+      tier: 2,
+      title: 'Orta & Sokak Lisansı',
+      subtitle: 'EV, SUV 4x4, Klasik Retro & JDM araçlarını açar',
+      cost: 1500000.0,
+      duration: Duration(minutes: 30),
+    ),
+    ShowroomLicenseInfo(
+      tier: 3,
+      title: 'Ultra Lüks & Nadir Lisansı',
+      subtitle: 'Ultra Lüks makam & Nadir Koleksiyon (%12) araçlarını açar',
+      cost: 15000000.0,
+      duration: Duration(minutes: 60),
+    ),
+    ShowroomLicenseInfo(
+      tier: 4,
+      title: 'Süper Spor & Hiper Lisansı',
+      subtitle: 'Ferraro, Lamborgini, Bugatto, Koenigzegg & Paganii açar',
+      cost: 65000000.0,
+      duration: Duration(hours: 2),
+    ),
+  ];
+
+  static ShowroomLicenseInfo licenseInfoFor(int tier) {
+    final safe = tier.clamp(1, 4);
+    return licenseTiers[safe - 1];
+  }
+
   List<ShowroomSlot> slots = defaultSlots();
   List<ShowroomCar> inventoryCars = [];
   List<ShowroomCar> marketAuctionCars = [];
@@ -478,12 +545,71 @@ class ShowroomState {
   int restorationCount = 0;
   int totalAuctionWins = 0;
   int totalBarnFinds = 0;
+  int licenseTier = 1;
+  int? pendingLicenseTier;
+  DateTime? licenseUnlockTimestamp;
   bool isLuxuryShowroomUnlocked = false;
   double luxuryShowroomUnlockCost = 15000000.0;
   VIPCustomerOffer? activeVIPOffer;
 
   ShowroomState() {
-    marketAuctionCars = generateSampleAuctionCars(isLuxuryUnlocked: false);
+    marketAuctionCars =
+        generateSampleAuctionCars(isLuxuryUnlocked: false, licenseTier: 1);
+  }
+
+  bool get isLicenseUpgrading =>
+      pendingLicenseTier != null && licenseUnlockTimestamp != null;
+
+  ShowroomLicenseInfo? get nextLicenseInfo =>
+      licenseTier < 4 ? licenseInfoFor(licenseTier + 1) : null;
+
+  bool isCarClassUnlocked(CarClass cls) {
+    return switch (cls) {
+      CarClass.economy => true,
+      CarClass.electric ||
+      CarClass.suv4x4 ||
+      CarClass.classicRetro ||
+      CarClass.jdmStreet =>
+        licenseTier >= 2,
+      CarClass.ultraLuxury => licenseTier >= 3 || isLuxuryShowroomUnlocked,
+      CarClass.superSport ||
+      CarClass.hyperExotic =>
+        licenseTier >= 4 || isLuxuryShowroomUnlocked,
+    };
+  }
+
+  double remainingLicenseSeconds([DateTime? now]) {
+    final finish = licenseUnlockTimestamp;
+    if (finish == null) return 0.0;
+    final diff = finish.difference(now ?? DateTime.now()).inMilliseconds / 1000.0;
+    return max(0.0, diff);
+  }
+
+  double licenseUpgradeProgress([DateTime? now]) {
+    final target = pendingLicenseTier;
+    if (target == null || !isLicenseUpgrading) return 0.0;
+    final totalSecs = licenseInfoFor(target).duration.inSeconds.toDouble();
+    if (totalSecs <= 0) return 1.0;
+    final rem = remainingLicenseSeconds(now);
+    return (1.0 - (rem / totalSecs)).clamp(0.0, 1.0);
+  }
+
+  bool checkAndCompleteLicenseUpgrade([DateTime? now]) {
+    final target = pendingLicenseTier;
+    final finish = licenseUnlockTimestamp;
+    if (target == null || finish == null) return false;
+    if ((now ?? DateTime.now()).isBefore(finish)) return false;
+
+    licenseTier = max(licenseTier, target.clamp(1, 4));
+    if (licenseTier >= 3) isLuxuryShowroomUnlocked = true;
+    pendingLicenseTier = null;
+    licenseUnlockTimestamp = null;
+    marketAuctionCars = generateSampleAuctionCars(
+      isLuxuryUnlocked: isLuxuryShowroomUnlocked,
+      licenseTier: licenseTier,
+    );
+    lastMarketRefreshDate = DateTime.now();
+    return true;
   }
 
   static List<ShowroomSlot> defaultSlots() => [
@@ -843,29 +969,50 @@ class ShowroomState {
 
   static List<ShowroomCar> generateSampleAuctionCars({
     bool isLuxuryUnlocked = false,
+    int? licenseTier,
   }) {
     final rng = Random();
-    final pool = isLuxuryUnlocked
-        ? [...standardCatalog, ...luxuryCatalog]
-        : [...standardCatalog];
+    final effectiveTier =
+        (licenseTier ?? (isLuxuryUnlocked ? 4 : 2)).clamp(1, 4);
+
+    final pool = [
+      ...standardCatalog,
+      if (effectiveTier >= 3 || isLuxuryUnlocked) ...luxuryCatalog,
+    ].where((item) {
+      return switch (item.$3) {
+        CarClass.economy => true,
+        CarClass.electric ||
+        CarClass.suv4x4 ||
+        CarClass.classicRetro ||
+        CarClass.jdmStreet =>
+          effectiveTier >= 2,
+        CarClass.ultraLuxury => effectiveTier >= 3 || isLuxuryUnlocked,
+        CarClass.superSport ||
+        CarClass.hyperExotic =>
+          effectiveTier >= 4 || isLuxuryUnlocked,
+      };
+    }).toList();
+
     final withImages = pool.where((e) => e.$6 != null).toList()..shuffle(rng);
     final remaining = pool.where((e) => e.$6 == null).toList()..shuffle(rng);
 
     // Çok nadir (%12 şans) 1 adet Özel Koleksiyon aracı pazara düşebilir.
     final chosen = <(String, String, CarClass, double, int, String?)>[];
-    if (rareCollectorCatalog.isNotEmpty && rng.nextDouble() < 0.12) {
+    if ((effectiveTier >= 3 || isLuxuryUnlocked) &&
+        rareCollectorCatalog.isNotEmpty &&
+        rng.nextDouble() < 0.12) {
       chosen.add(rareCollectorCatalog[rng.nextInt(rareCollectorCatalog.length)]);
     }
 
     // İlk pazarda en az 2 görselli araç garanti edilir; toplam 6 ilan sunulur.
-    for (final item in [...withImages.take(3), ...remaining.take(3)]) {
+    for (final item in [...withImages.take(4), ...remaining.take(2)]) {
       if (chosen.length >= 6) break;
       chosen.add(item);
     }
     if (chosen.length < 6) {
-      for (final item in [...withImages.skip(3), ...remaining.skip(3)]) {
-        if (chosen.length >= 6) break;
-        chosen.add(item);
+      final fallback = [...withImages, ...remaining];
+      for (int i = 0; chosen.length < 6 && fallback.isNotEmpty; i++) {
+        chosen.add(fallback[i % fallback.length]);
       }
     }
     chosen.shuffle(rng);
@@ -916,6 +1063,9 @@ class ShowroomState {
         'restorationCount': restorationCount,
         'totalAuctionWins': totalAuctionWins,
         'totalBarnFinds': totalBarnFinds,
+        'licenseTier': licenseTier,
+        'pendingLicenseTier': pendingLicenseTier,
+        'licenseUnlockTimestamp': licenseUnlockTimestamp?.toIso8601String(),
         'isLuxuryShowroomUnlocked': isLuxuryShowroomUnlocked,
       };
 
@@ -955,6 +1105,15 @@ class ShowroomState {
     s.totalBarnFinds = (json['totalBarnFinds'] as num?)?.toInt() ?? 0;
     s.isLuxuryShowroomUnlocked =
         json['isLuxuryShowroomUnlocked'] as bool? ?? false;
+    final savedTier = (json['licenseTier'] as num?)?.toInt();
+    s.licenseTier = savedTier != null
+        ? savedTier.clamp(1, 4)
+        : (s.isLuxuryShowroomUnlocked ? 4 : 1);
+    s.pendingLicenseTier = (json['pendingLicenseTier'] as num?)?.toInt();
+    if (json['licenseUnlockTimestamp'] is String) {
+      s.licenseUnlockTimestamp =
+          DateTime.tryParse(json['licenseUnlockTimestamp'] as String);
+    }
     return s;
   }
 }

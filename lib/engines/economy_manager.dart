@@ -653,6 +653,7 @@ class EconomyManager extends ChangeNotifier {
     _secondTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       final hasActiveTimers =
           clickerState.businesses.any((b) => b.isUnderConstruction) ||
+              clickerState.showroomState.isLicenseUpgrading ||
               clickerState.showroomState.inventoryCars
                   .any((c) => c.isRestoring) ||
               clickerState.showroomState.displayedCars
@@ -1126,6 +1127,16 @@ class EconomyManager extends ChangeNotifier {
     if (clickerState.showroomState.checkAndCompleteRestorations()) {
       didAny = true;
     }
+    if (clickerState.showroomState.checkAndCompleteLicenseUpgrade()) {
+      didAny = true;
+      postTransactionBadge(
+        title: 'Galeri Lisansı Onaylandı!',
+        amount: 0,
+        isBuy: false,
+        icon: Icons.workspace_premium_rounded,
+      );
+      unawaited(SoundService.playLevelUp());
+    }
     if (DateTime.now()
             .difference(clickerState.showroomState.lastMarketRefreshDate)
             .inSeconds >
@@ -1209,10 +1220,31 @@ class EconomyManager extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Holding'deki Oto Galeri şirketinin seviyesi tüm araç satışlarına bonus verir.
+  double get autoGallerySaleBonusMultiplier {
+    for (final b in clickerState.businesses) {
+      if (b.id == 'auto_gallery' && b.level > 0) {
+        return 1.0 + min(0.50, b.level * 0.05);
+      }
+    }
+    return 1.0;
+  }
+
+  /// Holding'deki Oto Galeri şirketinin seviyesi araç restorasyon süresini kısaltır.
+  double get autoGalleryRestoreSpeedDiscount {
+    for (final b in clickerState.businesses) {
+      if (b.id == 'auto_gallery' && b.level > 0) {
+        return min(0.45, b.level * 0.05);
+      }
+    }
+    return 0.0;
+  }
+
   void refreshAuctionMarket() {
     clickerState.showroomState.marketAuctionCars =
         ShowroomState.generateSampleAuctionCars(
       isLuxuryUnlocked: clickerState.showroomState.isLuxuryShowroomUnlocked,
+      licenseTier: clickerState.showroomState.licenseTier,
     );
     clickerState.showroomState.lastMarketRefreshDate = DateTime.now();
     notifyListeners();
@@ -1242,8 +1274,10 @@ class EconomyManager extends ChangeNotifier {
       if (car.isRestored || car.isRestoring || playerCash < cost) return;
       playerCash -= cost;
       car.isRestoring = true;
-      car.restoreFinishTimestamp = DateTime.now().add(
-          Duration(seconds: car.restorationDurationSeconds.round()));
+      final speedFactor = 1.0 - autoGalleryRestoreSpeedDiscount;
+      final durationSec = max(15.0, car.restorationDurationSeconds * speedFactor);
+      car.restoreFinishTimestamp =
+          DateTime.now().add(Duration(seconds: durationSec.round()));
       updateNetWorth();
       saveGame();
       final remRestore = car.remainingRestoreSeconds().round();
@@ -1305,7 +1339,8 @@ class EconomyManager extends ChangeNotifier {
   }
 
   void sellShowroomCar(String carId) {
-    final mult = clickerState.showroomState.synergySaleMultiplier;
+    final mult = clickerState.showroomState.synergySaleMultiplier *
+        autoGallerySaleBonusMultiplier;
 
     final invIdx =
         clickerState.showroomState.inventoryCars.indexWhere((c) => c.id == carId);
@@ -1366,14 +1401,75 @@ class EconomyManager extends ChangeNotifier {
     notifyListeners();
   }
 
+  ({bool success, String message}) startShowroomLicenseUpgrade() {
+    final s = clickerState.showroomState;
+    if (s.isLicenseUpgrading) {
+      unawaited(SoundService.playError());
+      return (success: false, message: 'Ruhsat onayı zaten devam ediyor.');
+    }
+    final next = s.nextLicenseInfo;
+    if (next == null) {
+      return (success: false, message: 'En üst galeri lisansı zaten açık.');
+    }
+    if (playerCash < next.cost) {
+      unawaited(SoundService.playError());
+      return (
+        success: false,
+        message: 'Yetersiz bakiye (${Formatters.formatShort(next.cost)} gerekli).',
+      );
+    }
+
+    playerCash -= next.cost;
+    s.pendingLicenseTier = next.tier;
+    s.licenseUnlockTimestamp = DateTime.now().add(next.duration);
+    _addActivity(
+      title: '${next.title} Başvurusu',
+      subtitle: 'Onay süresi: ${next.durationLabel}',
+      amount: next.cost,
+      isPositive: false,
+      category: ActivityCategory.business,
+    );
+    postTransactionBadge(
+      title: '${next.title} Başlatıldı',
+      amount: next.cost,
+      isBuy: true,
+      icon: Icons.workspace_premium_rounded,
+    );
+    unawaited(SoundService.playBuy());
+    hapticMedium();
+    updateNetWorth();
+    saveGame();
+
+    if (_notificationsEnabled) {
+      unawaited(NotificationService.schedule(
+        id: NotificationService.idShowroomLicenseComplete,
+        title: '${next.title} Onaylandı!',
+        body: 'Yeni araç segmentleri Oto Galeri pazarında seni bekliyor.',
+        delay: next.duration,
+        enabled: _notificationsEnabled,
+        sound: _notificationSound,
+      ));
+    }
+
+    notifyListeners();
+    return (
+      success: true,
+      message: '${next.title} başvurusu alındı! Onay süresi: ${next.durationLabel}.',
+    );
+  }
+
   void unlockLuxuryShowroom() {
-    final cost = clickerState.showroomState.luxuryShowroomUnlockCost;
-    if (clickerState.showroomState.isLuxuryShowroomUnlocked ||
-        playerCash < cost) {
+    final s = clickerState.showroomState;
+    if (s.licenseTier < 3) {
+      startShowroomLicenseUpgrade();
+      return;
+    }
+    final cost = s.luxuryShowroomUnlockCost;
+    if (s.isLuxuryShowroomUnlocked || playerCash < cost) {
       return;
     }
     playerCash -= cost;
-    clickerState.showroomState.isLuxuryShowroomUnlocked = true;
+    s.isLuxuryShowroomUnlocked = true;
     refreshAuctionMarket();
     updateNetWorth();
     saveGame();

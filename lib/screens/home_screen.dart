@@ -1628,11 +1628,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return GestureDetector(
       onTap: () {
-        if (b.id == 'auto_gallery' && b.level > 0) {
-          _openSheet(const AutoGallerySheet());
-        } else {
-          _openSheet(BusinessDetailSheet(businessId: b.id));
-        }
+        _openSheet(BusinessDetailSheet(businessId: b.id));
       },
       child: Container(
         padding: const EdgeInsets.all(12),

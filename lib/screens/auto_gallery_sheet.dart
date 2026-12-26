@@ -13,10 +13,30 @@ class AutoGallerySheet extends StatefulWidget {
   State<AutoGallerySheet> createState() => _AutoGallerySheetState();
 }
 
+enum _MarketQuickFilter {
+  all('Tümü'),
+  rare('Nadir'),
+  standard('Standart'),
+  luxury('Lüks');
+
+  final String label;
+  const _MarketQuickFilter(this.label);
+}
+
 class _AutoGallerySheetState extends State<AutoGallerySheet>
     with SingleTickerProviderStateMixin {
   late final TabController _tabController;
-  CarClass? _selectedMarketClass;
+  _MarketQuickFilter _marketFilter = _MarketQuickFilter.all;
+
+  String _formatCountdown(double seconds) {
+    final total = seconds.ceil().clamp(0, 999999);
+    final h = total ~/ 3600;
+    final m = (total % 3600) ~/ 60;
+    final sec = total % 60;
+    if (h > 0) return '${h}s ${m.toString().padLeft(2, '0')}dk';
+    if (m > 0) return '${m}dk ${sec.toString().padLeft(2, '0')}sn';
+    return '${sec}sn';
+  }
 
   @override
   void initState() {
@@ -123,12 +143,6 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                 Tab(
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Text('Vitrin (${s.displayedCars.length})'),
-                  ),
-                ),
-                Tab(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
                     child: Text('Pazar (${s.marketAuctionCars.length})'),
                   ),
                 ),
@@ -138,15 +152,21 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                     child: Text('Garaj (${s.inventoryCars.length})'),
                   ),
                 ),
+                Tab(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text('Vitrin (${s.displayedCars.length})'),
+                  ),
+                ),
               ],
             ),
             Expanded(
               child: TabBarView(
                 controller: _tabController,
                 children: [
-                  _buildShowroomTab(context, manager, s),
                   _buildMarketTab(context, manager, s),
                   _buildInventoryTab(context, manager, s),
+                  _buildShowroomTab(context, manager, s),
                 ],
               ),
             ),
@@ -256,45 +276,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
               ],
             ),
           ),
-        if (!s.isLuxuryShowroomUnlocked)
-          Container(
-            margin: const EdgeInsets.only(bottom: 12),
-            padding: const EdgeInsets.all(12),
-            decoration: AppTheme.surfaceCard(
-              context,
-              radius: 14,
-              backgroundColor: app.accentPurple.withValues(alpha: 0.08),
-              borderColor: app.warning.withValues(alpha: 0.45),
-            ),
-            child: Row(
-              children: [
-                Icon(Icons.workspace_premium_rounded, color: app.warning),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Lüks & Hiper Araç Lisansı',
-                          style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              color: cs.onSurface)),
-                      Text('Bugatto, Ferraro, Koenigzegg & Rolce-Royse serilerini aç!',
-                          style: TextStyle(
-                              fontSize: 11, color: cs.onSurfaceVariant)),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                ElevatedButton(
-                  onPressed: manager.playerCash >= s.luxuryShowroomUnlockCost
-                      ? manager.unlockLuxuryShowroom
-                      : null,
-                  child:
-                      Text(Formatters.formatShort(s.luxuryShowroomUnlockCost)),
-                ),
-              ],
-            ),
-          ),
+        _buildLicenseCard(context, manager, s),
         if (s.activeSynergies.isNotEmpty)
           Container(
             margin: const EdgeInsets.only(bottom: 12),
@@ -393,20 +375,164 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
     );
   }
 
+  Widget _buildLicenseCard(
+      BuildContext context, EconomyManager manager, ShowroomState s) {
+    final cs = context.colorScheme;
+    final app = context.appColors;
+    final currentInfo = ShowroomState.licenseInfoFor(s.licenseTier);
+    final nextInfo = s.nextLicenseInfo;
+    final isUpgrading = s.isLicenseUpgrading;
+
+    if (nextInfo == null && !isUpgrading) {
+      return Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: AppTheme.surfaceCard(
+          context,
+          radius: 14,
+          backgroundColor: app.positive.withValues(alpha: 0.08),
+          borderColor: app.positive.withValues(alpha: 0.4),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.verified_rounded, color: app.positive, size: 20),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'Kademe 4/4 • Tüm Araç Lisansları Açık',
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.bold,
+                  color: cs.onSurface,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final targetInfo = isUpgrading
+        ? ShowroomState.licenseInfoFor(s.pendingLicenseTier ?? s.licenseTier)
+        : nextInfo!;
+    final remSecs = s.remainingLicenseSeconds();
+    final progress = s.licenseUpgradeProgress();
+    final canStart = !isUpgrading && manager.playerCash >= targetInfo.cost;
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(12),
+      decoration: AppTheme.surfaceCard(
+        context,
+        radius: 14,
+        backgroundColor: (isUpgrading ? app.info : app.accentPurple)
+            .withValues(alpha: 0.08),
+        borderColor: (isUpgrading ? app.info : app.warning)
+            .withValues(alpha: 0.45),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                isUpgrading
+                    ? Icons.hourglass_top_rounded
+                    : Icons.workspace_premium_rounded,
+                color: isUpgrading ? app.info : app.warning,
+                size: 20,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      isUpgrading
+                          ? '${targetInfo.title} Onaylanıyor'
+                          : 'Ruhsat ${s.licenseTier}/4 • ${currentInfo.title}',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.bold,
+                        color: cs.onSurface,
+                      ),
+                    ),
+                    Text(
+                      isUpgrading
+                          ? 'Kalan onay süresi: ${_formatCountdown(remSecs)}'
+                          : 'Sonraki: ${targetInfo.title} (${targetInfo.durationLabel})',
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (!isUpgrading) ...[
+                const SizedBox(width: 8),
+                ElevatedButton(
+                  onPressed: canStart
+                      ? () {
+                          final res = manager.startShowroomLicenseUpgrade();
+                          if (mounted) {
+                            ScaffoldMessenger.of(context)
+                              ..hideCurrentSnackBar()
+                              ..showSnackBar(
+                                SnackBar(content: Text(res.message)),
+                              );
+                          }
+                        }
+                      : null,
+                  child: Text(Formatters.formatShort(targetInfo.cost)),
+                ),
+              ],
+            ],
+          ),
+          if (isUpgrading) ...[
+            const SizedBox(height: 8),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: LinearProgressIndicator(
+                value: progress,
+                minHeight: 5,
+                backgroundColor: cs.outlineVariant.withValues(alpha: 0.4),
+                valueColor: AlwaysStoppedAnimation<Color>(app.info),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
   Widget _buildMarketTab(
       BuildContext context, EconomyManager manager, ShowroomState s) {
     final cs = context.colorScheme;
     final app = context.appColors;
     final brightness = Theme.of(context).brightness;
-    final filteredCars = _selectedMarketClass == null
-        ? s.marketAuctionCars
-        : s.marketAuctionCars
-            .where((c) => c.carClass == _selectedMarketClass)
-            .toList();
+    final filteredCars = s.marketAuctionCars.where((c) {
+      return switch (_marketFilter) {
+        _MarketQuickFilter.all => true,
+        _MarketQuickFilter.rare => c.isRareCollector,
+        _MarketQuickFilter.standard =>
+          !c.isRareCollector &&
+              (c.carClass == CarClass.economy ||
+                  c.carClass == CarClass.electric ||
+                  c.carClass == CarClass.suv4x4 ||
+                  c.carClass == CarClass.classicRetro ||
+                  c.carClass == CarClass.jdmStreet),
+        _MarketQuickFilter.luxury =>
+          c.carClass == CarClass.ultraLuxury ||
+              c.carClass == CarClass.superSport ||
+              c.carClass == CarClass.hyperExotic,
+      };
+    }).toList();
 
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        _buildLicenseCard(context, manager, s),
         Wrap(
           alignment: WrapAlignment.spaceBetween,
           crossAxisAlignment: WrapCrossAlignment.center,
@@ -421,7 +547,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
             TextButton.icon(
               onPressed: () => _openCatalogDialog(context, s),
               icon: const Icon(Icons.auto_awesome_mosaic_rounded, size: 16),
-              label: const Text('Katalog (28)'),
+              label: const Text('Katalog (30)'),
             ),
             TextButton.icon(
               onPressed: manager.refreshAuctionMarket,
@@ -430,34 +556,72 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
             ),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 6),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
-            children: [
-              Padding(
+            children: _MarketQuickFilter.values.map((f) {
+              final selected = _marketFilter == f;
+              final isRare = f == _MarketQuickFilter.rare;
+              return Padding(
                 padding: const EdgeInsets.only(right: 8),
                 child: FilterChip(
-                  label: const Text('Tümü'),
-                  selected: _selectedMarketClass == null,
-                  onSelected: (_) => setState(() => _selectedMarketClass = null),
+                  avatar: isRare
+                      ? Icon(Icons.auto_awesome_rounded,
+                          size: 14, color: app.warning)
+                      : null,
+                  label: Text(f.label),
+                  selected: selected,
+                  onSelected: (_) => setState(() => _marketFilter = f),
+                ),
+              );
+            }).toList(),
+          ),
+        ),
+        const SizedBox(height: 8),
+        // Kompakt Özel Fırsatlar Şeridi (Müzayede + Hurdalık)
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: AppTheme.surfaceCard(context, radius: 12),
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              Text(
+                'Özel Fırsatlar',
+                style: TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                  color: cs.onSurfaceVariant,
                 ),
               ),
-              ...CarClass.values.map((cls) {
-                final selected = _selectedMarketClass == cls;
-                final clsColor = app.adaptiveAccent(cls.themeColor, brightness);
-                return Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: FilterChip(
-                    avatar: Icon(cls.icon, size: 15, color: clsColor),
-                    label: Text(cls.title),
-                    selected: selected,
-                    onSelected: (_) => setState(() {
-                      _selectedMarketClass = selected ? null : cls;
-                    }),
+              Wrap(
+                spacing: 4,
+                children: [
+                  TextButton.icon(
+                    style: TextButton.styleFrom(
+                      visualDensity: VisualDensity.compact,
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                    ),
+                    onPressed: () => _openLiveAuctionDialog(context, manager),
+                    icon: Icon(Icons.gavel_rounded,
+                        size: 15, color: app.accentPurple),
+                    label: const Text('Müzayede'),
                   ),
-                );
-              }),
+                  TextButton.icon(
+                    style: TextButton.styleFrom(
+                      visualDensity: VisualDensity.compact,
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                    ),
+                    onPressed: () => _openBarnFindDialog(context, manager),
+                    icon: Icon(Icons.manage_search_rounded,
+                        size: 15, color: app.warning),
+                    label: const Text('Hurdalık'),
+                  ),
+                ],
+              ),
             ],
           ),
         ),
@@ -469,13 +633,15 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
             child: Column(
               children: [
                 Icon(
-                  _selectedMarketClass?.icon ?? Icons.directions_car_rounded,
+                  Icons.directions_car_rounded,
                   size: 32,
                   color: cs.onSurfaceVariant,
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Seçili segmentte aktif pazar ilanı yok.',
+                  _marketFilter == _MarketQuickFilter.rare
+                      ? 'Şu an pazarda nadir koleksiyon aracı yok.'
+                      : 'Seçili filtrede aktif pazar ilanı yok.',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: cs.onSurfaceVariant),
                 ),
@@ -485,7 +651,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                   children: [
                     OutlinedButton(
                       onPressed: () =>
-                          setState(() => _selectedMarketClass = null),
+                          setState(() => _marketFilter = _MarketQuickFilter.all),
                       child: const Text('Tümünü Göster'),
                     ),
                     ElevatedButton(
@@ -498,16 +664,17 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
             ),
           ),
         ...filteredCars.map((car) {
-          final canBuy = manager.playerCash >= car.purchasePrice;
-          final carColor =
-              app.adaptiveAccent(car.carClass.themeColor, brightness);
+          final carColor = car.isRareCollector
+              ? app.warning
+              : app.adaptiveAccent(car.carClass.themeColor, brightness);
           return Container(
             margin: const EdgeInsets.only(bottom: 14),
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(12),
             decoration: AppTheme.surfaceCard(
               context,
               radius: 18,
-              borderColor: carColor.withValues(alpha: 0.35),
+              borderColor:
+                  carColor.withValues(alpha: car.isRareCollector ? 0.78 : 0.32),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -525,74 +692,42 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                 Row(
                   children: [
                     Expanded(
-                      child: Text(
-                        car.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 15.5,
-                          fontWeight: FontWeight.bold,
-                          color: cs.onSurface,
-                        ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            car.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                              color: cs.onSurface,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${car.carClass.title} • ${Formatters.formatShort(car.purchasePrice)}',
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              color: car.isRareCollector
+                                  ? app.warning
+                                  : app.positive,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(width: 6),
-                    Text(
-                      '${'★' * car.expertiseStars} (${car.averageCondition}%)',
-                      style: TextStyle(fontSize: 11.5, color: app.warning),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '${car.brand} • ${car.modelYear} • ${car.carClass.title} • ${car.expertiseGrade}',
-                  style: TextStyle(fontSize: 11.5, color: cs.onSurfaceVariant),
-                ),
-                if (car.hasHiddenFlaw)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Text(
-                      '⚠️ ${car.hiddenFlawTitle ?? 'Mekanik Kusur Mevcut'}',
-                      style: TextStyle(fontSize: 11, color: app.warning),
-                    ),
-                  ),
-                const SizedBox(height: 10),
-                Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          'Alış: ${Formatters.formatShort(car.purchasePrice)}',
-                          style: TextStyle(
-                              fontWeight: FontWeight.bold, color: cs.onSurface),
-                        ),
-                        Text(
-                          'Tavan Değer: ${Formatters.formatShort(car.baseMarketValue)}',
-                          style:
-                              TextStyle(fontSize: 11, color: app.positive),
-                        ),
-                      ],
-                    ),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: [
-                        TextButton(
-                          onPressed: () => _showExpertiseDialog(context, car),
-                          child: const Text('Ekspertiz'),
-                        ),
-                        ElevatedButton(
-                          onPressed:
-                              canBuy ? () => manager.buyAuctionCar(car) : null,
-                          child: const Text('Satın Al'),
-                        ),
-                      ],
+                    const SizedBox(width: 8),
+                    ElevatedButton(
+                      onPressed: () => _open3DShowcase(
+                        context,
+                        manager,
+                        car,
+                        isMarketListing: true,
+                      ),
+                      child: const Text('İncele / Al'),
                     ),
                   ],
                 ),
@@ -642,7 +777,8 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
     final brightness = Theme.of(context).brightness;
     final carColor = app.adaptiveAccent(car.carClass.themeColor, brightness);
 
-    final mult = manager.clickerState.showroomState.synergySaleMultiplier;
+    final mult = manager.clickerState.showroomState.synergySaleMultiplier *
+        manager.autoGallerySaleBonusMultiplier;
     final salePrice = car.currentMarketValue * mult;
     final profit = salePrice - car.purchasePrice;
     final canRestore = !car.isRestored &&
@@ -979,6 +1115,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
   void _openCatalogDialog(BuildContext context, ShowroomState s) {
     final allItems = [
       ...ShowroomState.standardCatalog,
+      ...ShowroomState.rareCollectorCatalog,
       ...ShowroomState.luxuryCatalog,
     ];
     showDialog(
@@ -988,7 +1125,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
         final app = ctx.appColors;
         final brightness = Theme.of(ctx).brightness;
         return AlertDialog(
-          title: const Text('8 Segment / 28 Araç Kataloğu'),
+          title: const Text('8 Segment / 30 Araç Kataloğu'),
           content: SizedBox(
             width: double.maxFinite,
             height: 420,
@@ -996,10 +1133,14 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
               itemCount: allItems.length,
               itemBuilder: (_, idx) {
                 final item = allItems[idx];
-                final isLuxury = idx >= ShowroomState.standardCatalog.length;
-                final locked = isLuxury && !s.isLuxuryShowroomUnlocked;
-                final clsColor =
-                    app.adaptiveAccent(item.$3.themeColor, brightness);
+                final isRare = ShowroomState.rareCollectorCatalog
+                    .any((e) => e.$1 == item.$1);
+                final locked = isRare
+                    ? (s.licenseTier < 3 && !s.isLuxuryShowroomUnlocked)
+                    : !s.isCarClassUnlocked(item.$3);
+                final clsColor = isRare
+                    ? app.warning
+                    : app.adaptiveAccent(item.$3.themeColor, brightness);
                 return Container(
                   margin: const EdgeInsets.only(bottom: 8),
                   padding: const EdgeInsets.all(10),
@@ -1171,6 +1312,35 @@ class _CarStudioArtwork extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (car.isRareCollector) ...[
+                    const SizedBox(width: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFFF59E0B), Color(0xFF0EA5E9)],
+                        ),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.auto_awesome_rounded,
+                              size: 11, color: Colors.white),
+                          SizedBox(width: 3),
+                          Text(
+                            'NADİR',
+                            style: TextStyle(
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.w900,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                   if (!compact) ...[
                     const SizedBox(width: 6),
                     Container(

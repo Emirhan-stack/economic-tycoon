@@ -337,13 +337,14 @@ void main() {
         await tester.pump();
         expect(tester.takeException(), isNull);
         expect(find.text('Oto Galeri & Lüks Showroom'), findsOneWidget);
-
-        await tester.tap(find.textContaining('Pazar ('));
-        await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull);
-        expect(find.text('Katalog (28)'), findsOneWidget);
+        expect(find.text('Katalog (30)'), findsOneWidget);
+        expect(find.text('Nadir'), findsOneWidget);
 
         await tester.tap(find.textContaining('Garaj ('));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+
+        await tester.tap(find.textContaining('Vitrin ('));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
       }

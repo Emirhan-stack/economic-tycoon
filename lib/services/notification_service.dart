@@ -58,6 +58,7 @@ enum NotificationSoundOption {
 /// Safely no-ops in tests, web, or desktop hosts without native notification bindings.
 class NotificationService {
   static const int idUpgradeComplete = 101;
+  static const int idShowroomLicenseComplete = 105;
   static const int idRestorationComplete = 102;
   static const int idOfflineVaultFull = 103;
   static const int idDailyStreakReminder = 104;

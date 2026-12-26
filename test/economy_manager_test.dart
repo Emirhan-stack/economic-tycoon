@@ -336,4 +336,57 @@ void main() {
     expect(manager.starterTutorialTapProgress, 0);
     expect(manager.hasSeenGallerySwitchTutorial, isFalse);
   });
+
+  test('Showroom 4-tier license progression, timers and Holding synergy work',
+      () {
+    final manager = EconomyManager();
+    addTearDown(manager.dispose);
+
+    final s = manager.clickerState.showroomState;
+    expect(s.licenseTier, 1);
+    expect(s.isCarClassUnlocked(CarClass.economy), isTrue);
+    expect(s.isCarClassUnlocked(CarClass.jdmStreet), isFalse);
+    expect(s.isCarClassUnlocked(CarClass.hyperExotic), isFalse);
+
+    // 30m license wait for tier 2
+    expect(ShowroomState.licenseInfoFor(2).duration, const Duration(minutes: 30));
+    expect(ShowroomState.licenseInfoFor(3).duration, const Duration(minutes: 60));
+    expect(ShowroomState.licenseInfoFor(4).duration, const Duration(hours: 2));
+
+    manager.playerCash = 5000000.0;
+    final startRes = manager.startShowroomLicenseUpgrade();
+    expect(startRes.success, isTrue);
+    expect(s.isLicenseUpgrading, isTrue);
+    expect(s.pendingLicenseTier, 2);
+
+    // Complete after 31 minutes
+    final finished = s.checkAndCompleteLicenseUpgrade(
+      DateTime.now().add(const Duration(minutes: 31)),
+    );
+    expect(finished, isTrue);
+    expect(s.licenseTier, 2);
+    expect(s.isCarClassUnlocked(CarClass.jdmStreet), isTrue);
+
+    // Holding auto_gallery business gives sale & restoration synergy
+    final galBiz = manager.clickerState.businesses
+        .firstWhere((b) => b.id == 'auto_gallery');
+    galBiz.level = 2;
+    expect(manager.autoGallerySaleBonusMultiplier, closeTo(1.10, 0.001));
+    expect(manager.autoGalleryRestoreSpeedDiscount, closeTo(0.10, 0.001));
+
+    // Rare collector car auto-detection
+    final rareItem = ShowroomState.rareCollectorCatalog.first;
+    final rareCar = ShowroomCar(
+      name: rareItem.$1,
+      brand: rareItem.$2,
+      carClass: rareItem.$3,
+      purchasePrice: rareItem.$4,
+      baseMarketValue: rareItem.$4,
+      engineCondition: 95,
+      bodyCondition: 95,
+      prestigePoints: rareItem.$5,
+      imageAsset: rareItem.$6,
+    );
+    expect(rareCar.isRareCollector, isTrue);
+  });
 }

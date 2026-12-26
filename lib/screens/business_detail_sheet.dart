@@ -4,6 +4,7 @@ import '../engines/economy_manager.dart';
 import '../models/business_models.dart';
 import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
+import 'auto_gallery_sheet.dart';
 
 class BusinessDetailSheet extends StatelessWidget {
   final String businessId;
@@ -93,7 +94,9 @@ class BusinessDetailSheet extends StatelessWidget {
                               alignment: Alignment.centerLeft,
                               child: Text(
                                 business.id == 'auto_gallery'
-                                    ? 'Ticaret & Al-Sat Geliri'
+                                    ? (business.level > 0
+                                        ? '+%${((manager.autoGallerySaleBonusMultiplier - 1) * 100).round()} Araç Satış Bonusu'
+                                        : 'Ticaret & Al-Sat Sinerjisi')
                                     : '${Formatters.formatCurrency(hourlyNet)}/saat',
                                 style: TextStyle(
                                   fontSize: 16,
@@ -139,6 +142,58 @@ class BusinessDetailSheet extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 12),
+                  if (business.id == 'auto_gallery') ...[
+                    Container(
+                      width: double.infinity,
+                      margin: const EdgeInsets.only(bottom: 10),
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: app.info.withValues(alpha: 0.10),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                            color: app.info.withValues(alpha: 0.35)),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(Icons.directions_car_filled_rounded,
+                              size: 18, color: app.info),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'Holding Sinerjisi: Restorasyon %${(manager.autoGalleryRestoreSpeedDiscount * 100).round()} daha hızlı • Satış +%${((manager.autoGallerySaleBonusMultiplier - 1) * 100).round()}',
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
+                                color: cs.onSurface,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          TextButton(
+                            onPressed: () {
+                              Navigator.pop(context);
+                              showModalBottomSheet(
+                                context: context,
+                                backgroundColor: cs.surfaceContainerLow,
+                                showDragHandle: true,
+                                useSafeArea: true,
+                                isScrollControlled: true,
+                                shape: const RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.vertical(
+                                      top: Radius.circular(24)),
+                                ),
+                                builder: (_) => const FractionallySizedBox(
+                                  heightFactor: 0.90,
+                                  child: AutoGallerySheet(),
+                                ),
+                              );
+                            },
+                            child: const Text('Vitrine Git →'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton.icon(
