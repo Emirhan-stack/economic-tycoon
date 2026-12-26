@@ -547,7 +547,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
             TextButton.icon(
               onPressed: () => _openCatalogDialog(context, s),
               icon: const Icon(Icons.auto_awesome_mosaic_rounded, size: 16),
-              label: const Text('Katalog (30)'),
+              label: const Text('Katalog (31)'),
             ),
             TextButton.icon(
               onPressed: manager.refreshAuctionMarket,
@@ -735,8 +735,176 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
             ),
           );
         }),
+        ..._buildLockedMarketPreviewSection(context, s),
       ],
     );
+  }
+
+  List<Widget> _buildLockedMarketPreviewSection(
+      BuildContext context, ShowroomState s) {
+    final cs = context.colorScheme;
+    final app = context.appColors;
+    final lockedItems = [
+      ...ShowroomState.standardCatalog,
+      ...ShowroomState.luxuryCatalog,
+    ].where((item) {
+      if (s.isCarClassUnlocked(item.$3)) return false;
+      return switch (_marketFilter) {
+        _MarketQuickFilter.all => true,
+        _MarketQuickFilter.rare => false,
+        _MarketQuickFilter.standard =>
+          item.$3 == CarClass.economy ||
+              item.$3 == CarClass.electric ||
+              item.$3 == CarClass.suv4x4 ||
+              item.$3 == CarClass.classicRetro ||
+              item.$3 == CarClass.jdmStreet,
+        _MarketQuickFilter.luxury =>
+          item.$3 == CarClass.ultraLuxury ||
+              item.$3 == CarClass.superSport ||
+              item.$3 == CarClass.hyperExotic,
+      };
+    }).toList();
+
+    if (lockedItems.isEmpty) return const [];
+
+    return [
+      const SizedBox(height: 8),
+      Row(
+        children: [
+          Icon(Icons.lock_outline_rounded,
+              size: 16, color: cs.onSurfaceVariant),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              'Kilitli Araç Önizlemesi (${lockedItems.length})',
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w800,
+                color: cs.onSurfaceVariant,
+              ),
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 8),
+      SizedBox(
+        height: 150,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          itemCount: lockedItems.length,
+          separatorBuilder: (_, __) => const SizedBox(width: 10),
+          itemBuilder: (ctx, idx) {
+            final item = lockedItems[idx];
+            final reqTier = ShowroomState.requiredLicenseTierFor(item.$3);
+            return GestureDetector(
+              onTap: () => _openCatalogDialog(ctx, s),
+              child: Container(
+                width: 184,
+                decoration: AppTheme.surfaceCard(
+                  ctx,
+                  radius: 14,
+                  borderColor: cs.outlineVariant,
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    if (item.$6 != null)
+                      Opacity(
+                        opacity: 0.45,
+                        child: Image.asset(
+                          item.$6!,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => Icon(
+                            item.$3.icon,
+                            size: 32,
+                            color: cs.onSurfaceVariant,
+                          ),
+                        ),
+                      )
+                    else
+                      Icon(item.$3.icon, size: 32, color: cs.onSurfaceVariant),
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.black.withValues(alpha: 0.25),
+                            Colors.black.withValues(alpha: 0.78),
+                          ],
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      top: 8,
+                      left: 8,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 7, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.72),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: app.warning.withValues(alpha: 0.65),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.lock_rounded,
+                                size: 11, color: app.warning),
+                            const SizedBox(width: 4),
+                            Text(
+                              'Kademe $reqTier',
+                              style: const TextStyle(
+                                fontSize: 9.5,
+                                fontWeight: FontWeight.w800,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      left: 9,
+                      right: 9,
+                      bottom: 8,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            item.$1,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
+                          ),
+                          Text(
+                            '${item.$3.title} • ${Formatters.formatShort(item.$4)}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 10,
+                              color: Colors.white.withValues(alpha: 0.85),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    ];
   }
 
   Widget _buildInventoryTab(
@@ -1125,7 +1293,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
         final app = ctx.appColors;
         final brightness = Theme.of(ctx).brightness;
         return AlertDialog(
-          title: const Text('8 Segment / 30 Araç Kataloğu'),
+          title: const Text('8 Segment / 31 Araç Kataloğu'),
           content: SizedBox(
             width: double.maxFinite,
             height: 420,
@@ -1135,9 +1303,9 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                 final item = allItems[idx];
                 final isRare = ShowroomState.rareCollectorCatalog
                     .any((e) => e.$1 == item.$1);
-                final locked = isRare
-                    ? (s.licenseTier < 3 && !s.isLuxuryShowroomUnlocked)
-                    : !s.isCarClassUnlocked(item.$3);
+                final locked =
+                    isRare ? false : !s.isCarClassUnlocked(item.$3);
+                final reqTier = ShowroomState.requiredLicenseTierFor(item.$3);
                 final clsColor = isRare
                     ? app.warning
                     : app.adaptiveAccent(item.$3.themeColor, brightness);
@@ -1197,8 +1365,34 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                       ),
                       const SizedBox(width: 6),
                       if (locked)
-                        Icon(Icons.lock_rounded,
-                            size: 16, color: cs.onSurfaceVariant)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 6, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: cs.surfaceContainerHigh,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: cs.outlineVariant),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.lock_rounded,
+                                  size: 12, color: cs.onSurfaceVariant),
+                              const SizedBox(width: 3),
+                              Text(
+                                'K$reqTier',
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.bold,
+                                  color: cs.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ),
+                        )
+                      else if (isRare)
+                        Icon(Icons.auto_awesome_rounded,
+                            size: 16, color: app.warning)
                       else if (item.$6 != null)
                         Icon(Icons.verified_rounded,
                             size: 16, color: app.positive),

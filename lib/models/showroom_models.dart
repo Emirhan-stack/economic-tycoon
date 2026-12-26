@@ -563,6 +563,19 @@ class ShowroomState {
   ShowroomLicenseInfo? get nextLicenseInfo =>
       licenseTier < 4 ? licenseInfoFor(licenseTier + 1) : null;
 
+  static int requiredLicenseTierFor(CarClass cls) {
+    return switch (cls) {
+      CarClass.economy => 1,
+      CarClass.electric ||
+      CarClass.suv4x4 ||
+      CarClass.classicRetro ||
+      CarClass.jdmStreet =>
+        2,
+      CarClass.ultraLuxury => 3,
+      CarClass.superSport || CarClass.hyperExotic => 4,
+    };
+  }
+
   bool isCarClassUnlocked(CarClass cls) {
     return switch (cls) {
       CarClass.economy => true,
@@ -965,6 +978,14 @@ class ShowroomState {
       310,
       'assets/images/car_rare_r34_gumus.png'
     ),
+    (
+      'Kızıl Şimşek Özel',
+      'Şimşek',
+      CarClass.superSport,
+      38000000.0,
+      390,
+      'assets/images/car_rare_kizil_simsek.png'
+    ),
   ];
 
   static List<ShowroomCar> generateSampleAuctionCars({
@@ -996,11 +1017,9 @@ class ShowroomState {
     final withImages = pool.where((e) => e.$6 != null).toList()..shuffle(rng);
     final remaining = pool.where((e) => e.$6 == null).toList()..shuffle(rng);
 
-    // Çok nadir (%12 şans) 1 adet Özel Koleksiyon aracı pazara düşebilir.
+    // Nadir koleksiyon araçları her ruhsat kademesinde açıktır (%12 nadir şansla düşer!).
     final chosen = <(String, String, CarClass, double, int, String?)>[];
-    if ((effectiveTier >= 3 || isLuxuryUnlocked) &&
-        rareCollectorCatalog.isNotEmpty &&
-        rng.nextDouble() < 0.12) {
+    if (rareCollectorCatalog.isNotEmpty && rng.nextDouble() < 0.12) {
       chosen.add(rareCollectorCatalog[rng.nextInt(rareCollectorCatalog.length)]);
     }
 

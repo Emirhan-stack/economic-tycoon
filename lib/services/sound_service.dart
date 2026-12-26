@@ -55,17 +55,17 @@ class SoundService {
     }
   }
 
-  /// Soft coin/click sound for Tap & Earn terminal (rate-limited to avoid clipping).
+  /// Soft tactile warm pop for Tap & Earn terminal (rate-limited to avoid clipping).
   static Future<void> playTap() async {
     final now = DateTime.now();
-    if (now.difference(_lastTapAt).inMilliseconds < 55) return;
+    if (now.difference(_lastTapAt).inMilliseconds < 65) return;
     _lastTapAt = now;
-    await _play('sfx_tap.wav', volume: 0.45, isTap: true);
+    await _play('sfx_tap.wav', volume: 0.30, isTap: true);
   }
 
   /// Classic "ka-ching!" cash register sound for sales, profits, dividends & rewards.
   static Future<void> playCashSell() =>
-      _play('sfx_cash_register.wav', volume: 0.85);
+      _play('sfx_cash_register.mp3', volume: 0.85);
 
   /// Clean ascending chime for purchases, hires & upgrades.
   static Future<void> playBuy() => _play('sfx_buy.wav', volume: 0.65);
