@@ -677,7 +677,7 @@ class ShowroomState {
       CarClass.classicRetro,
       3900000.0,
       95,
-      null
+      'assets/images/car_classic_kamaro.png'
     ),
     (
       'Marcedes 300SL Martı',
@@ -685,7 +685,7 @@ class ShowroomState {
       CarClass.classicRetro,
       4800000.0,
       110,
-      null
+      'assets/images/car_classic_300sl.png'
     ),
 
     // JDM & Sokak (3)
@@ -732,7 +732,7 @@ class ShowroomState {
       CarClass.ultraLuxury,
       14500000.0,
       165,
-      null
+      'assets/images/car_lux_maybak.png'
     ),
     (
       'Bently FlySpur W12',
@@ -740,9 +740,16 @@ class ShowroomState {
       CarClass.ultraLuxury,
       11800000.0,
       150,
-      null
+      'assets/images/car_lux_flyspur.png'
     ),
-    ('DMW M8 Competition', 'DMW', CarClass.ultraLuxury, 18500000.0, 185, null),
+    (
+      'DMW M8 Competition',
+      'DMW',
+      CarClass.ultraLuxury,
+      18500000.0,
+      185,
+      'assets/images/car_lux_m8.png'
+    ),
 
     // Süper Spor (4)
     (
@@ -759,7 +766,7 @@ class ShowroomState {
       CarClass.superSport,
       17500000.0,
       170,
-      null
+      'assets/images/car_sup_gt3rs.png'
     ),
     (
       'Ferraro Roma Spider',
@@ -767,7 +774,7 @@ class ShowroomState {
       CarClass.superSport,
       27500000.0,
       220,
-      null
+      'assets/images/car_sup_roma.png'
     ),
     (
       'Lamborgini Aventadore SVJ',
@@ -775,7 +782,7 @@ class ShowroomState {
       CarClass.superSport,
       36000000.0,
       255,
-      null
+      'assets/images/car_sup_aventadore.png'
     ),
 
     // Hiper Egzotik (4)
@@ -801,9 +808,37 @@ class ShowroomState {
       CarClass.hyperExotic,
       150000000.0,
       490,
-      null
+      'assets/images/car_hyp_jesko.png'
     ),
-    ('Paganii Huayra BC', 'Paganii', CarClass.hyperExotic, 110000000.0, 400, null),
+    (
+      'Paganii Huayra BC',
+      'Paganii',
+      CarClass.hyperExotic,
+      110000000.0,
+      400,
+      'assets/images/car_hyp_huayra.png'
+    ),
+  ];
+
+  /// Pazarda çok nadir (%12 şans) düşen yüksek prestijli Özel Koleksiyon araçları.
+  static const List<(String, String, CarClass, double, int, String?)>
+      rareCollectorCatalog = [
+    (
+      'Toyato Supre Turuncu Özel',
+      'Toyato',
+      CarClass.jdmStreet,
+      18500000.0,
+      260,
+      'assets/images/car_rare_supre_turuncu.png'
+    ),
+    (
+      'Nissun Skyliner Gümüş-Mavi',
+      'Nissun',
+      CarClass.jdmStreet,
+      24500000.0,
+      310,
+      'assets/images/car_rare_r34_gumus.png'
+    ),
   ];
 
   static List<ShowroomCar> generateSampleAuctionCars({
@@ -816,11 +851,17 @@ class ShowroomState {
     final withImages = pool.where((e) => e.$6 != null).toList()..shuffle(rng);
     final remaining = pool.where((e) => e.$6 == null).toList()..shuffle(rng);
 
+    // Çok nadir (%12 şans) 1 adet Özel Koleksiyon aracı pazara düşebilir.
+    final chosen = <(String, String, CarClass, double, int, String?)>[];
+    if (rareCollectorCatalog.isNotEmpty && rng.nextDouble() < 0.12) {
+      chosen.add(rareCollectorCatalog[rng.nextInt(rareCollectorCatalog.length)]);
+    }
+
     // İlk pazarda en az 2 görselli araç garanti edilir; toplam 6 ilan sunulur.
-    final chosen = <(String, String, CarClass, double, int, String?)>[
-      ...withImages.take(3),
-      ...remaining.take(3),
-    ];
+    for (final item in [...withImages.take(3), ...remaining.take(3)]) {
+      if (chosen.length >= 6) break;
+      chosen.add(item);
+    }
     if (chosen.length < 6) {
       for (final item in [...withImages.skip(3), ...remaining.skip(3)]) {
         if (chosen.length >= 6) break;
