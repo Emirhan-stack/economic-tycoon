@@ -922,10 +922,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   icon: Icons.real_estate_agent_rounded,
                   accent: app.positive,
                   title: 'Gayrimenkul Portföyü',
-                  subtitle: 'Basılı tut veya dokun: Oto Galeriye dön',
+                  subtitle: 'Basılı tut: Oto Galeri',
                   switchLabel: 'Galeri',
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 6),
                 const RealEstateSheet(embedded: true),
               ],
             )
@@ -939,10 +939,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   icon: Icons.directions_car_filled_rounded,
                   accent: app.info,
                   title: 'Oto Vitrin & Koleksiyon',
-                  subtitle: 'Basılı tut veya dokun: Gayrimenkule geç',
+                  subtitle: 'Basılı tut: Emlak',
                   switchLabel: 'Emlak',
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 6),
                 const AutoGallerySheet(embedded: true),
               ],
             ),
@@ -960,55 +960,59 @@ class _HomeScreenState extends State<HomeScreen> {
   }) {
     final cs = context.colorScheme;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: AppTheme.surfaceCard(
         context,
-        radius: 14,
+        radius: 12,
         borderColor: accent.withValues(alpha: 0.35),
       ),
       child: Row(
         children: [
-          Icon(icon, size: 18, color: accent),
-          const SizedBox(width: 8),
+          Icon(icon, size: 16, color: accent),
+          const SizedBox(width: 7),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  maxLines: 2,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: cs.onSurface,
-                  ),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                title,
+                maxLines: 1,
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                  color: cs.onSurface,
                 ),
-                Text(
-                  subtitle,
-                  maxLines: 2,
-                  style: TextStyle(
-                    fontSize: 10.5,
-                    color: cs.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          ActionChip(
-            avatar: Icon(Icons.swap_horiz_rounded, size: 15, color: accent),
-            label: Text(
-              switchLabel,
-              style: TextStyle(
-                fontSize: 11.5,
-                fontWeight: FontWeight.w700,
-                color: cs.onSurface,
               ),
             ),
-            visualDensity: VisualDensity.compact,
-            side: BorderSide(color: accent.withValues(alpha: 0.45)),
-            onPressed: () =>
-                _toggleGalleryRealEstateMode(manager, showHintBanner: false),
+          ),
+          const SizedBox(width: 6),
+          Material(
+            color: accent.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(14),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: () =>
+                  _toggleGalleryRealEstateMode(manager, showHintBanner: false),
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.swap_horiz_rounded, size: 14, color: accent),
+                    const SizedBox(width: 3),
+                    Text(
+                      switchLabel,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: cs.onSurface,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
         ],
       ),
