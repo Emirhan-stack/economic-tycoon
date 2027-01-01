@@ -355,7 +355,7 @@ class _RealEstateSheetState extends State<RealEstateSheet> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (_) => FractionallySizedBox(
-        heightFactor: 0.95,
+        heightFactor: 0.96,
         child: _PropertyDetailSheet(
           propertyId: propertyId,
         ),

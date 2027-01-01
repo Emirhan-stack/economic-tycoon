@@ -336,7 +336,7 @@ void main() {
         );
         await tester.pump();
         expect(tester.takeException(), isNull);
-        expect(find.text('Oto Galeri & Lüks Showroom'), findsOneWidget);
+        expect(find.text('Oto Galeri'), findsOneWidget);
         expect(find.text('Katalog (31)'), findsOneWidget);
         expect(find.text('Nadir'), findsOneWidget);
 

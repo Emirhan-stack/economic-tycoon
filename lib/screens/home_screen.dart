@@ -848,7 +848,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final app = context.appColors;
 
     return GestureDetector(
-      onTap: () => _openSheet(const CasinoModal(), heightFactor: 0.94),
+      onTap: () => _openSheet(const CasinoModal(), heightFactor: 0.96),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
         decoration: AppTheme.surfaceCard(
@@ -904,9 +904,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildShowroomAndLuxurySection(
       BuildContext context, EconomyManager manager) {
-    final cs = context.colorScheme;
     final app = context.appColors;
-    final showroom = manager.clickerState.showroomState;
     final isRealEstate = manager.isRealEstateNavMode;
 
     return AnimatedSwitcher(
@@ -945,145 +943,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   switchLabel: 'Emlak',
                 ),
                 const SizedBox(height: 10),
-                if (showroom.displayedCars.isNotEmpty) ...[
-                  SizedBox(
-                    height: 118,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: showroom.displayedCars.length,
-                      separatorBuilder: (_, __) => const SizedBox(width: 10),
-                      itemBuilder: (ctx, i) {
-                        final car = showroom.displayedCars[i];
-                        return GestureDetector(
-                          onTap: () => _openSheet(const AutoGallerySheet()),
-                          child: Container(
-                            width: 164,
-                            decoration: AppTheme.surfaceCard(
-                              ctx,
-                              radius: 14,
-                              borderColor: app.info.withValues(alpha: 0.35),
-                            ),
-                            clipBehavior: Clip.antiAlias,
-                            child: Stack(
-                              fit: StackFit.expand,
-                              children: [
-                                if (car.imageAsset != null)
-                                  Image.asset(
-                                    car.imageAsset!,
-                                    fit: BoxFit.cover,
-                                    errorBuilder: (_, __, ___) => Center(
-                                      child: Icon(car.carClass.icon,
-                                          color: app.info, size: 30),
-                                    ),
-                                  )
-                                else
-                                  Center(
-                                    child: Icon(car.carClass.icon,
-                                        color: app.info, size: 30),
-                                  ),
-                                DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    gradient: LinearGradient(
-                                      begin: Alignment.topCenter,
-                                      end: Alignment.bottomCenter,
-                                      colors: [
-                                        Colors.transparent,
-                                        Colors.black.withValues(alpha: 0.72),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                Positioned(
-                                  left: 8,
-                                  right: 8,
-                                  bottom: 6,
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        car.name,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 11.5,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                      Text(
-                                        Formatters.formatShort(
-                                            car.currentMarketValue),
-                                        style: const TextStyle(
-                                          color: Colors.white70,
-                                          fontSize: 10,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                ],
-                GestureDetector(
-                  onTap: () => _openSheet(const AutoGallerySheet()),
-                  child: Container(
-                    padding: const EdgeInsets.all(13),
-                    decoration: AppTheme.surfaceCard(
-                      context,
-                      radius: 16,
-                      borderColor: app.info.withValues(alpha: 0.35),
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: app.info.withValues(alpha: 0.14),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Icon(Icons.directions_car_filled_rounded,
-                              size: 22, color: app.info),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Oto Galeri & Showroom',
-                                maxLines: 2,
-                                style: TextStyle(
-                                  fontSize: 14.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: cs.onSurface,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                'Vitrin: ${showroom.displayedCars.length} • Garaj: ${showroom.inventoryCars.length} • ${Formatters.formatShort(showroom.totalShowroomValue)}',
-                                maxLines: 2,
-                                style: TextStyle(
-                                    fontSize: 11.5, color: cs.onSurfaceVariant),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Icon(Icons.chevron_right_rounded,
-                            color: cs.onSurfaceVariant),
-                      ],
-                    ),
-                  ),
-                ),
+                const AutoGallerySheet(embedded: true),
               ],
             ),
     );
@@ -3138,8 +2998,8 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (_) {
         return DraggableScrollableSheet(
           expand: false,
-          initialChildSize: 0.72,
-          maxChildSize: 0.9,
+          initialChildSize: 0.92,
+          maxChildSize: 0.96,
           builder: (_, ctrl) => ListView.builder(
             controller: ctrl,
             padding: const EdgeInsets.fromLTRB(18, 4, 18, 24),
@@ -3815,7 +3675,7 @@ class _HomeScreenState extends State<HomeScreen> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (_) => FractionallySizedBox(
-        heightFactor: 0.78,
+        heightFactor: 0.96,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(18, 4, 18, 24),
           child: Column(

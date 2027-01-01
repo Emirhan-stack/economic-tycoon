@@ -566,19 +566,19 @@ class EconomyManager extends ChangeNotifier {
   }
 
   void hapticLight() {
-    if (_hapticEnabled) HapticFeedback.lightImpact();
-  }
-
-  void hapticMedium() {
     if (_hapticEnabled) HapticFeedback.mediumImpact();
   }
 
-  void hapticHeavy() {
+  void hapticMedium() {
     if (_hapticEnabled) HapticFeedback.heavyImpact();
   }
 
+  void hapticHeavy() {
+    if (_hapticEnabled) HapticFeedback.vibrate();
+  }
+
   void hapticSelection() {
-    if (_hapticEnabled) HapticFeedback.selectionClick();
+    if (_hapticEnabled) HapticFeedback.lightImpact();
   }
 
   void setProfileIdentity({

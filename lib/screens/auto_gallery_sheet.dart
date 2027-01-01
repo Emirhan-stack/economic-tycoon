@@ -7,7 +7,9 @@ import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
 
 class AutoGallerySheet extends StatefulWidget {
-  const AutoGallerySheet({super.key});
+  final bool embedded;
+
+  const AutoGallerySheet({super.key, this.embedded = false});
 
   @override
   State<AutoGallerySheet> createState() => _AutoGallerySheetState();
@@ -27,6 +29,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
     with SingleTickerProviderStateMixin {
   late final TabController _tabController;
   _MarketQuickFilter _marketFilter = _MarketQuickFilter.all;
+  int _activeTabIndex = 0;
 
   String _formatCountdown(double seconds) {
     final total = seconds.ceil().clamp(0, 999999);
@@ -42,6 +45,11 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
   void initState() {
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
+    _tabController.addListener(() {
+      if (_tabController.index != _activeTabIndex && mounted) {
+        setState(() => _activeTabIndex = _tabController.index);
+      }
+    });
   }
 
   @override
@@ -61,155 +69,125 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
         return Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 4, 12, 8),
+              padding: widget.embedded
+                  ? const EdgeInsets.fromLTRB(2, 0, 2, 6)
+                  : const EdgeInsets.fromLTRB(16, 0, 16, 6),
               child: Row(
                 children: [
                   Icon(Icons.directions_car_filled_rounded,
-                      color: app.info, size: 24),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Oto Galeri & Lüks Showroom',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.bold,
-                            color: cs.onSurface,
-                          ),
-                        ),
-                        Text(
-                          'Al • Restore Et • Vitrinde Sergile • Kârla Sat',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                              fontSize: 11, color: cs.onSurfaceVariant),
-                        ),
-                      ],
+                      color: app.info, size: 20),
+                  const SizedBox(width: 7),
+                  Text(
+                    'Oto Galeri',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.2,
+                      color: cs.onSurface,
                     ),
                   ),
-                  IconButton(
-                    onPressed: () => _openBarnFindDialog(context, manager),
-                    tooltip: 'Hurdalık Keşfi',
-                    icon: Icon(Icons.manage_search_rounded, color: app.warning),
-                  ),
-                  IconButton(
-                    onPressed: () => _openLiveAuctionDialog(context, manager),
-                    tooltip: 'Canlı Müzayede',
-                    icon: Icon(Icons.gavel_rounded, color: app.accentPurple),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18),
-              child: Row(
-                children: [
-                  _statPill(
+                  const Spacer(),
+                  _inlineMiniStat(
                     context,
-                    'Vitrin Değeri',
                     Formatters.formatShort(s.totalShowroomValue),
                     app.info,
                   ),
-                  const SizedBox(width: 8),
-                  _statPill(
+                  const SizedBox(width: 5),
+                  _inlineMiniStat(
                     context,
-                    'Prestij',
-                    '${s.totalPrestigeScore} Puan',
+                    '${s.totalPrestigeScore}P',
                     app.warning,
                   ),
-                  const SizedBox(width: 8),
-                  _statPill(
+                  const SizedBox(width: 5),
+                  _inlineMiniStat(
                     context,
-                    'Satılan',
-                    '${s.totalCarsSold} Araç',
+                    '${s.totalCarsSold} Satış',
                     app.positive,
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 10),
-            TabBar(
-              controller: _tabController,
-              indicatorColor: cs.primary,
-              labelColor: cs.primary,
-              unselectedLabelColor: cs.onSurfaceVariant,
-              dividerColor: cs.outlineVariant,
-              labelPadding: const EdgeInsets.symmetric(horizontal: 6),
-              tabs: [
-                Tab(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text('Pazar (${s.marketAuctionCars.length})'),
-                  ),
-                ),
-                Tab(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text('Garaj (${s.inventoryCars.length})'),
-                  ),
-                ),
-                Tab(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text('Vitrin (${s.displayedCars.length})'),
-                  ),
-                ),
-              ],
-            ),
-            Expanded(
-              child: TabBarView(
+            SizedBox(
+              height: 36,
+              child: TabBar(
                 controller: _tabController,
-                children: [
-                  _buildMarketTab(context, manager, s),
-                  _buildInventoryTab(context, manager, s),
-                  _buildShowroomTab(context, manager, s),
+                indicatorColor: cs.primary,
+                indicatorWeight: 2.5,
+                labelColor: cs.primary,
+                unselectedLabelColor: cs.onSurfaceVariant,
+                dividerColor: cs.outlineVariant,
+                labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+                labelStyle: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                ),
+                unselectedLabelStyle: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                ),
+                tabs: [
+                  Tab(
+                    height: 34,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text('Pazar (${s.marketAuctionCars.length})'),
+                    ),
+                  ),
+                  Tab(
+                    height: 34,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text('Garaj (${s.inventoryCars.length})'),
+                    ),
+                  ),
+                  Tab(
+                    height: 34,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text('Vitrin (${s.displayedCars.length})'),
+                    ),
+                  ),
                 ],
               ),
             ),
+            if (widget.embedded)
+              switch (_activeTabIndex) {
+                0 => _buildMarketTab(context, manager, s),
+                1 => _buildInventoryTab(context, manager, s),
+                _ => _buildShowroomTab(context, manager, s),
+              }
+            else
+              Expanded(
+                child: TabBarView(
+                  controller: _tabController,
+                  children: [
+                    _buildMarketTab(context, manager, s),
+                    _buildInventoryTab(context, manager, s),
+                    _buildShowroomTab(context, manager, s),
+                  ],
+                ),
+              ),
           ],
         );
       },
     );
   }
 
-  Widget _statPill(
-      BuildContext context, String title, String val, Color color) {
+  Widget _inlineMiniStat(BuildContext context, String val, Color color) {
     final cs = context.colorScheme;
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-        decoration: BoxDecoration(
-          color: cs.surfaceContainer,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: cs.outlineVariant),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 9.5, color: cs.onSurfaceVariant),
-            ),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(
-                val,
-                maxLines: 1,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: color,
-                ),
-              ),
-            ),
-          ],
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      decoration: BoxDecoration(
+        color: cs.surfaceContainer,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: cs.outlineVariant, width: 0.7),
+      ),
+      child: Text(
+        val,
+        style: TextStyle(
+          fontSize: 10,
+          fontWeight: FontWeight.w800,
+          color: color,
         ),
       ),
     );
@@ -222,7 +200,11 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
     final vip = s.activeVIPOffer;
 
     return ListView(
-      padding: const EdgeInsets.all(16),
+      shrinkWrap: widget.embedded,
+      physics: widget.embedded ? const NeverScrollableScrollPhysics() : null,
+      padding: widget.embedded
+          ? const EdgeInsets.fromLTRB(0, 10, 0, 16)
+          : const EdgeInsets.all(16),
       children: [
         if (vip != null && !vip.isExpired)
           Container(
@@ -538,7 +520,11 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
     }).toList();
 
     return ListView(
-      padding: const EdgeInsets.all(16),
+      shrinkWrap: widget.embedded,
+      physics: widget.embedded ? const NeverScrollableScrollPhysics() : null,
+      padding: widget.embedded
+          ? const EdgeInsets.fromLTRB(0, 10, 0, 16)
+          : const EdgeInsets.all(16),
       children: [
         _buildLicenseCard(context, manager, s),
         Wrap(
@@ -943,7 +929,11 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
       );
     }
     return ListView(
-      padding: const EdgeInsets.all(16),
+      shrinkWrap: widget.embedded,
+      physics: widget.embedded ? const NeverScrollableScrollPhysics() : null,
+      padding: widget.embedded
+          ? const EdgeInsets.fromLTRB(0, 10, 0, 16)
+          : const EdgeInsets.all(16),
       children: s.inventoryCars
           .map((car) => _buildCarCard(
                 context: context,
@@ -1097,7 +1087,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       builder: (_) => FractionallySizedBox(
-        heightFactor: 0.90,
+        heightFactor: 0.96,
         child: _ExpertiseReportSheet(carId: car.id, fallbackCar: car),
       ),
     );
@@ -2184,7 +2174,7 @@ class _ExpertiseReportSheet extends StatelessWidget {
                       ),
                       const SizedBox(height: 10),
                       SizedBox(
-                        height: 210,
+                        height: 156,
                         width: double.infinity,
                         child: CustomPaint(
                           painter: _CarDamageBlueprintPainter(
@@ -2439,7 +2429,8 @@ class _ExpertiseReportSheet extends StatelessWidget {
   }
 }
 
-/// Clean Apple-style symmetric top-down car blueprint coloring all 10 panels live.
+/// Detailed horizontal Apple-style top-down car blueprint (nose pointing LEFT)
+/// coloring all 10 panels live with wheels, mirrors, glass & lights.
 class _CarDamageBlueprintPainter extends CustomPainter {
   final List<CarPartDetail> parts;
   final Color baseColor;
@@ -2469,26 +2460,46 @@ class _CarDamageBlueprintPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final cx = size.width / 2;
-    final bodyW = 108.0;
-    final left = cx - bodyW / 2;
+    final cy = size.height / 2;
+    final bodyW = (size.width - 36).clamp(210.0, 310.0);
+    final bodyH = 92.0;
+    final left = (size.width - bodyW) / 2;
+    final top = cy - bodyH / 2;
+
+    // Subtle 4 wheels peeking out under fenders
+    final wheelPaint = Paint()..color = labelColor.withValues(alpha: 0.28);
+    final wheelPositions = [
+      Rect.fromLTWH(left + bodyW * 0.16, top - 6, bodyW * 0.15, 7),
+      Rect.fromLTWH(left + bodyW * 0.16, top + bodyH - 1, bodyW * 0.15, 7),
+      Rect.fromLTWH(left + bodyW * 0.69, top - 6, bodyW * 0.15, 7),
+      Rect.fromLTWH(left + bodyW * 0.69, top + bodyH - 1, bodyW * 0.15, 7),
+    ];
+    for (final wr in wheelPositions) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(wr, const Radius.circular(3)),
+        wheelPaint,
+      );
+    }
 
     // Chassis halo border (Şasi & Podye)
     final chassisColor = _colorFor('Şasi & Podye');
-    final chassisRect = RRect.fromRectAndRadius(
-      Rect.fromLTWH(left - 8, 6, bodyW + 16, size.height - 12),
-      const Radius.circular(30),
+    final bodyOuter = RRect.fromRectAndCorners(
+      Rect.fromLTWH(left - 5, top - 3, bodyW + 10, bodyH + 6),
+      topLeft: const Radius.circular(28),
+      bottomLeft: const Radius.circular(28),
+      topRight: const Radius.circular(22),
+      bottomRight: const Radius.circular(22),
     );
     canvas.drawRRect(
-      chassisRect,
+      bodyOuter,
       Paint()
-        ..color = chassisColor.withValues(alpha: 0.14)
+        ..color = chassisColor.withValues(alpha: 0.12)
         ..style = PaintingStyle.fill,
     );
     canvas.drawRRect(
-      chassisRect,
+      bodyOuter,
       Paint()
-        ..color = chassisColor.withValues(alpha: 0.55)
+        ..color = chassisColor.withValues(alpha: 0.58)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.6,
     );
@@ -2496,52 +2507,170 @@ class _CarDamageBlueprintPainter extends CustomPainter {
     void drawPanel(Rect rect, String name, double r) {
       final c = _colorFor(name);
       final rr = RRect.fromRectAndRadius(rect, Radius.circular(r));
-      canvas.drawRRect(rr, Paint()..color = c.withValues(alpha: 0.72));
+      canvas.drawRRect(rr, Paint()..color = c.withValues(alpha: 0.78));
       canvas.drawRRect(
         rr,
         Paint()
-          ..color = Colors.white.withValues(alpha: 0.45)
+          ..color = Colors.white.withValues(alpha: 0.55)
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.2,
+          ..strokeWidth = 1.1,
       );
     }
 
-    // Front Bumper
-    drawPanel(Rect.fromLTWH(left + 6, 14, bodyW - 12, 16), 'Ön Tampon', 8);
-    // Hood (Ön Kaput)
-    drawPanel(Rect.fromLTWH(left + 16, 33, bodyW - 32, 38), 'Ön Kaput', 8);
-    // Front Left & Right Fenders
-    drawPanel(Rect.fromLTWH(left + 2, 35, 11, 34), 'Sol Ön Çamurluk', 5);
-    drawPanel(
-        Rect.fromLTWH(left + bodyW - 13, 35, 11, 34), 'Sağ Ön Çamurluk', 5);
-    // Roof (Tavan)
-    drawPanel(Rect.fromLTWH(left + 20, 76, bodyW - 40, 62), 'Tavan', 10);
-    // Left & Right Doors
-    drawPanel(Rect.fromLTWH(left + 2, 78, 14, 58), 'Sol Kapılar', 6);
-    drawPanel(Rect.fromLTWH(left + bodyW - 16, 78, 14, 58), 'Sağ Kapılar', 6);
-    // Trunk (Bagaj Kapağı)
-    drawPanel(Rect.fromLTWH(left + 16, 142, bodyW - 32, 32), 'Bagaj Kapağı', 8);
-    // Rear Bumper
-    drawPanel(Rect.fromLTWH(left + 6, 178, bodyW - 12, 16), 'Arka Tampon', 8);
+    final pad = 3.0;
+    final x0 = left;
+    final xBumperF = x0 + bodyW * 0.08;
+    final xHoodEnd = x0 + bodyW * 0.31;
+    final xRoofEnd = x0 + bodyW * 0.71;
+    final xTrunkEnd = x0 + bodyW * 0.91;
+    final xEnd = x0 + bodyW;
 
-    // Subtle front/rear labels
+    // Front Bumper (left nose)
+    drawPanel(
+      Rect.fromLTWH(x0, top + 8, xBumperF - x0, bodyH - 16),
+      'Ön Tampon',
+      7,
+    );
+    // Subtle headlights on nose
+    final hlPaint = Paint()..color = const Color(0xFFFEF08A).withValues(alpha: 0.9);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+          Rect.fromLTWH(x0 + 2, top + 12, 6, 13), const Radius.circular(3)),
+      hlPaint,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+          Rect.fromLTWH(x0 + 2, top + bodyH - 25, 6, 13),
+          const Radius.circular(3)),
+      hlPaint,
+    );
+
+    // Front Left & Right Fenders (Sol top / Sağ bottom relative to LEFT-facing car)
+    drawPanel(
+      Rect.fromLTWH(xBumperF + pad, top + 1, xHoodEnd - xBumperF - pad, 13),
+      'Sol Ön Çamurluk',
+      5,
+    );
+    drawPanel(
+      Rect.fromLTWH(
+          xBumperF + pad, top + bodyH - 14, xHoodEnd - xBumperF - pad, 13),
+      'Sağ Ön Çamurluk',
+      5,
+    );
+
+    // Hood (Ön Kaput)
+    drawPanel(
+      Rect.fromLTWH(
+          xBumperF + pad, top + 17, xHoodEnd - xBumperF - pad, bodyH - 34),
+      'Ön Kaput',
+      8,
+    );
+
+    // Windshield glass bar
+    final glassPaint = Paint()..color = const Color(0xFF38BDF8).withValues(alpha: 0.32);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(xHoodEnd + 2, top + 18, 12, bodyH - 36),
+        const Radius.circular(4),
+      ),
+      glassPaint,
+    );
+
+    // Side wing mirrors
+    final mirrorPaint = Paint()..color = labelColor.withValues(alpha: 0.45);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+          Rect.fromLTWH(xHoodEnd + 4, top - 7, 7, 9), const Radius.circular(3)),
+      mirrorPaint,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+          Rect.fromLTWH(xHoodEnd + 4, top + bodyH - 2, 7, 9),
+          const Radius.circular(3)),
+      mirrorPaint,
+    );
+
+    // Left & Right Doors
+    drawPanel(
+      Rect.fromLTWH(xHoodEnd + pad, top + 1, xRoofEnd - xHoodEnd - pad, 13),
+      'Sol Kapılar',
+      5,
+    );
+    drawPanel(
+      Rect.fromLTWH(
+          xHoodEnd + pad, top + bodyH - 14, xRoofEnd - xHoodEnd - pad, 13),
+      'Sağ Kapılar',
+      5,
+    );
+
+    // Roof (Tavan)
+    drawPanel(
+      Rect.fromLTWH(
+          xHoodEnd + 16, top + 18, xRoofEnd - xHoodEnd - 28, bodyH - 36),
+      'Tavan',
+      9,
+    );
+
+    // Rear glass bar
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(xRoofEnd - 10, top + 19, 10, bodyH - 38),
+        const Radius.circular(4),
+      ),
+      glassPaint,
+    );
+
+    // Trunk (Bagaj Kapağı)
+    drawPanel(
+      Rect.fromLTWH(
+          xRoofEnd + pad, top + 14, xTrunkEnd - xRoofEnd - pad, bodyH - 28),
+      'Bagaj Kapağı',
+      7,
+    );
+
+    // Rear Bumper
+    drawPanel(
+      Rect.fromLTWH(xTrunkEnd + pad, top + 8, xEnd - xTrunkEnd - pad, bodyH - 16),
+      'Arka Tampon',
+      7,
+    );
+    // Subtle taillights
+    final tlPaint = Paint()..color = const Color(0xFFEF4444).withValues(alpha: 0.85);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+          Rect.fromLTWH(xEnd - 6, top + 12, 5, 13), const Radius.circular(2.5)),
+      tlPaint,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+          Rect.fromLTWH(xEnd - 6, top + bodyH - 25, 5, 13),
+          const Radius.circular(2.5)),
+      tlPaint,
+    );
+
+    // Compact direction labels: ÖN (left), ARKA (right), SOL (top), SAĞ (bottom)
     final tp = TextPainter(textDirection: TextDirection.ltr);
-    for (final entry in [
-      ('ÖN', cx - 8, -2.0),
-      ('ARKA', cx - 14, size.height - 13),
-    ]) {
+    void paintText(String text, Offset pos, {bool centerX = false}) {
       tp.text = TextSpan(
-        text: entry.$1,
+        text: text,
         style: TextStyle(
           fontSize: 8.5,
           fontWeight: FontWeight.w800,
-          color: labelColor.withValues(alpha: 0.55),
-          letterSpacing: 1.0,
+          color: labelColor.withValues(alpha: 0.58),
+          letterSpacing: 0.9,
         ),
       );
       tp.layout();
-      tp.paint(canvas, Offset(entry.$2, entry.$3));
+      tp.paint(
+        canvas,
+        Offset(centerX ? pos.dx - tp.width / 2 : pos.dx, pos.dy - tp.height / 2),
+      );
     }
+
+    paintText('ÖN', Offset(x0 - 11, cy), centerX: true);
+    paintText('ARKA', Offset(xEnd + 16, cy), centerX: true);
+    paintText('SOL', Offset(size.width / 2, top - 16), centerX: true);
+    paintText('SAĞ', Offset(size.width / 2, top + bodyH + 16), centerX: true);
   }
 
   @override
