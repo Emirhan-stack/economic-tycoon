@@ -344,6 +344,10 @@ class ShowroomCar {
   double get profitOrLoss => currentMarketValue - purchasePrice;
   bool get isLoss => profitOrLoss < 0;
 
+  /// Ücretli ekspertiz raporu bedeli (alış fiyatının %2'si, min ₺2.500 / maks ₺250.000).
+  double get expertiseFee =>
+      (hasPaidExpertise || isRestored) ? 0.0 : (purchasePrice * 0.02).clamp(2500.0, 250000.0);
+
   double get restorationCost {
     if (isRestored) return 0.0;
     final avg = averageCondition;

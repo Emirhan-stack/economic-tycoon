@@ -388,5 +388,17 @@ void main() {
       imageAsset: rareItem.$6,
     );
     expect(rareCar.isRareCollector, isTrue);
+
+    // Paid expertise charges 2% fee (min 2500) and unlocks report
+    final marketCar = s.marketAuctionCars.first;
+    expect(marketCar.hasPaidExpertise, isFalse);
+    final expFee = marketCar.expertiseFee;
+    expect(expFee, greaterThanOrEqualTo(2500.0));
+    final cashBeforeExp = manager.playerCash;
+    final expRes = manager.payForCarExpertise(marketCar.id);
+    expect(expRes.success, isTrue);
+    expect(marketCar.hasPaidExpertise, isTrue);
+    expect(manager.playerCash, closeTo(cashBeforeExp - expFee, 0.01));
+    expect(marketCar.expertiseFee, 0.0);
   });
 }

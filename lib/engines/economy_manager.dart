@@ -1250,6 +1250,69 @@ class EconomyManager extends ChangeNotifier {
     notifyListeners();
   }
 
+  ({bool success, String message}) payForCarExpertise(String carId) {
+    ShowroomCar? target;
+    for (final c in clickerState.showroomState.marketAuctionCars) {
+      if (c.id == carId) {
+        target = c;
+        break;
+      }
+    }
+    if (target == null) {
+      for (final c in clickerState.showroomState.inventoryCars) {
+        if (c.id == carId) {
+          target = c;
+          break;
+        }
+      }
+    }
+    if (target == null) {
+      for (final slot in clickerState.showroomState.slots) {
+        if (slot.car?.id == carId) {
+          target = slot.car;
+          break;
+        }
+      }
+    }
+    if (target == null) {
+      return (success: false, message: 'Araç bulunamadı.');
+    }
+    if (target.hasPaidExpertise || target.isRestored) {
+      return (success: true, message: 'Ekspertiz raporu zaten açık.');
+    }
+    final fee = target.expertiseFee;
+    if (playerCash < fee) {
+      hapticLight();
+      unawaited(SoundService.playError());
+      return (
+        success: false,
+        message: 'Ekspertiz için ${Formatters.formatShort(fee)} gerekli.',
+      );
+    }
+
+    playerCash -= fee;
+    target.hasPaidExpertise = true;
+    _addActivity(
+      title: 'Ekspertiz: ${target.name}',
+      subtitle: '10 nokta kaporta & mekanik rapor',
+      amount: fee,
+      isPositive: false,
+      category: ActivityCategory.business,
+    );
+    postTransactionBadge(
+      title: 'Ekspertiz Alındı',
+      amount: fee,
+      isBuy: true,
+      icon: Icons.fact_check_rounded,
+    );
+    unawaited(SoundService.playBuy());
+    hapticMedium();
+    updateNetWorth();
+    saveGame();
+    notifyListeners();
+    return (success: true, message: 'Ekspertiz raporu hazır!');
+  }
+
   void buyAuctionCar(ShowroomCar car) {
     if (playerCash < car.purchasePrice) return;
     playerCash -= car.purchasePrice;
@@ -1264,6 +1327,7 @@ class EconomyManager extends ChangeNotifier {
       isBuy: true,
       icon: Icons.directions_car_rounded,
     );
+    hapticMedium();
     unawaited(SoundService.playBuy());
     notifyListeners();
   }
@@ -1318,6 +1382,7 @@ class EconomyManager extends ChangeNotifier {
     if (!slot.isUnlocked || slot.car != null) return false;
 
     slot.car = clickerState.showroomState.inventoryCars.removeAt(invIdx);
+    hapticMedium();
     updateNetWorth();
     checkAchievements();
     saveGame();
@@ -1360,6 +1425,7 @@ class EconomyManager extends ChangeNotifier {
         icon: Icons.directions_car_rounded,
       );
       unawaited(SoundService.playCashSell());
+      hapticMedium();
       notifyListeners();
       return;
     }
@@ -1382,6 +1448,7 @@ class EconomyManager extends ChangeNotifier {
           icon: Icons.directions_car_rounded,
         );
         unawaited(SoundService.playCashSell());
+        hapticMedium();
         notifyListeners();
         return;
       }

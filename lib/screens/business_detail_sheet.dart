@@ -183,7 +183,7 @@ class BusinessDetailSheet extends StatelessWidget {
                                       top: Radius.circular(24)),
                                 ),
                                 builder: (_) => const FractionallySizedBox(
-                                  heightFactor: 0.90,
+                                  heightFactor: 0.96,
                                   child: AutoGallerySheet(),
                                 ),
                               );

@@ -14,10 +14,10 @@ class AutoGallerySheet extends StatefulWidget {
 }
 
 enum _MarketQuickFilter {
-  all('Tümü'),
+  all('TÃ¼mÃ¼'),
   rare('Nadir'),
   standard('Standart'),
-  luxury('Lüks');
+  luxury('LÃ¼ks');
 
   final String label;
   const _MarketQuickFilter(this.label);
@@ -72,7 +72,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Oto Galeri & Lüks Showroom',
+                          'Oto Galeri & LÃ¼ks Showroom',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -82,7 +82,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                           ),
                         ),
                         Text(
-                          'Al • Restore Et • Vitrinde Sergile • Kârla Sat',
+                          'Al â€¢ Restore Et â€¢ Vitrinde Sergile â€¢ KÃ¢rla Sat',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -93,12 +93,12 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                   ),
                   IconButton(
                     onPressed: () => _openBarnFindDialog(context, manager),
-                    tooltip: 'Hurdalık Keşfi',
+                    tooltip: 'HurdalÄ±k KeÅŸfi',
                     icon: Icon(Icons.manage_search_rounded, color: app.warning),
                   ),
                   IconButton(
                     onPressed: () => _openLiveAuctionDialog(context, manager),
-                    tooltip: 'Canlı Müzayede',
+                    tooltip: 'CanlÄ± MÃ¼zayede',
                     icon: Icon(Icons.gavel_rounded, color: app.accentPurple),
                   ),
                 ],
@@ -110,7 +110,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                 children: [
                   _statPill(
                     context,
-                    'Vitrin Değeri',
+                    'Vitrin DeÄŸeri',
                     Formatters.formatShort(s.totalShowroomValue),
                     app.info,
                   ),
@@ -124,8 +124,8 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                   const SizedBox(width: 8),
                   _statPill(
                     context,
-                    'Satılan',
-                    '${s.totalCarsSold} Araç',
+                    'SatÄ±lan',
+                    '${s.totalCarsSold} AraÃ§',
                     app.positive,
                   ),
                 ],
@@ -238,7 +238,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '👑 ${vip.title} (${vip.customerName})',
+                  'ğŸ‘‘ ${vip.title} (${vip.customerName})',
                   style: TextStyle(
                       fontWeight: FontWeight.bold, color: app.warning),
                 ),
@@ -303,7 +303,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                   (cls) => Padding(
                     padding: const EdgeInsets.only(top: 2),
                     child: Text(
-                      '• ${cls.synergyDescription}',
+                      'â€¢ ${cls.synergyDescription}',
                       style: TextStyle(
                         fontSize: 11,
                         color: cs.onSurface,
@@ -355,7 +355,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Vitrin Slotu #${slot.id} (Boş) — Garajdan araç yerleştir',
+                      'Vitrin Slotu #${slot.id} (BoÅŸ) â€” Garajdan araÃ§ yerleÅŸtir',
                       style: TextStyle(
                           fontSize: 12.5, color: cs.onSurfaceVariant),
                     ),
@@ -379,30 +379,31 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
       BuildContext context, EconomyManager manager, ShowroomState s) {
     final cs = context.colorScheme;
     final app = context.appColors;
-    final currentInfo = ShowroomState.licenseInfoFor(s.licenseTier);
     final nextInfo = s.nextLicenseInfo;
     final isUpgrading = s.isLicenseUpgrading;
 
     if (nextInfo == null && !isUpgrading) {
       return Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: AppTheme.surfaceCard(
           context,
-          radius: 14,
+          radius: 11,
           backgroundColor: app.positive.withValues(alpha: 0.08),
-          borderColor: app.positive.withValues(alpha: 0.4),
+          borderColor: app.positive.withValues(alpha: 0.35),
         ),
         child: Row(
           children: [
-            Icon(Icons.verified_rounded, color: app.positive, size: 20),
-            const SizedBox(width: 8),
+            Icon(Icons.verified_rounded, color: app.positive, size: 15),
+            const SizedBox(width: 6),
             Expanded(
               child: Text(
-                'Kademe 4/4 • Tüm Araç Lisansları Açık',
+                'Kademe 4/4 â€¢ TÃ¼m AraÃ§ LisanslarÄ± AÃ§Ä±k',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.bold,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
                   color: cs.onSurface,
                 ),
               ),
@@ -420,18 +421,18 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
     final canStart = !isUpgrading && manager.playerCash >= targetInfo.cost;
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(12),
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: AppTheme.surfaceCard(
         context,
-        radius: 14,
+        radius: 12,
         backgroundColor: (isUpgrading ? app.info : app.accentPurple)
             .withValues(alpha: 0.08),
         borderColor: (isUpgrading ? app.info : app.warning)
-            .withValues(alpha: 0.45),
+            .withValues(alpha: 0.40),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
           Row(
             children: [
@@ -440,62 +441,69 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                     ? Icons.hourglass_top_rounded
                     : Icons.workspace_premium_rounded,
                 color: isUpgrading ? app.info : app.warning,
-                size: 20,
+                size: 16,
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 7),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      isUpgrading
-                          ? '${targetInfo.title} Onaylanıyor'
-                          : 'Ruhsat ${s.licenseTier}/4 • ${currentInfo.title}',
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.bold,
-                        color: cs.onSurface,
-                      ),
-                    ),
-                    Text(
-                      isUpgrading
-                          ? 'Kalan onay süresi: ${_formatCountdown(remSecs)}'
-                          : 'Sonraki: ${targetInfo.title} (${targetInfo.durationLabel})',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: cs.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  isUpgrading
+                      ? 'Ruhsat ${s.licenseTier}â†’${targetInfo.tier} â€¢ ${_formatCountdown(remSecs)}'
+                      : 'Ruhsat ${s.licenseTier}/4 â€¢ K${targetInfo.tier} (${targetInfo.durationLabel})',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    color: cs.onSurface,
+                  ),
                 ),
               ),
               if (!isUpgrading) ...[
-                const SizedBox(width: 8),
-                ElevatedButton(
-                  onPressed: canStart
-                      ? () {
-                          final res = manager.startShowroomLicenseUpgrade();
-                          if (mounted) {
-                            ScaffoldMessenger.of(context)
-                              ..hideCurrentSnackBar()
-                              ..showSnackBar(
-                                SnackBar(content: Text(res.message)),
-                              );
+                const SizedBox(width: 6),
+                Material(
+                  color: canStart ? cs.primary : cs.surfaceContainerHigh,
+                  borderRadius: BorderRadius.circular(14),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(14),
+                    onTap: canStart
+                        ? () {
+                            manager.hapticMedium();
+                            final res = manager.startShowroomLicenseUpgrade();
+                            if (mounted) {
+                              ScaffoldMessenger.of(context)
+                                ..hideCurrentSnackBar()
+                                ..showSnackBar(
+                                  SnackBar(content: Text(res.message)),
+                                );
+                            }
                           }
-                        }
-                      : null,
-                  child: Text(Formatters.formatShort(targetInfo.cost)),
+                        : () => manager.hapticLight(),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 9, vertical: 4),
+                      child: Text(
+                        Formatters.formatShort(targetInfo.cost),
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w800,
+                          color: canStart
+                              ? cs.onPrimary
+                              : cs.onSurfaceVariant.withValues(alpha: 0.65),
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ],
           ),
           if (isUpgrading) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: 5),
             ClipRRect(
               borderRadius: BorderRadius.circular(4),
               child: LinearProgressIndicator(
                 value: progress,
-                minHeight: 5,
+                minHeight: 3.5,
                 backgroundColor: cs.outlineVariant.withValues(alpha: 0.4),
                 valueColor: AlwaysStoppedAnimation<Color>(app.info),
               ),
@@ -540,17 +548,23 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
           runSpacing: 4,
           children: [
             Text(
-              'Fırsat Pazarı (${s.marketAuctionCars.length})',
+              'FÄ±rsat PazarÄ± (${s.marketAuctionCars.length})',
               style: TextStyle(
                   fontWeight: FontWeight.bold, color: cs.onSurfaceVariant),
             ),
             TextButton.icon(
-              onPressed: () => _openCatalogDialog(context, s),
+              onPressed: () {
+                manager.hapticSelection();
+                _openCatalogDialog(context, s);
+              },
               icon: const Icon(Icons.auto_awesome_mosaic_rounded, size: 16),
               label: const Text('Katalog (31)'),
             ),
             TextButton.icon(
-              onPressed: manager.refreshAuctionMarket,
+              onPressed: () {
+                manager.hapticLight();
+                manager.refreshAuctionMarket();
+              },
               icon: const Icon(Icons.refresh_rounded, size: 16),
               label: const Text('Yenile'),
             ),
@@ -572,14 +586,17 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                       : null,
                   label: Text(f.label),
                   selected: selected,
-                  onSelected: (_) => setState(() => _marketFilter = f),
+                  onSelected: (_) {
+                    manager.hapticSelection();
+                    setState(() => _marketFilter = f);
+                  },
                 ),
               );
             }).toList(),
           ),
         ),
         const SizedBox(height: 8),
-        // Kompakt Özel Fırsatlar Şeridi (Müzayede + Hurdalık)
+        // Kompakt Ã–zel FÄ±rsatlar Åeridi (MÃ¼zayede + HurdalÄ±k)
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: AppTheme.surfaceCard(context, radius: 12),
@@ -590,7 +607,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
             runSpacing: 4,
             children: [
               Text(
-                'Özel Fırsatlar',
+                'Ã–zel FÄ±rsatlar',
                 style: TextStyle(
                   fontSize: 11.5,
                   fontWeight: FontWeight.w700,
@@ -608,7 +625,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                     onPressed: () => _openLiveAuctionDialog(context, manager),
                     icon: Icon(Icons.gavel_rounded,
                         size: 15, color: app.accentPurple),
-                    label: const Text('Müzayede'),
+                    label: const Text('MÃ¼zayede'),
                   ),
                   TextButton.icon(
                     style: TextButton.styleFrom(
@@ -618,7 +635,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                     onPressed: () => _openBarnFindDialog(context, manager),
                     icon: Icon(Icons.manage_search_rounded,
                         size: 15, color: app.warning),
-                    label: const Text('Hurdalık'),
+                    label: const Text('HurdalÄ±k'),
                   ),
                 ],
               ),
@@ -640,8 +657,8 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                 const SizedBox(height: 8),
                 Text(
                   _marketFilter == _MarketQuickFilter.rare
-                      ? 'Şu an pazarda nadir koleksiyon aracı yok.'
-                      : 'Seçili filtrede aktif pazar ilanı yok.',
+                      ? 'Åu an pazarda nadir koleksiyon aracÄ± yok.'
+                      : 'SeÃ§ili filtrede aktif pazar ilanÄ± yok.',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: cs.onSurfaceVariant),
                 ),
@@ -652,11 +669,11 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                     OutlinedButton(
                       onPressed: () =>
                           setState(() => _marketFilter = _MarketQuickFilter.all),
-                      child: const Text('Tümünü Göster'),
+                      child: const Text('TÃ¼mÃ¼nÃ¼ GÃ¶ster'),
                     ),
                     ElevatedButton(
                       onPressed: manager.refreshAuctionMarket,
-                      child: const Text('Pazarı Yenile'),
+                      child: const Text('PazarÄ± Yenile'),
                     ),
                   ],
                 ),
@@ -707,7 +724,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            '${car.carClass.title} • ${Formatters.formatShort(car.purchasePrice)}',
+                            '${car.carClass.title} â€¢ ${Formatters.formatShort(car.purchasePrice)}',
                             style: TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w700,
@@ -721,13 +738,16 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                     ),
                     const SizedBox(width: 8),
                     ElevatedButton(
-                      onPressed: () => _open3DShowcase(
-                        context,
-                        manager,
-                        car,
-                        isMarketListing: true,
-                      ),
-                      child: const Text('İncele / Al'),
+                      onPressed: () {
+                        manager.hapticLight();
+                        _open3DShowcase(
+                          context,
+                          manager,
+                          car,
+                          isMarketListing: true,
+                        );
+                      },
+                      child: const Text('Ä°ncele / Al'),
                     ),
                   ],
                 ),
@@ -776,7 +796,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
           const SizedBox(width: 6),
           Expanded(
             child: Text(
-              'Kilitli Araç Önizlemesi (${lockedItems.length})',
+              'Kilitli AraÃ§ Ã–nizlemesi (${lockedItems.length})',
               style: TextStyle(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w800,
@@ -886,7 +906,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                             ),
                           ),
                           Text(
-                            '${item.$3.title} • ${Formatters.formatShort(item.$4)}',
+                            '${item.$3.title} â€¢ ${Formatters.formatShort(item.$4)}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -915,7 +935,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Text(
-            'Garajınız boş. Pazardan araç satın alabilirsiniz.',
+            'GarajÄ±nÄ±z boÅŸ. Pazardan araÃ§ satÄ±n alabilirsiniz.',
             textAlign: TextAlign.center,
             style: TextStyle(color: cs.onSurfaceVariant),
           ),
@@ -989,7 +1009,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
               const SizedBox(width: 6),
               Text(
                 car.isRestored
-                    ? 'Restore ✓'
+                    ? 'Restore âœ“'
                     : (car.isRestoring
                         ? '${car.remainingRestoreSeconds().ceil()}s'
                         : '${car.averageCondition}%'),
@@ -1003,12 +1023,12 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
           ),
           const SizedBox(height: 4),
           Text(
-            '${car.brand} • ${car.carClass.title} • ${car.prestigePoints} Prestij',
+            '${car.brand} â€¢ ${car.carClass.title} â€¢ ${car.prestigePoints} Prestij',
             style: TextStyle(fontSize: 11.5, color: cs.onSurfaceVariant),
           ),
           const SizedBox(height: 4),
           Text(
-            'Satış Değeri: ${Formatters.formatShort(salePrice)} (${profit >= 0 ? '+' : ''}${Formatters.formatShort(profit)})',
+            'SatÄ±ÅŸ DeÄŸeri: ${Formatters.formatShort(salePrice)} (${profit >= 0 ? '+' : ''}${Formatters.formatShort(profit)})',
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
@@ -1043,7 +1063,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                 OutlinedButton(
                   onPressed: () =>
                       manager.removeCarFromShowroom(inShowroomSlotId),
-                  child: const Text('Garaja Çek'),
+                  child: const Text('Garaja Ã‡ek'),
                 ),
               ElevatedButton(
                 onPressed: () => manager.sellShowroomCar(car.id),
@@ -1066,72 +1086,19 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
 
   void _showExpertiseDialog(BuildContext context, ShowroomCar car) {
     final cs = context.colorScheme;
-    final app = context.appColors;
-    final brightness = Theme.of(context).brightness;
-
-    showDialog(
+    context.read<EconomyManager>().hapticSelection();
+    showModalBottomSheet(
       context: context,
-      builder: (_) => AlertDialog(
-        title: Text('${car.name} • Ekspertiz',
-            style: const TextStyle(fontSize: 16)),
-        content: SizedBox(
-          width: double.maxFinite,
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'Plaka: ${car.plateNumber} • ${car.modelYear} • ${car.mileageKm} km',
-                  style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  'Motor: %${car.engineCondition} • Kaporta: %${car.bodyCondition} • Tramer: ${Formatters.formatCurrency(car.tramerAmount)}',
-                  style: TextStyle(fontSize: 12, color: app.warning),
-                ),
-                if (car.hasHiddenFlaw)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Text(
-                      '⚠️ ${car.hiddenFlawTitle ?? 'Gizli Mekanik Kusur'}',
-                      style: TextStyle(fontSize: 12, color: app.negative),
-                    ),
-                  ),
-                Divider(color: cs.outlineVariant, height: 18),
-                ...car.bodyParts.map(
-                  (part) => Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 3),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(part.name,
-                              style: TextStyle(
-                                  fontSize: 12.5, color: cs.onSurface)),
-                        ),
-                        Text(
-                          part.condition.label,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            color: app.adaptiveAccent(
-                                part.condition.color, brightness),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Kapat'),
-          ),
-        ],
+      backgroundColor: cs.surfaceContainerLow,
+      showDragHandle: true,
+      useSafeArea: true,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (_) => FractionallySizedBox(
+        heightFactor: 0.90,
+        child: _ExpertiseReportSheet(carId: car.id, fallbackCar: car),
       ),
     );
   }
@@ -1142,15 +1109,15 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('Gizli Ahır & Hurdalık Keşfi'),
+        title: const Text('Gizli AhÄ±r & HurdalÄ±k KeÅŸfi'),
         content: Text(
-          'Terk edilmiş eski garajlarda nadir klasik veya süper spor araçlar arayabilirsin. Keşif maliyeti: ${Formatters.formatShort(cost)}',
+          'Terk edilmiÅŸ eski garajlarda nadir klasik veya sÃ¼per spor araÃ§lar arayabilirsin. KeÅŸif maliyeti: ${Formatters.formatShort(cost)}',
           style: TextStyle(color: cs.onSurfaceVariant),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Vazgeç'),
+            child: const Text('VazgeÃ§'),
           ),
           ElevatedButton(
             onPressed: manager.playerCash >= cost
@@ -1167,7 +1134,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                     }
                   }
                 : null,
-            child: const Text('Keşfe Çık'),
+            child: const Text('KeÅŸfe Ã‡Ä±k'),
           ),
         ],
       ),
@@ -1189,7 +1156,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
           final app = ctx.appColors;
           final canBid = manager.playerCash >= currentBid + 50000;
           return AlertDialog(
-            title: const Text('Canlı Müzayede Arenası'),
+            title: const Text('CanlÄ± MÃ¼zayede ArenasÄ±'),
             content: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -1207,7 +1174,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Piyasa Tavanı: ${Formatters.formatShort(car.baseMarketValue)}',
+                    'Piyasa TavanÄ±: ${Formatters.formatShort(car.baseMarketValue)}',
                     style: TextStyle(color: cs.onSurfaceVariant),
                   ),
                   const SizedBox(height: 10),
@@ -1225,7 +1192,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('Çekil'),
+                child: const Text('Ã‡ekil'),
               ),
               OutlinedButton(
                 onPressed: canBid
@@ -1235,7 +1202,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                         });
                       }
                     : null,
-                child: const Text('+Teklif Artır'),
+                child: const Text('+Teklif ArtÄ±r'),
               ),
               ElevatedButton(
                 onPressed: manager.playerCash >= currentBid
@@ -1244,7 +1211,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                         Navigator.pop(ctx);
                       }
                     : null,
-                child: const Text('Çekici İndir (Al)'),
+                child: const Text('Ã‡ekici Ä°ndir (Al)'),
               ),
             ],
           );
@@ -1293,7 +1260,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
         final app = ctx.appColors;
         final brightness = Theme.of(ctx).brightness;
         return AlertDialog(
-          title: const Text('8 Segment / 31 Araç Kataloğu'),
+          title: const Text('8 Segment / 31 AraÃ§ KataloÄŸu'),
           content: SizedBox(
             width: double.maxFinite,
             height: 420,
@@ -1352,7 +1319,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                               ),
                             ),
                             Text(
-                              '${item.$3.title} • ${Formatters.formatShort(item.$4)}',
+                              '${item.$3.title} â€¢ ${Formatters.formatShort(item.$4)}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -1524,7 +1491,7 @@ class _CarStudioArtwork extends StatelessWidget {
                               size: 11, color: Colors.white),
                           SizedBox(width: 3),
                           Text(
-                            'NADİR',
+                            'NADÄ°R',
                             style: TextStyle(
                               fontSize: 9.5,
                               fontWeight: FontWeight.w900,
@@ -1576,7 +1543,7 @@ class _CarStudioArtwork extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      '${car.brand} • ${car.modelYear}',
+                      '${car.brand} â€¢ ${car.modelYear}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -1871,7 +1838,7 @@ class _Car3DShowcaseDialogState extends State<_Car3DShowcaseDialog>
               ),
               const SizedBox(height: 8),
               Text(
-                'Parmakla sürükleyerek 3D açıyı çevir • Çift dokun: sıfırla',
+                'Parmakla sÃ¼rÃ¼kleyerek 3D aÃ§Ä±yÄ± Ã§evir â€¢ Ã‡ift dokun: sÄ±fÄ±rla',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 10.5, color: cs.onSurfaceVariant),
               ),
@@ -1882,8 +1849,8 @@ class _Car3DShowcaseDialogState extends State<_Car3DShowcaseDialog>
                 alignment: WrapAlignment.center,
                 children: [
                   _angleChip('Sol 3/4', 0.05, -0.34, accent),
-                  _angleChip('Ön Merkez', 0.02, 0.0, accent),
-                  _angleChip('Sağ 3/4', 0.05, 0.34, accent),
+                  _angleChip('Ã–n Merkez', 0.02, 0.0, accent),
+                  _angleChip('SaÄŸ 3/4', 0.05, 0.34, accent),
                 ],
               ),
               const SizedBox(height: 10),
@@ -1891,7 +1858,7 @@ class _Car3DShowcaseDialogState extends State<_Car3DShowcaseDialog>
                 children: [
                   _specTile(
                     context,
-                    'Piyasa Değeri',
+                    'Piyasa DeÄŸeri',
                     Formatters.formatShort(car.currentMarketValue),
                     app.positive,
                   ),
@@ -1918,12 +1885,16 @@ class _Car3DShowcaseDialogState extends State<_Car3DShowcaseDialog>
       actions: [
         TextButton(
           onPressed: widget.onOpenExpertise,
-          child: const Text('Ekspertiz'),
+          child: Text(
+            (widget.car.hasPaidExpertise || widget.car.isRestored)
+                ? 'Ekspertiz'
+                : 'Ekspertiz (${Formatters.formatShort(widget.car.expertiseFee)})',
+          ),
         ),
         if (widget.isMarketListing && widget.onBuy != null)
           ElevatedButton(
             onPressed: widget.canBuyFromMarket ? widget.onBuy : null,
-            child: Text('Satın Al (${Formatters.formatShort(car.purchasePrice)})'),
+            child: Text('SatÄ±n Al (${Formatters.formatShort(car.purchasePrice)})'),
           ),
         TextButton(
           onPressed: () => Navigator.pop(context),
@@ -1982,4 +1953,598 @@ class _Car3DShowcaseDialogState extends State<_Car3DShowcaseDialog>
       ),
     );
   }
+}
+
+class _ExpertiseReportSheet extends StatelessWidget {
+  final String carId;
+  final ShowroomCar fallbackCar;
+
+  const _ExpertiseReportSheet({
+    required this.carId,
+    required this.fallbackCar,
+  });
+
+  ShowroomCar _findLiveCar(EconomyManager mgr) {
+    for (final c in mgr.clickerState.showroomState.marketAuctionCars) {
+      if (c.id == carId) return c;
+    }
+    for (final c in mgr.clickerState.showroomState.inventoryCars) {
+      if (c.id == carId) return c;
+    }
+    for (final slot in mgr.clickerState.showroomState.slots) {
+      if (slot.car?.id == carId) return slot.car!;
+    }
+    return fallbackCar;
+  }
+
+  Color _conditionColor(PartCondition cond) => switch (cond) {
+        PartCondition.original => const Color(0xFF10B981),
+        PartCondition.localPaint => const Color(0xFFF59E0B),
+        PartCondition.replaced => const Color(0xFFEF4444),
+        PartCondition.repaired => const Color(0xFF8B5CF6),
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = context.colorScheme;
+    final app = context.appColors;
+
+    return Consumer<EconomyManager>(
+      builder: (context, mgr, _) {
+        final car = _findLiveCar(mgr);
+        final isUnlocked = car.hasPaidExpertise || car.isRestored;
+        final fee = car.expertiseFee;
+        final canAfford = mgr.playerCash >= fee;
+
+        return SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(18, 2, 18, 28),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Apple-style Header
+              Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: app.info.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(Icons.fact_check_rounded,
+                        color: app.info, size: 22),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          car.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 16.5,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.2,
+                            color: cs.onSurface,
+                          ),
+                        ),
+                        Text(
+                          '${car.plateNumber} â€¢ ${car.modelYear} â€¢ ${car.mileageKm} km',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            color: cs.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+
+              if (!isUnlocked) ...[
+                // Paid Gate (Apple HIG clean card)
+                Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: AppTheme.surfaceCard(context, radius: 22),
+                  child: Column(
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(14),
+                        child: SizedBox(
+                          height: 132,
+                          width: double.infinity,
+                          child: car.imageAsset != null
+                              ? Stack(
+                                  fit: StackFit.expand,
+                                  children: [
+                                    Image.asset(
+                                      car.imageAsset!,
+                                      fit: BoxFit.cover,
+                                    ),
+                                    Container(
+                                      color: Colors.black.withValues(alpha: 0.45),
+                                      alignment: Alignment.center,
+                                      child: Container(
+                                        padding: const EdgeInsets.all(12),
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: Colors.white
+                                              .withValues(alpha: 0.16),
+                                          border: Border.all(
+                                            color: Colors.white
+                                                .withValues(alpha: 0.35),
+                                          ),
+                                        ),
+                                        child: const Icon(Icons.lock_rounded,
+                                            color: Colors.white, size: 28),
+                                      ),
+                                    ),
+                                  ],
+                                )
+                              : Icon(Icons.directions_car_filled_rounded,
+                                  size: 48, color: cs.onSurfaceVariant),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      Text(
+                        'DetaylÄ± Ekspertiz Raporu',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: cs.onSurface,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '10 nokta boya/deÄŸiÅŸen ÅŸemasÄ±, tramer kaydÄ±, motor-kaporta yÃ¼zdeleri ve gizli mekanik arÄ±za taramasÄ±.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: cs.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton.icon(
+                          onPressed: canAfford
+                              ? () {
+                                  final res = mgr.payForCarExpertise(car.id);
+                                  if (!res.success && context.mounted) {
+                                    ScaffoldMessenger.of(context)
+                                      ..hideCurrentSnackBar()
+                                      ..showSnackBar(
+                                        SnackBar(content: Text(res.message)),
+                                      );
+                                  }
+                                }
+                              : () => mgr.hapticLight(),
+                          icon: const Icon(Icons.verified_user_rounded, size: 18),
+                          label: Text(
+                            'Ekspertiz YaptÄ±r â€¢ ${Formatters.formatShort(fee)}',
+                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: canAfford
+                                ? cs.primary
+                                : cs.surfaceContainerHigh,
+                            foregroundColor: canAfford
+                                ? cs.onPrimary
+                                : cs.onSurfaceVariant,
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ] else ...[
+                // Unlocked Apple HIG Summary Strip
+                Row(
+                  children: [
+                    _expMiniStat(
+                      context,
+                      'Tramer',
+                      car.tramerAmount <= 0
+                          ? 'Temiz'
+                          : Formatters.formatShort(car.tramerAmount),
+                      car.tramerAmount <= 0 ? app.positive : app.warning,
+                    ),
+                    const SizedBox(width: 8),
+                    _expMiniStat(
+                      context,
+                      'Puan',
+                      '${'â˜…' * car.expertiseStars} (${car.averageCondition}%)',
+                      app.warning,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+
+                // Top-Down Interactive Damage Blueprint Card
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: AppTheme.surfaceCard(context, radius: 20),
+                  child: Column(
+                    children: [
+                      Text(
+                        'ÃœSTTEN HASAR & BOYA ÅEMASI',
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.7,
+                          color: cs.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      SizedBox(
+                        height: 210,
+                        width: double.infinity,
+                        child: CustomPaint(
+                          painter: _CarDamageBlueprintPainter(
+                            parts: car.bodyParts,
+                            baseColor: cs.onSurfaceVariant
+                                .withValues(alpha: 0.16),
+                            outlineColor: cs.outlineVariant,
+                            labelColor: cs.onSurface,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 6,
+                        alignment: WrapAlignment.center,
+                        children: PartCondition.values
+                            .map(
+                              (pc) => Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    width: 9,
+                                    height: 9,
+                                    decoration: BoxDecoration(
+                                      color: _conditionColor(pc),
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    pc.label,
+                                    style: TextStyle(
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: cs.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            )
+                            .toList(),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+
+                // Motor & Kaporta Gauges
+                Row(
+                  children: [
+                    Expanded(
+                      child: _gaugeCard(
+                        context,
+                        'Motor',
+                        car.engineCondition,
+                        Icons.settings_rounded,
+                        car.engineCondition >= 75
+                            ? app.positive
+                            : (car.engineCondition >= 50
+                                ? app.warning
+                                : app.negative),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _gaugeCard(
+                        context,
+                        'Kaporta',
+                        car.bodyCondition,
+                        Icons.shield_outlined,
+                        car.bodyCondition >= 75
+                            ? app.positive
+                            : (car.bodyCondition >= 50
+                                ? app.warning
+                                : app.negative),
+                      ),
+                    ),
+                  ],
+                ),
+                if (car.hasHiddenFlaw) ...[
+                  const SizedBox(height: 10),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: app.negative.withValues(alpha: 0.10),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: app.negative.withValues(alpha: 0.45),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(Icons.warning_amber_rounded,
+                            color: app.negative, size: 20),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            car.hiddenFlawTitle ?? 'Gizli Mekanik Kusur',
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              color: app.negative,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 12),
+
+                // 2-Column Clean Part Status Grid
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: car.bodyParts.map((part) {
+                    final color = _conditionColor(part.condition);
+                    return LayoutBuilder(
+                      builder: (ctx, _) => Container(
+                        width: (MediaQuery.of(ctx).size.width - 44) / 2,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: color.withValues(alpha: 0.10),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: color.withValues(alpha: 0.40),
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              part.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: cs.onSurface,
+                              ),
+                            ),
+                            const SizedBox(height: 1),
+                            Text(
+                              part.condition.label,
+                              style: TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w800,
+                                color: color,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ],
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _expMiniStat(
+      BuildContext context, String label, String value, Color color) {
+    final cs = context.colorScheme;
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+        decoration: AppTheme.surfaceCard(context, radius: 14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              style: TextStyle(fontSize: 10.5, color: cs.onSurfaceVariant),
+            ),
+            const SizedBox(height: 2),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                value,
+                style: TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w800,
+                  color: color,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _gaugeCard(
+    BuildContext context,
+    String title,
+    int pct,
+    IconData icon,
+    Color color,
+  ) {
+    final cs = context.colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: AppTheme.surfaceCard(context, radius: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, size: 15, color: color),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: cs.onSurface,
+                  ),
+                ),
+              ),
+              Text(
+                '%$pct',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                  color: color,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(5),
+            child: LinearProgressIndicator(
+              value: (pct / 100.0).clamp(0.0, 1.0),
+              minHeight: 6,
+              backgroundColor: cs.outlineVariant.withValues(alpha: 0.35),
+              valueColor: AlwaysStoppedAnimation<Color>(color),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Clean Apple-style symmetric top-down car blueprint coloring all 10 panels live.
+class _CarDamageBlueprintPainter extends CustomPainter {
+  final List<CarPartDetail> parts;
+  final Color baseColor;
+  final Color outlineColor;
+  final Color labelColor;
+
+  const _CarDamageBlueprintPainter({
+    required this.parts,
+    required this.baseColor,
+    required this.outlineColor,
+    required this.labelColor,
+  });
+
+  Color _colorFor(String partName) {
+    for (final p in parts) {
+      if (p.name == partName) {
+        return switch (p.condition) {
+          PartCondition.original => const Color(0xFF10B981),
+          PartCondition.localPaint => const Color(0xFFF59E0B),
+          PartCondition.replaced => const Color(0xFFEF4444),
+          PartCondition.repaired => const Color(0xFF8B5CF6),
+        };
+      }
+    }
+    return baseColor;
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final cx = size.width / 2;
+    final bodyW = 108.0;
+    final left = cx - bodyW / 2;
+
+    // Chassis halo border (Åasi & Podye)
+    final chassisColor = _colorFor('Åasi & Podye');
+    final chassisRect = RRect.fromRectAndRadius(
+      Rect.fromLTWH(left - 8, 6, bodyW + 16, size.height - 12),
+      const Radius.circular(30),
+    );
+    canvas.drawRRect(
+      chassisRect,
+      Paint()
+        ..color = chassisColor.withValues(alpha: 0.14)
+        ..style = PaintingStyle.fill,
+    );
+    canvas.drawRRect(
+      chassisRect,
+      Paint()
+        ..color = chassisColor.withValues(alpha: 0.55)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.6,
+    );
+
+    void drawPanel(Rect rect, String name, double r) {
+      final c = _colorFor(name);
+      final rr = RRect.fromRectAndRadius(rect, Radius.circular(r));
+      canvas.drawRRect(rr, Paint()..color = c.withValues(alpha: 0.72));
+      canvas.drawRRect(
+        rr,
+        Paint()
+          ..color = Colors.white.withValues(alpha: 0.45)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2,
+      );
+    }
+
+    // Front Bumper
+    drawPanel(Rect.fromLTWH(left + 6, 14, bodyW - 12, 16), 'Ã–n Tampon', 8);
+    // Hood (Ã–n Kaput)
+    drawPanel(Rect.fromLTWH(left + 16, 33, bodyW - 32, 38), 'Ã–n Kaput', 8);
+    // Front Left & Right Fenders
+    drawPanel(Rect.fromLTWH(left + 2, 35, 11, 34), 'Sol Ã–n Ã‡amurluk', 5);
+    drawPanel(
+        Rect.fromLTWH(left + bodyW - 13, 35, 11, 34), 'SaÄŸ Ã–n Ã‡amurluk', 5);
+    // Roof (Tavan)
+    drawPanel(Rect.fromLTWH(left + 20, 76, bodyW - 40, 62), 'Tavan', 10);
+    // Left & Right Doors
+    drawPanel(Rect.fromLTWH(left + 2, 78, 14, 58), 'Sol KapÄ±lar', 6);
+    drawPanel(Rect.fromLTWH(left + bodyW - 16, 78, 14, 58), 'SaÄŸ KapÄ±lar', 6);
+    // Trunk (Bagaj KapaÄŸÄ±)
+    drawPanel(Rect.fromLTWH(left + 16, 142, bodyW - 32, 32), 'Bagaj KapaÄŸÄ±', 8);
+    // Rear Bumper
+    drawPanel(Rect.fromLTWH(left + 6, 178, bodyW - 12, 16), 'Arka Tampon', 8);
+
+    // Subtle front/rear labels
+    final tp = TextPainter(textDirection: TextDirection.ltr);
+    for (final entry in [
+      ('Ã–N', cx - 8, -2.0),
+      ('ARKA', cx - 14, size.height - 13),
+    ]) {
+      tp.text = TextSpan(
+        text: entry.$1,
+        style: TextStyle(
+          fontSize: 8.5,
+          fontWeight: FontWeight.w800,
+          color: labelColor.withValues(alpha: 0.55),
+          letterSpacing: 1.0,
+        ),
+      );
+      tp.layout();
+      tp.paint(canvas, Offset(entry.$2, entry.$3));
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _CarDamageBlueprintPainter oldDelegate) =>
+      oldDelegate.parts != parts || oldDelegate.labelColor != labelColor;
 }

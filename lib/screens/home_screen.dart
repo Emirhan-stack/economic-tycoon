@@ -152,7 +152,7 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  void _openSheet(Widget child, {double heightFactor = 0.90}) {
+  void _openSheet(Widget child, {double heightFactor = 0.96}) {
     final cs = context.colorScheme;
     showModalBottomSheet(
       context: context,
@@ -3219,7 +3219,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _showSettingsDialog(EconomyManager manager) {
-    _openSheet(const SettingsSheet(), heightFactor: 0.90);
+    _openSheet(const SettingsSheet(), heightFactor: 0.96);
   }
 
   Widget _buildIpoCard(BuildContext context, EconomyManager manager) {
