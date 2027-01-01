@@ -14,10 +14,10 @@ class AutoGallerySheet extends StatefulWidget {
 }
 
 enum _MarketQuickFilter {
-  all('TÃ¼mÃ¼'),
+  all('Tümü'),
   rare('Nadir'),
   standard('Standart'),
-  luxury('LÃ¼ks');
+  luxury('Lüks');
 
   final String label;
   const _MarketQuickFilter(this.label);
@@ -72,7 +72,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Oto Galeri & LÃ¼ks Showroom',
+                          'Oto Galeri & Lüks Showroom',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -82,7 +82,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                           ),
                         ),
                         Text(
-                          'Al â€¢ Restore Et â€¢ Vitrinde Sergile â€¢ KÃ¢rla Sat',
+                          'Al • Restore Et • Vitrinde Sergile • Kârla Sat',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -93,12 +93,12 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                   ),
                   IconButton(
                     onPressed: () => _openBarnFindDialog(context, manager),
-                    tooltip: 'HurdalÄ±k KeÅŸfi',
+                    tooltip: 'Hurdalık Keşfi',
                     icon: Icon(Icons.manage_search_rounded, color: app.warning),
                   ),
                   IconButton(
                     onPressed: () => _openLiveAuctionDialog(context, manager),
-                    tooltip: 'CanlÄ± MÃ¼zayede',
+                    tooltip: 'Canlı Müzayede',
                     icon: Icon(Icons.gavel_rounded, color: app.accentPurple),
                   ),
                 ],
@@ -110,7 +110,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                 children: [
                   _statPill(
                     context,
-                    'Vitrin DeÄŸeri',
+                    'Vitrin Değeri',
                     Formatters.formatShort(s.totalShowroomValue),
                     app.info,
                   ),
@@ -124,8 +124,8 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                   const SizedBox(width: 8),
                   _statPill(
                     context,
-                    'SatÄ±lan',
-                    '${s.totalCarsSold} AraÃ§',
+                    'Satılan',
+                    '${s.totalCarsSold} Araç',
                     app.positive,
                   ),
                 ],
@@ -238,7 +238,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'ğŸ‘‘ ${vip.title} (${vip.customerName})',
+                  '👑 ${vip.title} (${vip.customerName})',
                   style: TextStyle(
                       fontWeight: FontWeight.bold, color: app.warning),
                 ),
@@ -303,7 +303,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                   (cls) => Padding(
                     padding: const EdgeInsets.only(top: 2),
                     child: Text(
-                      'â€¢ ${cls.synergyDescription}',
+                      '• ${cls.synergyDescription}',
                       style: TextStyle(
                         fontSize: 11,
                         color: cs.onSurface,
@@ -355,7 +355,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Vitrin Slotu #${slot.id} (BoÅŸ) â€” Garajdan araÃ§ yerleÅŸtir',
+                      'Vitrin Slotu #${slot.id} (Boş) — Garajdan araç yerleştir',
                       style: TextStyle(
                           fontSize: 12.5, color: cs.onSurfaceVariant),
                     ),
@@ -398,7 +398,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
             const SizedBox(width: 6),
             Expanded(
               child: Text(
-                'Kademe 4/4 â€¢ TÃ¼m AraÃ§ LisanslarÄ± AÃ§Ä±k',
+                'Kademe 4/4 • Tüm Araç Lisansları Açık',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
@@ -447,8 +447,8 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
               Expanded(
                 child: Text(
                   isUpgrading
-                      ? 'Ruhsat ${s.licenseTier}â†’${targetInfo.tier} â€¢ ${_formatCountdown(remSecs)}'
-                      : 'Ruhsat ${s.licenseTier}/4 â€¢ K${targetInfo.tier} (${targetInfo.durationLabel})',
+                      ? 'Ruhsat ${s.licenseTier}→${targetInfo.tier} • ${_formatCountdown(remSecs)}'
+                      : 'Ruhsat ${s.licenseTier}/4 • K${targetInfo.tier} (${targetInfo.durationLabel})',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -548,7 +548,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
           runSpacing: 4,
           children: [
             Text(
-              'FÄ±rsat PazarÄ± (${s.marketAuctionCars.length})',
+              'Fırsat Pazarı (${s.marketAuctionCars.length})',
               style: TextStyle(
                   fontWeight: FontWeight.bold, color: cs.onSurfaceVariant),
             ),
@@ -596,7 +596,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
           ),
         ),
         const SizedBox(height: 8),
-        // Kompakt Ã–zel FÄ±rsatlar Åeridi (MÃ¼zayede + HurdalÄ±k)
+        // Kompakt Özel Fırsatlar Şeridi (Müzayede + Hurdalık)
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: AppTheme.surfaceCard(context, radius: 12),
@@ -607,7 +607,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
             runSpacing: 4,
             children: [
               Text(
-                'Ã–zel FÄ±rsatlar',
+                'Özel Fırsatlar',
                 style: TextStyle(
                   fontSize: 11.5,
                   fontWeight: FontWeight.w700,
@@ -625,7 +625,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                     onPressed: () => _openLiveAuctionDialog(context, manager),
                     icon: Icon(Icons.gavel_rounded,
                         size: 15, color: app.accentPurple),
-                    label: const Text('MÃ¼zayede'),
+                    label: const Text('Müzayede'),
                   ),
                   TextButton.icon(
                     style: TextButton.styleFrom(
@@ -635,7 +635,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                     onPressed: () => _openBarnFindDialog(context, manager),
                     icon: Icon(Icons.manage_search_rounded,
                         size: 15, color: app.warning),
-                    label: const Text('HurdalÄ±k'),
+                    label: const Text('Hurdalık'),
                   ),
                 ],
               ),
@@ -657,8 +657,8 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                 const SizedBox(height: 8),
                 Text(
                   _marketFilter == _MarketQuickFilter.rare
-                      ? 'Åu an pazarda nadir koleksiyon aracÄ± yok.'
-                      : 'SeÃ§ili filtrede aktif pazar ilanÄ± yok.',
+                      ? 'Şu an pazarda nadir koleksiyon aracı yok.'
+                      : 'Seçili filtrede aktif pazar ilanı yok.',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: cs.onSurfaceVariant),
                 ),
@@ -669,11 +669,11 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                     OutlinedButton(
                       onPressed: () =>
                           setState(() => _marketFilter = _MarketQuickFilter.all),
-                      child: const Text('TÃ¼mÃ¼nÃ¼ GÃ¶ster'),
+                      child: const Text('Tümünü Göster'),
                     ),
                     ElevatedButton(
                       onPressed: manager.refreshAuctionMarket,
-                      child: const Text('PazarÄ± Yenile'),
+                      child: const Text('Pazarı Yenile'),
                     ),
                   ],
                 ),
@@ -724,7 +724,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            '${car.carClass.title} â€¢ ${Formatters.formatShort(car.purchasePrice)}',
+                            '${car.carClass.title} • ${Formatters.formatShort(car.purchasePrice)}',
                             style: TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w700,
@@ -747,7 +747,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                           isMarketListing: true,
                         );
                       },
-                      child: const Text('Ä°ncele / Al'),
+                      child: const Text('İncele / Al'),
                     ),
                   ],
                 ),
@@ -796,7 +796,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
           const SizedBox(width: 6),
           Expanded(
             child: Text(
-              'Kilitli AraÃ§ Ã–nizlemesi (${lockedItems.length})',
+              'Kilitli Araç Önizlemesi (${lockedItems.length})',
               style: TextStyle(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w800,
@@ -906,7 +906,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                             ),
                           ),
                           Text(
-                            '${item.$3.title} â€¢ ${Formatters.formatShort(item.$4)}',
+                            '${item.$3.title} • ${Formatters.formatShort(item.$4)}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -935,7 +935,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Text(
-            'GarajÄ±nÄ±z boÅŸ. Pazardan araÃ§ satÄ±n alabilirsiniz.',
+            'Garajınız boş. Pazardan araç satın alabilirsiniz.',
             textAlign: TextAlign.center,
             style: TextStyle(color: cs.onSurfaceVariant),
           ),
@@ -1009,7 +1009,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
               const SizedBox(width: 6),
               Text(
                 car.isRestored
-                    ? 'Restore âœ“'
+                    ? 'Restore ✓'
                     : (car.isRestoring
                         ? '${car.remainingRestoreSeconds().ceil()}s'
                         : '${car.averageCondition}%'),
@@ -1023,12 +1023,12 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
           ),
           const SizedBox(height: 4),
           Text(
-            '${car.brand} â€¢ ${car.carClass.title} â€¢ ${car.prestigePoints} Prestij',
+            '${car.brand} • ${car.carClass.title} • ${car.prestigePoints} Prestij',
             style: TextStyle(fontSize: 11.5, color: cs.onSurfaceVariant),
           ),
           const SizedBox(height: 4),
           Text(
-            'SatÄ±ÅŸ DeÄŸeri: ${Formatters.formatShort(salePrice)} (${profit >= 0 ? '+' : ''}${Formatters.formatShort(profit)})',
+            'Satış Değeri: ${Formatters.formatShort(salePrice)} (${profit >= 0 ? '+' : ''}${Formatters.formatShort(profit)})',
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
@@ -1063,7 +1063,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                 OutlinedButton(
                   onPressed: () =>
                       manager.removeCarFromShowroom(inShowroomSlotId),
-                  child: const Text('Garaja Ã‡ek'),
+                  child: const Text('Garaja Çek'),
                 ),
               ElevatedButton(
                 onPressed: () => manager.sellShowroomCar(car.id),
@@ -1109,15 +1109,15 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('Gizli AhÄ±r & HurdalÄ±k KeÅŸfi'),
+        title: const Text('Gizli Ahır & Hurdalık Keşfi'),
         content: Text(
-          'Terk edilmiÅŸ eski garajlarda nadir klasik veya sÃ¼per spor araÃ§lar arayabilirsin. KeÅŸif maliyeti: ${Formatters.formatShort(cost)}',
+          'Terk edilmiş eski garajlarda nadir klasik veya süper spor araçlar arayabilirsin. Keşif maliyeti: ${Formatters.formatShort(cost)}',
           style: TextStyle(color: cs.onSurfaceVariant),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('VazgeÃ§'),
+            child: const Text('Vazgeç'),
           ),
           ElevatedButton(
             onPressed: manager.playerCash >= cost
@@ -1134,7 +1134,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                     }
                   }
                 : null,
-            child: const Text('KeÅŸfe Ã‡Ä±k'),
+            child: const Text('Keşfe Çık'),
           ),
         ],
       ),
@@ -1156,7 +1156,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
           final app = ctx.appColors;
           final canBid = manager.playerCash >= currentBid + 50000;
           return AlertDialog(
-            title: const Text('CanlÄ± MÃ¼zayede ArenasÄ±'),
+            title: const Text('Canlı Müzayede Arenası'),
             content: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -1174,7 +1174,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Piyasa TavanÄ±: ${Formatters.formatShort(car.baseMarketValue)}',
+                    'Piyasa Tavanı: ${Formatters.formatShort(car.baseMarketValue)}',
                     style: TextStyle(color: cs.onSurfaceVariant),
                   ),
                   const SizedBox(height: 10),
@@ -1192,7 +1192,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('Ã‡ekil'),
+                child: const Text('Çekil'),
               ),
               OutlinedButton(
                 onPressed: canBid
@@ -1202,7 +1202,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                         });
                       }
                     : null,
-                child: const Text('+Teklif ArtÄ±r'),
+                child: const Text('+Teklif Artır'),
               ),
               ElevatedButton(
                 onPressed: manager.playerCash >= currentBid
@@ -1211,7 +1211,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                         Navigator.pop(ctx);
                       }
                     : null,
-                child: const Text('Ã‡ekici Ä°ndir (Al)'),
+                child: const Text('Çekici İndir (Al)'),
               ),
             ],
           );
@@ -1260,7 +1260,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
         final app = ctx.appColors;
         final brightness = Theme.of(ctx).brightness;
         return AlertDialog(
-          title: const Text('8 Segment / 31 AraÃ§ KataloÄŸu'),
+          title: const Text('8 Segment / 31 Araç Kataloğu'),
           content: SizedBox(
             width: double.maxFinite,
             height: 420,
@@ -1319,7 +1319,7 @@ class _AutoGallerySheetState extends State<AutoGallerySheet>
                               ),
                             ),
                             Text(
-                              '${item.$3.title} â€¢ ${Formatters.formatShort(item.$4)}',
+                              '${item.$3.title} • ${Formatters.formatShort(item.$4)}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -1491,7 +1491,7 @@ class _CarStudioArtwork extends StatelessWidget {
                               size: 11, color: Colors.white),
                           SizedBox(width: 3),
                           Text(
-                            'NADÄ°R',
+                            'NADİR',
                             style: TextStyle(
                               fontSize: 9.5,
                               fontWeight: FontWeight.w900,
@@ -1543,7 +1543,7 @@ class _CarStudioArtwork extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      '${car.brand} â€¢ ${car.modelYear}',
+                      '${car.brand} • ${car.modelYear}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -1838,7 +1838,7 @@ class _Car3DShowcaseDialogState extends State<_Car3DShowcaseDialog>
               ),
               const SizedBox(height: 8),
               Text(
-                'Parmakla sÃ¼rÃ¼kleyerek 3D aÃ§Ä±yÄ± Ã§evir â€¢ Ã‡ift dokun: sÄ±fÄ±rla',
+                'Parmakla sürükleyerek 3D açıyı çevir • Çift dokun: sıfırla',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 10.5, color: cs.onSurfaceVariant),
               ),
@@ -1849,8 +1849,8 @@ class _Car3DShowcaseDialogState extends State<_Car3DShowcaseDialog>
                 alignment: WrapAlignment.center,
                 children: [
                   _angleChip('Sol 3/4', 0.05, -0.34, accent),
-                  _angleChip('Ã–n Merkez', 0.02, 0.0, accent),
-                  _angleChip('SaÄŸ 3/4', 0.05, 0.34, accent),
+                  _angleChip('Ön Merkez', 0.02, 0.0, accent),
+                  _angleChip('Sağ 3/4', 0.05, 0.34, accent),
                 ],
               ),
               const SizedBox(height: 10),
@@ -1858,7 +1858,7 @@ class _Car3DShowcaseDialogState extends State<_Car3DShowcaseDialog>
                 children: [
                   _specTile(
                     context,
-                    'Piyasa DeÄŸeri',
+                    'Piyasa Değeri',
                     Formatters.formatShort(car.currentMarketValue),
                     app.positive,
                   ),
@@ -1894,7 +1894,7 @@ class _Car3DShowcaseDialogState extends State<_Car3DShowcaseDialog>
         if (widget.isMarketListing && widget.onBuy != null)
           ElevatedButton(
             onPressed: widget.canBuyFromMarket ? widget.onBuy : null,
-            child: Text('SatÄ±n Al (${Formatters.formatShort(car.purchasePrice)})'),
+            child: Text('Satın Al (${Formatters.formatShort(car.purchasePrice)})'),
           ),
         TextButton(
           onPressed: () => Navigator.pop(context),
@@ -2031,7 +2031,7 @@ class _ExpertiseReportSheet extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          '${car.plateNumber} â€¢ ${car.modelYear} â€¢ ${car.mileageKm} km',
+                          '${car.plateNumber} • ${car.modelYear} • ${car.mileageKm} km',
                           style: TextStyle(
                             fontSize: 11.5,
                             color: cs.onSurfaceVariant,
@@ -2090,7 +2090,7 @@ class _ExpertiseReportSheet extends StatelessWidget {
                       ),
                       const SizedBox(height: 14),
                       Text(
-                        'DetaylÄ± Ekspertiz Raporu',
+                        'Detaylı Ekspertiz Raporu',
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w800,
@@ -2099,7 +2099,7 @@ class _ExpertiseReportSheet extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        '10 nokta boya/deÄŸiÅŸen ÅŸemasÄ±, tramer kaydÄ±, motor-kaporta yÃ¼zdeleri ve gizli mekanik arÄ±za taramasÄ±.',
+                        '10 nokta boya/değişen şeması, tramer kaydı, motor-kaporta yüzdeleri ve gizli mekanik arıza taraması.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 12,
@@ -2124,7 +2124,7 @@ class _ExpertiseReportSheet extends StatelessWidget {
                               : () => mgr.hapticLight(),
                           icon: const Icon(Icons.verified_user_rounded, size: 18),
                           label: Text(
-                            'Ekspertiz YaptÄ±r â€¢ ${Formatters.formatShort(fee)}',
+                            'Ekspertiz Yaptır • ${Formatters.formatShort(fee)}',
                             style: const TextStyle(fontWeight: FontWeight.w700),
                           ),
                           style: FilledButton.styleFrom(
@@ -2160,7 +2160,7 @@ class _ExpertiseReportSheet extends StatelessWidget {
                     _expMiniStat(
                       context,
                       'Puan',
-                      '${'â˜…' * car.expertiseStars} (${car.averageCondition}%)',
+                      '${'★' * car.expertiseStars} (${car.averageCondition}%)',
                       app.warning,
                     ),
                   ],
@@ -2174,7 +2174,7 @@ class _ExpertiseReportSheet extends StatelessWidget {
                   child: Column(
                     children: [
                       Text(
-                        'ÃœSTTEN HASAR & BOYA ÅEMASI',
+                        'ÜSTTEN HASAR & BOYA ŞEMASI',
                         style: TextStyle(
                           fontSize: 10.5,
                           fontWeight: FontWeight.w800,
@@ -2473,8 +2473,8 @@ class _CarDamageBlueprintPainter extends CustomPainter {
     final bodyW = 108.0;
     final left = cx - bodyW / 2;
 
-    // Chassis halo border (Åasi & Podye)
-    final chassisColor = _colorFor('Åasi & Podye');
+    // Chassis halo border (Şasi & Podye)
+    final chassisColor = _colorFor('Şasi & Podye');
     final chassisRect = RRect.fromRectAndRadius(
       Rect.fromLTWH(left - 8, 6, bodyW + 16, size.height - 12),
       const Radius.circular(30),
@@ -2507,27 +2507,27 @@ class _CarDamageBlueprintPainter extends CustomPainter {
     }
 
     // Front Bumper
-    drawPanel(Rect.fromLTWH(left + 6, 14, bodyW - 12, 16), 'Ã–n Tampon', 8);
-    // Hood (Ã–n Kaput)
-    drawPanel(Rect.fromLTWH(left + 16, 33, bodyW - 32, 38), 'Ã–n Kaput', 8);
+    drawPanel(Rect.fromLTWH(left + 6, 14, bodyW - 12, 16), 'Ön Tampon', 8);
+    // Hood (Ön Kaput)
+    drawPanel(Rect.fromLTWH(left + 16, 33, bodyW - 32, 38), 'Ön Kaput', 8);
     // Front Left & Right Fenders
-    drawPanel(Rect.fromLTWH(left + 2, 35, 11, 34), 'Sol Ã–n Ã‡amurluk', 5);
+    drawPanel(Rect.fromLTWH(left + 2, 35, 11, 34), 'Sol Ön Çamurluk', 5);
     drawPanel(
-        Rect.fromLTWH(left + bodyW - 13, 35, 11, 34), 'SaÄŸ Ã–n Ã‡amurluk', 5);
+        Rect.fromLTWH(left + bodyW - 13, 35, 11, 34), 'Sağ Ön Çamurluk', 5);
     // Roof (Tavan)
     drawPanel(Rect.fromLTWH(left + 20, 76, bodyW - 40, 62), 'Tavan', 10);
     // Left & Right Doors
-    drawPanel(Rect.fromLTWH(left + 2, 78, 14, 58), 'Sol KapÄ±lar', 6);
-    drawPanel(Rect.fromLTWH(left + bodyW - 16, 78, 14, 58), 'SaÄŸ KapÄ±lar', 6);
-    // Trunk (Bagaj KapaÄŸÄ±)
-    drawPanel(Rect.fromLTWH(left + 16, 142, bodyW - 32, 32), 'Bagaj KapaÄŸÄ±', 8);
+    drawPanel(Rect.fromLTWH(left + 2, 78, 14, 58), 'Sol Kapılar', 6);
+    drawPanel(Rect.fromLTWH(left + bodyW - 16, 78, 14, 58), 'Sağ Kapılar', 6);
+    // Trunk (Bagaj Kapağı)
+    drawPanel(Rect.fromLTWH(left + 16, 142, bodyW - 32, 32), 'Bagaj Kapağı', 8);
     // Rear Bumper
     drawPanel(Rect.fromLTWH(left + 6, 178, bodyW - 12, 16), 'Arka Tampon', 8);
 
     // Subtle front/rear labels
     final tp = TextPainter(textDirection: TextDirection.ltr);
     for (final entry in [
-      ('Ã–N', cx - 8, -2.0),
+      ('ÖN', cx - 8, -2.0),
       ('ARKA', cx - 14, size.height - 13),
     ]) {
       tp.text = TextSpan(
